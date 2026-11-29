@@ -45,7 +45,10 @@
   };
   let wanted = null;
   let current = null; // { name, el }
+  const fadingOut = new Set();
   let duckLevel = 1;
+  let pageHidden = false;
+  const musicInBackground = () => pageHidden || document.hidden;
   function fade(el, to, ms, done) {
     const from = el.volume, start = performance.now();
     clearInterval(el._fade);
@@ -62,14 +65,26 @@
     if (!current) return;
     const old = current.el;
     current = null;
-    if (old.paused) clearInterval(old._fade);
-    else fade(old, 0, 600, () => old.pause());
+    if (old.paused || musicInBackground()) {
+      pauseTrack(old);
+      return;
+    }
+    fadingOut.add(old);
+    fade(old, 0, 600, () => {
+      old.pause();
+      fadingOut.delete(old);
+    });
+  }
+  function pauseTrack(el) {
+    clearInterval(el._fade);
+    el.pause();
   }
   function applyMusic() {
     if (!musicOn || !wanted) {
       stopCurrent();
       return;
     }
+    if (musicInBackground()) return;
     const track = TRACKS[wanted];
     if (current?.name === wanted) {
       if (current.el.paused) current.el.play().catch(() => {});
@@ -84,9 +99,31 @@
     current = { name: wanted, el };
     // Sin un gesto previo el navegador rechaza play(); se reintenta en el primer toque.
     el.play().then(() => {
-      if (current?.el === el && musicOn) fade(el, track.volume * duckLevel, 900);
+      if (current?.el === el && musicOn && !musicInBackground()) {
+        fade(el, track.volume * duckLevel, 900);
+      }
     }).catch(() => {});
   }
+  function syncMusicVisibility() {
+    if (musicInBackground()) {
+      // Los temporizadores de fundido se pueden ralentizar en segundo plano.
+      if (current) pauseTrack(current.el);
+      fadingOut.forEach(pauseTrack);
+      fadingOut.clear();
+      return;
+    }
+    applyMusic();
+  }
+  document.addEventListener('visibilitychange', syncMusicVisibility);
+  window.addEventListener('pagehide', () => {
+    pageHidden = true;
+    syncMusicVisibility();
+  });
+  window.addEventListener('pageshow', () => {
+    if (!pageHidden) return;
+    pageHidden = false;
+    syncMusicVisibility();
+  });
   function music(name) {
     wanted = name;
     duckLevel = 1;
@@ -94,7 +131,9 @@
   }
   function duck(level) {
     duckLevel = level;
-    if (current && musicOn) fade(current.el, TRACKS[current.name].volume * level, 500);
+    if (current && musicOn && !musicInBackground()) {
+      fade(current.el, TRACKS[current.name].volume * level, 500);
+    }
   }
 
   // Los navegadores exigen un gesto del usuario para habilitar el audio.
