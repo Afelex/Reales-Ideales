@@ -38,7 +38,7 @@
     if (id === 'move') {
       if (game.moved.length) return done('¡Bien hecho! Moviste tu ficha a una casilla vecina. En cada turno puedes hacer un movimiento y un ataque.');
       if (!selection) return point('Toca la ficha azul para ver a dónde puede moverse.', ally);
-      return point('Toca una casilla verde libre. También puedes arrastrar la ficha hasta ella.', 'C6', [ally, ...rules.moves(game, 'I1')]);
+      return point('Toca una casilla libre iluminada. También puedes arrastrar la ficha hasta ella.', 'C6', [ally, ...rules.moves(game, 'I1')]);
     }
     if (id === 'power') {
       if (game.battle?.special) return done('¡Fuego Victorioso! Tu ataque ganó 3 de fuerza. El poder se descarga al usarlo y recupera una carga por turno propio.');
