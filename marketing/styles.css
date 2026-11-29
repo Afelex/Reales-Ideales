@@ -166,3 +166,4 @@ picture{display:block}
 .collectible-showcase .actions{margin-top:20px}
 @media(max-width:650px){.compare{padding:20px 14px}.box-list li{grid-template-columns:40px 1fr;font-size:.92rem}}
 .edition ul.box-list{padding:0;margin-top:0}
+.box-list b{font-size:.9rem}
