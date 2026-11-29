@@ -143,3 +143,26 @@ picture{display:block}
 .section-logo{width:clamp(130px,16vw,190px);height:auto;margin:0 auto 14px;filter:drop-shadow(0 10px 14px #4a2c1040)}
 [data-roster="realistas"] .hero-fig.side{flex-basis:36%}
 [data-roster="realistas"] .hero-fig.lead{flex-basis:36%;margin-inline:-6%}
+/* v4 · Contenido de ediciones y comparativa */
+.box-title{margin:22px 0 10px;font-size:.74rem;letter-spacing:.16em;text-transform:uppercase;color:#8a5e29}
+.edition-premium .box-title{color:#f0c46f}
+.box-list{list-style:none;padding:0;margin:0 0 6px;display:grid;gap:8px}
+.box-list li{display:grid;grid-template-columns:46px 1fr;align-items:center;gap:12px;font-size:.95rem;line-height:1.35}
+.box-list b{display:grid;place-items:center;height:34px;border-radius:9px;font:700 1rem Georgia,serif;background:#f3e6c9;color:#6d4716;box-shadow:inset 0 -2px 0 #d8c08f}
+.edition-premium .box-list b{background:linear-gradient(180deg,#f8d68d,#d69b42);color:#251a0c;box-shadow:inset 0 -2px 0 #88591f}
+.edition-premium .box-list li{color:#e2d6bf}
+.edition .status{padding-top:22px}
+.compare{margin-top:34px;padding:28px;border-radius:18px;background:#fffbf2;border:1px solid var(--line);box-shadow:0 18px 40px #543c1814}
+.compare h3{font:700 clamp(1.5rem,2.6vw,2rem)/1.1 Georgia,serif;margin-bottom:16px}
+.compare-scroll{overflow-x:auto}
+.compare table{width:100%;border-collapse:collapse;min-width:520px;font-size:.95rem}
+.compare th,.compare td{padding:13px 14px;text-align:left;border-bottom:1px solid #eadfc8}
+.compare thead th{font-size:.74rem;letter-spacing:.14em;text-transform:uppercase;color:#8a5e29}
+.compare thead th.is-premium{color:#251a0c;background:linear-gradient(180deg,#f8d68d,#e0ad58);border-radius:10px 10px 0 0}
+.compare tbody td:last-child{background:#fbf1dc;font-weight:700}
+.compare tbody th{font-weight:700;color:#3a3125}
+.compare tbody tr:hover td,.compare tbody tr:hover th{background:#f6ead0}
+.collectible-pair img{max-height:320px!important;width:auto!important}
+.collectible-showcase .actions{margin-top:20px}
+@media(max-width:650px){.compare{padding:20px 14px}.box-list li{grid-template-columns:40px 1fr;font-size:.92rem}}
+.edition ul.box-list{padding:0;margin-top:0}
