@@ -167,3 +167,32 @@ picture{display:block}
 @media(max-width:650px){.compare{padding:20px 14px}.box-list li{grid-template-columns:40px 1fr;font-size:.92rem}}
 .edition ul.box-list{padding:0;margin-top:0}
 .box-list b{font-size:.9rem}
+/* v6 · Sello andino, formulario de lanzamiento */
+.hero-seal-row{display:flex;align-items:center;gap:16px;margin-bottom:22px}
+.hero-seal-row .hero-label{margin-bottom:0}
+.andes-seal{flex:none;width:92px;height:92px;animation:sealSpin 40s linear infinite}
+.andes-seal svg{width:100%;height:100%;overflow:visible}
+.s-outer{fill:#2a1f17;stroke:#e7b65b;stroke-width:3}
+.s-inner{fill:#8d342e;stroke:#e7b65b;stroke-width:2;stroke-dasharray:4 3}
+.s-text{fill:#f0c46f;font:800 9.4px system-ui,sans-serif;letter-spacing:.06em}
+.s-mount{fill:#274d70;stroke:#f6efe0;stroke-width:1.5;stroke-linejoin:round}
+.s-snow{fill:#f6efe0}.s-sun{fill:#f0c46f}
+@keyframes sealSpin{to{transform:rotate(360deg)}}
+.andes-seal .s-mount,.andes-seal .s-snow,.andes-seal .s-sun{transform-origin:60px 60px;animation:sealSpin 40s linear infinite reverse}
+.footer-seal{color:#f0c46f;font-weight:700}
+.notify{background:radial-gradient(ellipse at 20% 0%,#3a2a1c,#1d1712 70%);color:#fff7e7}
+.notify-in{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
+.notify p{color:#e2d6bf;margin-top:14px}
+.notify-form{display:grid;gap:16px;padding:28px;border-radius:18px;background:#ffffff0d;border:1px solid #e7b65b55}
+.notify-form label{display:grid;gap:6px;font-weight:700;font-size:.9rem}
+.notify-form input[type=email]{min-height:50px;border-radius:10px;border:1px solid #e7b65b88;background:#fffbf2;color:#221e17;padding:0 14px;font:inherit}
+.notify-form fieldset{border:0;padding:0;margin:0;display:flex;gap:10px;flex-wrap:wrap}
+.notify-form legend{font-weight:700;font-size:.9rem;margin-bottom:8px}
+.notify-form .chip{display:flex;align-items:center;gap:8px;padding:9px 14px;border-radius:999px;border:1px solid #e7b65b88;cursor:pointer}
+.notify-form .chip:has(input:checked){background:#e7b65b;color:#221e17}
+.notify-form .consent{display:flex;gap:10px;align-items:flex-start;font-weight:500;font-size:.82rem;color:#e2d6bf}
+.notify-status{margin:0;font-size:.9rem;color:#f0c46f}
+@media(max-width:900px){.notify-in{grid-template-columns:1fr}}
+@media(max-width:650px){.andes-seal{width:70px;height:70px}.hero-seal-row{gap:12px}}
+@media(prefers-reduced-motion:reduce){.andes-seal,.andes-seal *{animation:none!important}}
+.andes-seal{width:112px;height:112px}@media(max-width:650px){.andes-seal{width:78px;height:78px}.hero-seal-row .hero-label{font-size:.6rem}}
