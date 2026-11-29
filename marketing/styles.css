@@ -196,3 +196,23 @@ picture{display:block}
 @media(max-width:650px){.andes-seal{width:70px;height:70px}.hero-seal-row{gap:12px}}
 @media(prefers-reduced-motion:reduce){.andes-seal,.andes-seal *{animation:none!important}}
 .andes-seal{width:112px;height:112px}@media(max-width:650px){.andes-seal{width:78px;height:78px}.hero-seal-row .hero-label{font-size:.6rem}}
+/* v7 · Imágenes generadas */
+.hero-film{width:100%!important;inset:0!important}
+.hero-film picture{position:absolute;inset:0}
+.hero-film .hero-poster{object-position:70% 50%}
+.hero-art:after{background:linear-gradient(90deg,#172129f2 0%,#172129d9 30%,#17212966 52%,transparent 72%),linear-gradient(0deg,#172129b0,transparent 30%)!important}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.edition-art picture img{width:100%;height:100%;object-fit:cover}
+.collectible-media{display:grid;grid-template-columns:1fr;gap:0;position:relative}
+.scale-photo{width:100%;height:auto;border-radius:14px;box-shadow:0 18px 40px #0006;aspect-ratio:1}
+.collectible-media .collectible-pair{position:absolute;right:-6%;bottom:-8%;width:55%;justify-content:flex-end}
+.collectible-media .collectible-pair img{max-height:190px!important}
+.board-frame picture img{border-radius:16px;aspect-ratio:16/9;object-fit:cover}
+@media(max-width:650px){
+ .hero-film .hero-poster{object-position:50% 30%}
+ .hero-art:after{background:linear-gradient(0deg,#172129 0%,#172129d0 14%,transparent 42%)!important}
+ .collectible-media .collectible-pair{right:-2%;bottom:-6%}
+ .collectible-media .collectible-pair img{max-height:130px!important}
+}
+.edition-art picture{height:100%}.edition-art{display:block}
+[data-roster="idealistas"] .hero-fig.side{flex-basis:33%}[data-roster="idealistas"] .hero-fig.lead{flex-basis:36%;margin-inline:-4%}
