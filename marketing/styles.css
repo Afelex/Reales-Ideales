@@ -140,3 +140,6 @@ picture{display:block}
 .edition-premium .concept-label{top:auto;bottom:14px;left:16px;right:auto}
 .hero-fig.pedestal img{max-height:330px}
 @media(max-width:650px){.hero-fig.pedestal img{max-height:240px}.collectible-showcase .collectible-pair img{width:40%;max-height:220px}}
+.section-logo{width:clamp(130px,16vw,190px);height:auto;margin:0 auto 14px;filter:drop-shadow(0 10px 14px #4a2c1040)}
+[data-roster="realistas"] .hero-fig.side{flex-basis:36%}
+[data-roster="realistas"] .hero-fig.lead{flex-basis:36%;margin-inline:-6%}
