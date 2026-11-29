@@ -1,0 +1,61 @@
+:root {
+  color-scheme: light;
+  font-family: "Trebuchet MS", system-ui, sans-serif;
+  color: #27271e;
+  background: #eee5d7;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+.wrap { width: min(960px, 100% - 2rem); margin-inline: auto; }
+header { padding: clamp(2rem, 6vw, 4rem) 0 1.4rem; }
+.home { color: #6b332d; text-underline-offset: .18em; font-weight: 700; }
+h1 {
+  margin: .6rem 0;
+  color: #2d2922;
+  font: 700 clamp(2rem, 5vw, 3.5rem)/1.04 Georgia, serif;
+}
+header p, .instructions p { max-width: 62ch; line-height: 1.6; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem; }
+.actions span { font-size: .9rem; }
+button {
+  border: 0;
+  border-radius: .4rem;
+  padding: .65rem 1rem;
+  color: #fff;
+  background: #783a32;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+button:disabled { opacity: .55; cursor: default; }
+button:focus-visible { outline: 3px solid #3d5375; outline-offset: 3px; }
+.instructions { padding: .2rem 1rem; background: #fbf7ef; border-left: 3px solid #a97846; }
+#sheets {
+  margin-block: 1.5rem 3rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.4rem;
+  align-items: start;
+}
+.sheet { min-width: 0; }
+.sheet h2 { font-size: 1rem; margin: 0 0 .55rem; }
+.sheet svg { display: block; width: 100%; height: auto; background: white; box-shadow: 0 3px 12px #32271926; }
+@media (max-width: 630px) {
+  #sheets { grid-template-columns: minmax(0, 1fr); }
+}
+@page { size: A4 portrait; margin: 0; }
+@media print {
+  :root, body { margin: 0; padding: 0; background: white; }
+  header, .instructions, .sheet h2 { display: none; }
+  .wrap { width: 210mm; margin: 0; }
+  #sheets { display: block; margin: 0; }
+  .sheet { break-inside: avoid; }
+  .sheet + .sheet { break-before: page; }
+  .sheet svg {
+    width: 210mm;
+    height: 297mm;
+    box-shadow: none;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}

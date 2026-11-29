@@ -10,6 +10,10 @@ Arrastra tu ficha a una casilla libre marcada para moverla o suéltala sobre una
 
 `game.js` contiene las reglas, `ai.js` decide las jugadas de la IA, `app.js` conecta las reglas con la interfaz y `fx.js` genera sonidos y música. Ejecuta `node --test` para comprobar el motor. La demo usa HTML, CSS y JavaScript sin dependencias y se publica como sitio estático en GitHub Pages.
 
+## Prototipo físico
+
+Abre [las láminas de la Edición Completa](prototipo-fisico/) desde un servidor local o GitHub Pages. El tablero de 270 × 205 mm conserva las casillas y las estrellas del juego. Las fichas de cartón usan caras a color y bases de 35 mm en dos capas. Imprime a tamaño real y comprueba la ranura con el cartón forrado de la muestra antes de cotizar el corte.
+
 ## Interfaz de partida
 
 En móvil vertical la partida ocupa **una sola pantalla, sin desplazamientos**: el escenario en video cubre todo el fondo y el HUD flota encima.

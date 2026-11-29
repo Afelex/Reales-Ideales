@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Tablero y fichas de cartón de la Edición Completa de Reales Ideales.">
+  <title>Prototipo físico · Reales Ideales</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="../game.js"></script>
+  <script defer src="laminas.js"></script>
+</head>
+<body>
+  <header class="wrap">
+    <a class="home" href="../marketing/#ediciones">Reales Ideales</a>
+    <h1>Prototipo de la Edición Completa</h1>
+    <p>Tablero de losetas impresas y fichas de cartón de pie, con caras a color y bases ranuradas.</p>
+    <div class="actions">
+      <button type="button" id="print" disabled>Imprimir láminas</button>
+      <span>5 hojas A4 · tamaño real · sin encabezados ni pies</span>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="instructions" aria-label="Preparación de la muestra">
+      <p>Comprueba que la línea de control mide 50 mm. Imprime las dos caras de las fichas por separado y alínea las marcas antes de montarlas sobre cartón de 1,5 mm. La disposición de los dorsos ya está invertida de izquierda a derecha. Si tu impresora recorta los bordes del tablero, imprime esa lámina en A3 al 100 %.</p>
+      <p>Recorta las bases superiores y sus ranuras. Encola cada disco sobre su disco inferior, prueba el encaje con una muestra y ajusta el ancho de ranura al grosor final del cartón forrado.</p>
+    </section>
+    <div id="sheets" aria-label="Láminas del prototipo"></div>
+    <noscript>Activa JavaScript para dibujar las láminas de impresión.</noscript>
+  </main>
+</body>
+</html>
