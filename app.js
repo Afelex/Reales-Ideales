@@ -1,6 +1,7 @@
 'use strict';
 
 const rules = window.RealesIdeales;
+const tutorialRules = window.RealesIdealesTutorial;
 const hudArt = name => 'assets/ui/hud/' + name + '.png';
 const searchArt = hudArt('lupa') + '?v=041';
 const powerArt = id => 'assets/poderes/' + id + '.webp?v=' + (id === 'electric' ? '048' : '047');
@@ -29,6 +30,7 @@ const newAsset = filename => 'assets/v014/' + filename;
 
 let game = null;
 let mode = null;
+let tutorial = null;
 let progressTimer = null;
 let selection = null;
 let pending = null;
@@ -147,6 +149,7 @@ function releaseEffects() {
   }
   finishCombatIntro();
   renderHudStatus();
+  renderTutorial();
   scheduleProgress();
 }
 function finishCombatIntro() {
@@ -749,6 +752,10 @@ const boardVideoHelp = byId('board-video-help');
 const boardVideoStatus = byId('board-video-status');
 const gameMenu = byId('game-menu');
 const helpDialog = byId('help-dialog');
+const tutorialDialog = byId('tutorial-dialog');
+const tutorialGuide = byId('tutorial-guide');
+const tutorialPointer = byId('tutorial-pointer');
+let tutorialTarget = null;
 const historyDialog = byId('history');
 const coinDialog = byId('coin-dialog');
 const cardMenuNode = byId('card-menu');
@@ -779,7 +786,7 @@ characterDialog.addEventListener('close', syncCoverVideo);
 const seats = [...document.querySelectorAll('.seat')];
 let handOwner = null;
 gameMenuButton.addEventListener('click', () => gameMenu.showModal());
-byId('help-button').addEventListener('click', () => helpDialog.showModal());
+byId('help-button').addEventListener('click', openTutorialChapters);
 byId('match-help').addEventListener('click', () => {
   gameMenu.close();
   helpDialog.showModal();
@@ -1185,6 +1192,7 @@ function layoutScene() {
     Object.assign(board.style, { left: '0', width: '100%', top: -crop / (H - crop) * 100 + '%', height: H / (H - crop) * 100 + '%' });
   }
   positionDuel();
+  positionTutorialPointer();
 }
 window.addEventListener('resize', layoutScene);
 portraitPhone.addEventListener?.('change', layoutScene);
@@ -1220,13 +1228,16 @@ function clearSpecial() {
 }
 function startSpecial(attacker, defender, at) {
   if (!rules.specialAttack(game, attacker.id, defender.id, at)) return;
-  combatIntro = true;
-  document.body.classList.add('combat-intro');
+  presentCombat(attacker, defender);
+}
+function presentCombat(attacker, defender, intro = true) {
+  combatIntro = intro;
+  document.body.classList.toggle('combat-intro', intro);
   battleResult = null;
   // El duelo muestra la ficha tal como empieza el combate (ya en su casilla de ataque).
   duel = [{ ...attacker }, { ...rules.piece(game, defender.id) }];
   duelPlayed = { I: [], R: [] };
-  duelSlots = { I: [], R: [] };
+  duelSlots = { I: [], R: game.battle.slot === 1 ? [null] : [] };
   duelSpecial = game.battle.special;
   duelHold = false;
   selection = null;
@@ -1235,6 +1246,7 @@ function startSpecial(attacker, defender, at) {
 }
 function proposeDestination(id, cell) {
   if (!game || isAITurn() || busy() || dialog.open || searchDialog.open) return false;
+  if (tutorial && !tutorialStep().cells?.includes(cell)) return false;
   const actor = rules.piece(game, id);
   if (rules.moves(game, id).includes(cell)) {
     if (!rules.move(game, id, cell)) return false;
@@ -1252,20 +1264,11 @@ function proposeDestination(id, cell) {
 }
 function startAttack(attacker, defender) {
   if (!rules.attack(game, attacker.id, defender.id)) return;
-  combatIntro = true;
-  document.body.classList.add('combat-intro');
-  battleResult = null;
-  duel = [{ ...attacker }, { ...defender }];
-  duelPlayed = { I: [], R: [] };
-  duelSlots = { I: [], R: [] };
-  duelSpecial = null;
-  duelHold = false;
-  selection = null;
-  clearSpecial();
-  render();
+  presentCombat(attacker, defender);
 }
 function clickCell(cell) {
   if (!game || isAITurn() || busy() || dialog.open || searchDialog.open) return;
+  if (tutorial && !tutorialStep().cells?.includes(cell)) return;
   const piece = rules.occupant(game, cell);
   if (game.phase === 'combo' && piece && rules.comboTargets(game).includes(piece.id)) {
     const title = game.battle.combo.kind === 'double' ? '¡Doble Impacto!' : '¡Combo decisivo!';
@@ -1370,6 +1373,7 @@ function dragCellAt(event, ignorePiece = null) {
 board.addEventListener('pointerdown', event => {
   suppressClick = false;
   if (!game || isAITurn() || specialMode || dialog.open || searchDialog.open || busy() || !event.isPrimary || event.button !== 0) return;
+  if (tutorial && (tutorial.chapter.id !== 'move' || tutorialStep().done)) return;
   const cell = dragCellAt(event);
   const piece = cell && rules.occupant(game, cell);
   if (!piece || !selectable(piece.id)) return;
@@ -1528,11 +1532,12 @@ function openCardMenu(side, slot, card) {
   const frozen = rules.frozen(game, side, slot);
   cardPreviewArt.classList.toggle('frozen-card', frozen);
   byId('card-preview-text').textContent = frozen ? 'Congelada durante este combate. ' + rules.CARDS[card].description : rules.CARDS[card].description;
+  byId('tutorial-card-tip').hidden = !tutorial;
   cardPreviewPlay.disabled = game.phase !== 'reveal' || isAITurn() || !rules.playable(game, side, card, slot);
   cardMenuNode.showModal();
 }
 function handSide() {
-  return mode === 'ai' ? 'I' : ai.decisionSide(game, rules);
+  return mode === 'ai' || tutorial ? 'I' : ai.decisionSide(game, rules);
 }
 function renderHands() {
   const hand = byId('hud-hand');
@@ -1822,14 +1827,14 @@ let timerLast = 0;
 let timerTick = -1;
 const timerScale = () => settings.timer === 'relaxed' ? 2 : 1;
 function timerContext() {
-  if (!game || settings.timer === 'off' || !(game.phase in TIMER_SECONDS) || isAITurn()) return null;
+  if (!game || tutorial || settings.timer === 'off' || !(game.phase in TIMER_SECONDS) || isAITurn()) return null;
   const slot = game.phase === 'reveal' ? game.battle.slot : '';
   return [game.phase, game.turn, game.round, slot].join('|');
 }
 function syncTimer() {
   const key = timerContext();
   const node = byId('turn-timer');
-  node.hidden = !game || game.phase === 'end';
+  node.hidden = !game || Boolean(tutorial) || game.phase === 'end';
   if (!key) {
     timerKey = null;
     byId('turn-timer-value').textContent = '—';
@@ -1947,7 +1952,7 @@ setInterval(() => {
 // === Pantallas de victoria o derrota y estadísticas ===
 let endShown = false;
 function maybeShowEnd() {
-  if (!game || game.phase !== 'end' || endShown || fxBusy) return;
+  if (!game || tutorial || game.phase !== 'end' || endShown || fxBusy) return;
   endShown = true;
   const winner = game.winner;
   const screen = byId('end-screen');
@@ -2071,7 +2076,7 @@ function hideEndScreens() {
 }
 byId('end-ok').addEventListener('click', showStats);
 byId('stats-again').addEventListener('click', () => chooseCharacters(mode));
-byId('stats-menu').addEventListener('click', returnToMenu);
+byId('stats-menu').addEventListener('click', () => returnToMenu());
 byId('stats-export').addEventListener('click', () => byId('export').click());
 
 function renderCoins() {
@@ -2181,6 +2186,7 @@ function render() {
   renderHudStatus();
   // Los contadores de fichas cambian después de la explosión, no antes.
   if (!fxBusy) syncCounters();
+  renderTutorial();
   scheduleProgress();
 }
 function syncCounters(pulse = false) {
@@ -2234,6 +2240,10 @@ function scheduleProgress() {
   clearTimeout(progressTimer);
   progressTimer = null;
   if (!game || dialog.open || searchDialog.open || rescueDialog.open || busy()) return;
+  if (tutorial) {
+    if (tutorialRules.shouldPass(rules, tutorial)) progressTimer = setTimeout(() => play(), 280);
+    return;
+  }
   if (game.phase === 'rescue' && !isAITurn()) { showRescuePicker(); return; }
   if (!shouldAutoEndTurn() && !isAITurn()) return;
   progressTimer = setTimeout(() => {
@@ -2325,8 +2335,84 @@ function showMatchIntro() {
     }, 700);
   }, 1250);
 }
-function startGame(nextMode, characters, powers) {
+function tutorialStep() {
+  return tutorialRules.step(rules, tutorial, selection, specialMode);
+}
+function positionTutorialPointer() {
+  let target = null;
+  if (tutorialTarget === 'power') target = specialFire;
+  else if (tutorialTarget === 'card') target = byId('hud-hand').querySelector('.hud-card:not(:disabled)');
+  else if (tutorialTarget) {
+    target = tokenLayer.querySelector('[data-token-cell="' + tutorialTarget + '"]') ?? hexButtons.get(tutorialTarget);
+  }
+  const rect = target?.getBoundingClientRect();
+  tutorialPointer.hidden = !rect?.width;
+  if (tutorialPointer.hidden) return;
+  const size = Math.max(32, Math.min(70, Math.min(rect.width, rect.height)));
+  Object.assign(tutorialPointer.style, {
+    left: rect.left + rect.width / 2 + 'px',
+    top: rect.top + rect.height / 2 + 'px',
+    width: size + 'px',
+    height: size + 'px',
+  });
+}
+function renderTutorial() {
+  if (!tutorial) return;
+  const step = tutorialStep();
+  const instruction = byId('tutorial-instruction');
+  const message = fxBusy ? 'Mira lo que ocurre en el tablero…' : step.text;
+  if (instruction.textContent !== message) instruction.textContent = message;
+  tutorialGuide.dataset.control = step.control ?? '';
+  byId('tutorial-completion').hidden = fxBusy || !step.done;
+  for (const [cell, hex] of hexButtons) hex.disabled = fxBusy || !step.cells?.includes(cell);
+  for (const card of byId('hud-hand').querySelectorAll('.hud-card')) {
+    card.disabled = fxBusy || step.target !== 'card' || !game.players.I.hand[Number(card.dataset.slot)];
+  }
+  if (step.control === 'power') specialFire.disabled = fxBusy || !selection;
+  tutorialTarget = fxBusy ? null : (step.target ?? step.cell);
+  layoutScene();
+}
+function setTutorial(practice) {
+  tutorial = practice;
+  tutorialTarget = null;
+  tutorialPointer.hidden = true;
+  tutorialGuide.hidden = !practice;
+  controls.setAttribute('aria-labelledby', practice ? 'tutorial-guide-title' : 'phase-title');
+  byId('partida').setAttribute('aria-label', practice ? 'Práctica de tutorial' : 'Partida');
+  document.body.classList.toggle('tutorial-playing', Boolean(practice));
+  if (!practice) {
+    delete document.body.dataset.tutorial;
+    delete tutorialGuide.dataset.control;
+    for (const hex of hexButtons.values()) hex.disabled = false;
+    return;
+  }
+  document.body.dataset.tutorial = practice.chapter.id;
+  byId('tutorial-guide-title').textContent = practice.chapter.title;
+  byId('tutorial-next').textContent = practice.chapter.id === 'win' ? 'Terminar' : 'Siguiente capítulo';
+}
+function openTutorialChapters() {
+  if (tutorial) returnToMenu(true);
+  tutorialDialog.showModal();
+}
+function startTutorialChapter(chapter) {
+  if (tutorialDialog.open) tutorialDialog.close();
+  const practice = tutorialRules.start(rules, chapter);
+  startGame('tutorial', { I: 'mono', R: 'tigrillo' }, {}, practice);
+  byId('tutorial-guide-title').focus({ preventScroll: true });
+}
+for (const chapter of tutorialRules.chapters) {
+  button(byId('tutorial-lessons'), chapter.title, () => startTutorialChapter(chapter), 'secondary');
+}
+byId('tutorial-chapters').addEventListener('click', openTutorialChapters);
+byId('tutorial-replay').addEventListener('click', () => startTutorialChapter(tutorial.chapter));
+byId('tutorial-next').addEventListener('click', () => {
+  const next = tutorialRules.chapters[tutorialRules.chapters.indexOf(tutorial.chapter) + 1];
+  if (next) startTutorialChapter(next);
+  else returnToMenu(true);
+});
+function startGame(nextMode, characters, powers, practice = null) {
   resetPresentation();
+  setTutorial(practice);
   boardVideoOverride = false;
   if (!reducedMotion() && !saveData()) {
     loadCombatFx();
@@ -2335,7 +2421,7 @@ function startGame(nextMode, characters, powers) {
   cfx.setSpeed(settings.speed);
   fx.music('battle');
   mode = nextMode;
-  game = rules.makeGame({}, powers);
+  game = practice?.game ?? rules.makeGame({}, powers);
   game.characters = characters;
   for (const [side, animal] of Object.entries(game.characters)) {
     const avatar = byId('avatar-' + side);
@@ -2343,8 +2429,8 @@ function startGame(nextMode, characters, powers) {
     avatar.alt = animals[animal] + ' ' + SIDE_ADJECTIVE[side];
   }
   handOwner = 'I';
-  byId('match-clock').hidden = false;
-  drawMatchClock(MATCH_DURATION_MS / 1000);
+  byId('match-clock').hidden = Boolean(practice);
+  if (!practice) drawMatchClock(MATCH_DURATION_MS / 1000);
   cover.hidden = true;
   syncCoverVideo();
   byId('partida').hidden = false;
@@ -2353,15 +2439,21 @@ function startGame(nextMode, characters, powers) {
     layoutScene();
     syncBoardVideo();
   } else applyBoardTheme();
-  gameMenuButton.hidden = false;
+  gameMenuButton.hidden = Boolean(practice);
   byId('red-ai').hidden = mode !== 'ai';
-  showMatchIntro();
-  render();
+  if (practice?.chapter.id === 'cards') {
+    announcedEvents = game.events.length;
+    presentCombat(rules.piece(game, 'I1'), rules.piece(game, 'R1'), false);
+  } else {
+    if (!practice) showMatchIntro();
+    render();
+  }
   if (settings.board === 'andes' && !scenes.andes) showHudNotice('Campo andino no se pudo cargar');
   window.scrollTo(0, 0);
 }
-function returnToMenu() {
+function returnToMenu(showOptions = false) {
   resetPresentation();
+  setTutorial(null);
   fx.music('menu');
   board.querySelector('.board-video')?.pause();
   boardVideoHelp.hidden = true;
@@ -2374,7 +2466,7 @@ function returnToMenu() {
   document.body.classList.remove('playing', 'revealing');
   layoutScene();
   gameMenuButton.hidden = true;
-  showPlayOptions(false);
+  showPlayOptions(showOptions);
   window.scrollTo(0, 0);
 }
 function confirmRestart(title, label, callback) {

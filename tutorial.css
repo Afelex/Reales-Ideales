@@ -1,0 +1,127 @@
+#tutorial-dialog { width: min(30rem, calc(100vw - 1.25rem)); }
+.tutorial-lessons {
+  display: grid;
+  gap: .55rem;
+  margin-block: 1rem;
+}
+.tutorial-lessons button {
+  min-height: 48px;
+  text-align: left;
+  white-space: normal;
+  padding: .6rem .9rem;
+}
+
+body.playing.tutorial-playing .controls:has(.hud-toolbar) {
+  gap: .35rem;
+  padding: 0;
+  background: none;
+}
+.tutorial-playing :is(.hud-toolbar, .battle-dock .actions, #active-side, #round) { display: none !important; }
+.tutorial-playing:not([data-tutorial="win"]) .seat { visibility: hidden; }
+.tutorial-playing .hex:disabled { opacity: 1; cursor: default; }
+.tutorial-playing #tutorial-guide:not([data-control="cards"], [data-control="power"]) ~ .battle-dock {
+  display: none;
+}
+body.tutorial-playing #tutorial-guide[data-control] ~ .battle-dock {
+  width: auto;
+  grid-template-columns: auto;
+  justify-self: center;
+  padding: .25rem .6rem;
+}
+.tutorial-playing #tutorial-guide[data-control="cards"] ~ .battle-dock #special-fire,
+.tutorial-playing #tutorial-guide[data-control="power"] ~ .battle-dock #hud-hand { display: none; }
+.tutorial-playing #tutorial-guide[data-control="cards"] ~ .battle-dock #hud-hand {
+  display: grid;
+  grid-auto-columns: clamp(48px, 14vw, 64px);
+  grid-auto-flow: column;
+}
+
+.tutorial-guide {
+  width: 100%;
+  padding: .45rem .7rem .55rem;
+  border: 1px solid #f3cf80;
+  border-radius: .85rem;
+  background: linear-gradient(150deg, #273f48, #142a33);
+  color: #fff1d8;
+  box-shadow: 0 3px 10px #150f0daa;
+  pointer-events: auto;
+}
+.tutorial-guide-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .35rem;
+}
+.tutorial-guide h2 {
+  margin: 0;
+  color: #ffdf93;
+  font: 800 clamp(.96rem, 3.6vw, 1.18rem)/1.15 Georgia, serif;
+}
+.tutorial-guide p {
+  margin: .12rem 0 0;
+  min-height: 2lh;
+  font-size: clamp(.86rem, 3.4vw, .97rem);
+  line-height: 1.3;
+}
+.tutorial-guide button {
+  min-height: 44px;
+  padding: .3rem .55rem;
+  border-radius: .5rem;
+  box-shadow: none;
+  font-size: .8rem;
+  line-height: 1.15;
+  white-space: normal;
+}
+.tutorial-guide .tutorial-back {
+  flex: none;
+  border: 1px solid #e8c28170;
+  background: #132a32;
+  color: #ffeac0;
+}
+.tutorial-completion {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: .4rem;
+  margin-top: .55rem;
+}
+.tutorial-guide :focus-visible, .tutorial-lessons :focus-visible {
+  outline: 2px solid #fff2b7;
+  outline-offset: 2px;
+}
+.tutorial-pointer {
+  position: fixed;
+  z-index: 18;
+  border: 2px solid #ffe16e;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px #452717, 0 0 14px #ffe189be;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+.tutorial-pointer::before {
+  content: '↓';
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% - 2px);
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 1px solid #442616;
+  border-radius: 50%;
+  background: #ffe16e;
+  color: #382013;
+  font: 900 1.12rem/1 system-ui, sans-serif;
+  transform: translateX(-50%);
+}
+body.tutorial-playing:has(#card-menu[open]) .tutorial-pointer { visibility: hidden; }
+.tutorial-card-tip {
+  margin: .4rem 0;
+  text-align: center;
+  color: #ffdf93;
+  font-size: .87rem;
+}
+#card-menu:has(.tutorial-card-tip:not([hidden])) #card-preview-play {
+  outline: 2px solid #ffdf93;
+  outline-offset: 2px;
+}
