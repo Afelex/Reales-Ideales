@@ -1984,7 +1984,7 @@ function timeOut() {
   closeCardMenu();
   fx.play('pass');
   showHudNotice(game.phase === 'bonus' && rules.winningCannon(game)
-    ? 'Tiempo del avance extra agotado.' : 'Tiempo agotado');
+    ? 'Tiempo del avance agotado.' : 'Tiempo agotado');
   switch (game.phase) {
     case 'turn': nextTurn(); return;
     case 'reveal': play(); return;
@@ -2247,14 +2247,14 @@ function renderHudStatus() {
   if (cannon && !opponentActs()) {
     const canMoveCannon = rules.moves(game, cannon).length > 0;
     instructions.textContent = mode === 'online' && Date.now() >= onlineDecisionDeadline
-      ? 'Tiempo del avance extra agotado.'
-      : canMoveCannon ? (game.moved.length ? 'Avance extra del cañón. Elige una casilla marcada.'
-        : 'Avance extra del cañón. Después puedes volver a mover.')
-        : byId('move-bonus').hidden ? 'Sin casillas libres. Omite el avance extra.'
-          : 'Cañón bloqueado. Mueve otra ficha u omite el avance.';
+      ? 'Tiempo del avance agotado.'
+      : canMoveCannon ? (game.moved.length ? 'Avance extra del cañón. Elige una casilla.'
+        : 'Avance extra del cañón. Puedes moverlo dos veces.')
+        : byId('move-bonus').hidden ? 'Sin casillas libres. Omite el avance.'
+          : 'Cañón bloqueado. Mueve otra ficha.';
   } else if (bonusEnded) {
     const canMove = !opponentActs() && rules.turnActions(game).move === 'ready';
-    instructions.textContent = canMove ? 'Avance extra terminado. Te queda un movimiento.' : 'Avance extra terminado.';
+    instructions.textContent = canMove ? 'Avance extra terminado. Queda un movimiento.' : 'Avance extra terminado.';
   } else if (game.phase === 'turn' && !selection && !opponentActs() && !shouldAutoEndTurn()) {
     instructions.textContent = game.moved.length ? 'Puedes atacar.' : game.attacked ? 'Puedes mover.' : 'Elige una ficha.';
   }
@@ -2421,7 +2421,9 @@ function scheduleProgress() {
   }
   if (game.phase === 'rescue' && !opponentActs()) { showRescuePicker(); return; }
   if (mode === 'online') return;
-  if (!shouldAutoEndTurn() && !isAITurn()) return;
+  const autoEnd = shouldAutoEndTurn();
+  if (!autoEnd && !isAITurn()) return;
+  const showAdvanceEnd = autoEnd && game.events.at(-1)?.type === 'cannon-advance-end';
   progressTimer = setTimeout(() => {
     progressTimer = null;
     if (updateMatchClock()) return;
@@ -2449,7 +2451,7 @@ function scheduleProgress() {
       case 'skipBonus': rules.skipBonus(game); break;
     }
     render();
-  }, game.phase === 'reveal' ? 650 : 440);
+  }, showAdvanceEnd ? 1250 : game.phase === 'reveal' ? 650 : 440);
 }
 function resetPresentation() {
   clearMatchIntro();
