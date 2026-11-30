@@ -25,8 +25,8 @@ async function serverFor(t) {
   return { call, advance: ms => { time += ms; } };
 }
 
-async function openRoom(call) {
-  const blue = await call('', { playerName: 'Alfredo', name: 'Duelo en los Andes' });
+async function openRoom(call, factions = false) {
+  const blue = await call('', { playerName: 'Alfredo', name: 'Duelo en los Andes', factions });
   const path = '/' + blue.room.code;
   const red = await call(path + '/join', { playerName: 'Rival' });
   return { blue, red, path };
@@ -116,4 +116,46 @@ test('el chat se comparte entre sesiones y la presencia caduca al salir del vest
   assert.deepEqual(state.players, [{ name: 'Killa', avatar: 'llama' }, { name: 'Inti', avatar: 'otorongo' }]);
   advance(15_000);
   assert.deepEqual((await lobby(second)).players, [{ name: 'Inti', avatar: 'otorongo' }]);
+});
+
+
+test('la elección de bando reasigna las sesiones y habilita todo el plantel antes de iniciar', async t => {
+  const { call } = await serverFor(t);
+  const { blue, red, path } = await openRoom(call, true);
+  const ready = (token, character, power) => call(path + '/ready', { ready: true, character, power }, token);
+  const pick = (token, faction) => call(path + '/faction', { faction }, token);
+  assert.equal((await ready(blue.token, 'gato', 'fire')).status, 409);
+  assert.equal((await pick(blue.token, 'R')).faction.assignment, null);
+  const rival = await pick(red.token, 'I');
+  assert.equal(rival.side, 'I');
+  assert.equal(rival.faction.assignment, 'chosen');
+  const host = await call(path, undefined, blue.token);
+  assert.equal(host.side, 'R');
+  assert.equal(host.room.players.find(player => player.side === 'R').name, 'Alfredo');
+  assert.equal((await ready(blue.token, 'panda', 'fire')).status, 400);
+  assert.equal((await ready(blue.token, 'gato', 'electric')).room.state, 'waiting');
+  const { game } = await ready(red.token, 'guacamayo', 'frost');
+  assert.deepEqual(game.characters, { I: 'guacamayo', R: 'gato' });
+  assert.equal(game.players.I.power, 'frost');
+  assert.equal(game.players.R.power, 'electric');
+  assert.equal(game.players.I.hand.length, 3);
+  assert.deepEqual(game.players.R.hand, []);
+});
+
+test('la moneda asigna bandos opuestos y una nueva pareja vuelve a elegir', async t => {
+  const { call } = await serverFor(t);
+  for (const secondChoice of ['R', 'coin']) {
+    const { blue, red, path } = await openRoom(call, true);
+    await call(path + '/faction', { faction: 'R' }, blue.token);
+    const second = await call(path + '/faction', { faction: secondChoice }, red.token);
+    const first = await call(path, undefined, blue.token);
+    assert.equal(second.faction.assignment, 'coin');
+    assert.equal(first.faction.assignment, 'coin');
+    assert.notEqual(first.side, second.side);
+    await call(path + '/ready', { ready: true, character: 'gallo', power: 'fire' }, blue.token);
+    await call(path + '/leave', {}, red.token);
+    const waiting = await call(path, undefined, blue.token);
+    assert.deepEqual(waiting.faction, { choice: null, assignment: null });
+    assert.equal(waiting.room.players.find(player => player.side === first.side).ready, false);
+  }
 });

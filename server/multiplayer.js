@@ -6,7 +6,6 @@ const rules = require('../game');
 const { decisionSide } = require('../ai');
 
 const SIDES = ['I', 'R'];
-const CHARACTERS = ['mono', 'tigrillo', 'cuy'];
 const POWERS = Object.keys(rules.POWERS);
 const MATCH_MS = 10 * 60_000;
 const ABSENT_MS = 75_000;
@@ -17,6 +16,26 @@ const PRESENCE_MS = 15_000;
 const CHAT_HISTORY = 30;
 const LOBBY_CAPACITY = 250;
 const ROOM_CODE = /^[A-Z2-9]{5}$/;
+const FACTIONS = [...SIDES, 'coin'];
+const DEFAULT_ORIGINS = ['https://afelex.github.io', 'https://reales-ideales.afelx.chatgpt.site'];
+
+function removeWaitingPlayer(room, side) {
+  delete room.players[side];
+  if (!room.factions) return;
+  room.assignment = null;
+  for (const player of Object.values(room.players)) Object.assign(player, { faction: null, ready: false });
+}
+
+function assignFactions(room) {
+  const [first, second] = SIDES.map(side => room.players[side]);
+  if (!first?.faction || !second?.faction) return;
+  const coin = first.faction === second.faction || [first.faction, second.faction].includes('coin');
+  const firstSide = coin ? SIDES[randomInt(SIDES.length)] : first.faction;
+  const secondSide = firstSide === 'I' ? 'R' : 'I';
+  room.players = { [firstSide]: first, [secondSide]: second };
+  room.assignment = coin ? 'coin' : 'chosen';
+  for (const side of SIDES) room.players[side].character = rules.ROSTER[side][0];
+}
 
 function fail(status, message) {
   throw Object.assign(new Error(message), { status });
@@ -65,6 +84,7 @@ function snapshot(room, side, now, after = -1) {
   return {
     room: publicRoom(room, now), side, version: room.version, serverTime: now,
     choice: { character, power },
+    ...(room.factions && { faction: { choice: room.players[side].faction, assignment: room.assignment } }),
     startedAt: room.startedAt ?? null, deadline: room.deadline ?? null,
     decisionDeadline: room.decisionDeadline ?? null,
     game: room.game && room.version > after ? gameFor(room.game, side) : null,
@@ -158,7 +178,7 @@ function createMultiplayerServer({ now = Date.now, origins = process.env.ALLOWED
   const rooms = new Map();
   const lobbyPlayers = new Map();
   const lobbyMessages = [];
-  const allowedOrigins = new Set((origins ?? 'https://afelex.github.io').split(',').map(origin => origin.trim()));
+  const allowedOrigins = new Set([...DEFAULT_ORIGINS, ...(origins ?? '').split(',').map(origin => origin.trim())]);
 
   function sweep(time) {
     for (const [session, player] of lobbyPlayers) {
@@ -168,7 +188,7 @@ function createMultiplayerServer({ now = Date.now, origins = process.env.ALLOWED
     for (const [code, room] of rooms) {
       if (!room.game) {
         for (const side of SIDES) {
-          if (room.players[side] && time - room.players[side].seenAt >= ABSENT_MS) delete room.players[side];
+          if (room.players[side] && time - room.players[side].seenAt >= ABSENT_MS) removeWaitingPlayer(room, side);
         }
         if (!SIDES.some(side => room.players[side])) rooms.delete(code);
         continue;
@@ -195,7 +215,7 @@ function createMultiplayerServer({ now = Date.now, origins = process.env.ALLOWED
     const name = label(body.playerName, 20);
     if (!name) fail(400, 'Escribe tu nombre de jugador.');
     room.players[side] = {
-      name, token: randomBytes(24).toString('base64url'), ready: false, seenAt: time,
+      name, token: randomBytes(24).toString('base64url'), ready: false, seenAt: time, faction: null,
       character: side === 'I' ? 'mono' : 'tigrillo', power: 'fire',
     };
     return { ...snapshot(room, side, time), token: room.players[side].token };
@@ -248,7 +268,8 @@ function createMultiplayerServer({ now = Date.now, origins = process.env.ALLOWED
           code = Array.from({ length: 5 }, () => alphabet[randomInt(alphabet.length)]).join('');
         } while (rooms.has(code));
         const room = { code, name: label(data.name, 32) || 'Sala de ' + label(data.playerName, 20),
-          arena: ARENAS.has(data.arena) ? data.arena : null, game: null, players: {}, version: 0 };
+          arena: ARENAS.has(data.arena) ? data.arena : null, game: null, players: {}, version: 0,
+          factions: data.factions === true, assignment: null };
         const result = addPlayer(room, 'I', data, time);
         rooms.set(code, room);
         return result;
@@ -274,13 +295,23 @@ function createMultiplayerServer({ now = Date.now, origins = process.env.ALLOWED
       return snapshot(room, side, time, url.searchParams.has('after') ? Number(url.searchParams.get('after')) : -1);
     }
     if (method === 'POST' && command === 'leave') {
-      if (!room.game) delete room.players[side];
+      if (!room.game) removeWaitingPlayer(room, side);
       else if (rules.forfeit(room.game, side)) recordProgress(room, time);
       return { ok: true };
     }
+    if (method === 'POST' && command === 'faction' && room.factions) {
+      if (!FACTIONS.includes(data.faction)) fail(400, 'Elige un bando válido.');
+      if (!room.assignment) {
+        player.faction = data.faction;
+        assignFactions(room);
+      }
+      const assignedSide = SIDES.find(key => room.players[key] === player);
+      return snapshot(room, assignedSide, time);
+    }
     if (method === 'POST' && command === 'ready') {
       if (!room.game) {
-        if (typeof data.ready !== 'boolean' || !CHARACTERS.includes(data.character)
+        if (room.factions && !room.assignment) fail(409, 'Elige tu bando y espera a tu rival.');
+        if (typeof data.ready !== 'boolean' || !rules.ROSTER[side].includes(data.character)
           || ![...POWERS, 'random'].includes(data.power)) fail(400, 'Elige un personaje y una bandera válidos.');
         Object.assign(player, { ready: data.ready, character: data.character, power: data.power });
         if (SIDES.every(key => room.players[key]?.ready)) begin(room, time);

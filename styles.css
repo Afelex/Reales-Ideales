@@ -316,6 +316,15 @@ body.playing .tutorial-demo { display: none; }
   text-shadow: 0 1px 1px #32160b, 0 2px 3px #26130d;
   text-transform: uppercase;
 }
+#play-menu {
+  --menu-art: url('assets/ui/boton-dorado.webp');
+  width: min(15rem, 100%);
+  min-height: 3.45rem;
+  aspect-ratio: auto;
+  color: #38210f;
+  font-size: 1.45rem;
+  text-shadow: 0 1px 1px #fff5c0;
+}
 #help-button { --menu-art: url('assets/ui/floral/inicio-tutorial.webp'); }
 #settings-button { --menu-art: url('assets/ui/floral/inicio-opciones.webp'); }
 .cover #play-online {
@@ -1671,10 +1680,6 @@ body.scene-full #rival-played {
 body.scene-full.revealing .field .duel:not([hidden]) { display: none; }
 body.scene-full.revealing .seat { visibility: visible; }
 body.scene-full.revealing .field-heading { top: calc(var(--game-header) + .14rem); }
-body.playing .play-layout:not([data-phase="reveal"]):not([data-phase="turn"]) .battle-dock .actions {
-  grid-column: 1 / -1;
-  justify-content: center;
-}
 
 /* HUD limpio: retratos originales, vida por fichas y acciones compactas. */
 body.playing .seat, body.playing .seat[data-prompt="true"] {
@@ -2106,6 +2111,41 @@ dialog .dialog-actions > button:disabled {
   min-height: 0;
   margin-inline: auto;
 }
+.faction-picker {
+  display: grid;
+  align-content: center;
+  justify-self: center;
+  width: min(100%, 28rem);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .75rem;
+}
+.faction-choice {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: .45rem;
+  min-height: 48px;
+  padding: .65rem;
+  border: 2px solid #e5b478;
+  border-radius: .7rem;
+  background: linear-gradient(#934840, #4d2026);
+  color: #fff0ce;
+  font: 800 1.08rem Georgia, serif;
+}
+.faction-choice[data-faction="I"] { background: linear-gradient(#32698c, #142d51); }
+.faction-coin {
+  grid-column: 1 / -1;
+  justify-self: center;
+  grid-auto-flow: column;
+  align-items: center;
+  padding-inline: 1rem;
+  background: linear-gradient(105deg, #743e37, #233d61);
+}
+.faction-choice img { width: min(5rem, 17dvh); height: auto; }
+.faction-coin img { width: 2rem; }
+#character-options { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+#character-options .character-option { font-size: clamp(.68rem, 3.4vw, .9rem); }
+#character-options img { max-width: min(4.2rem, 9dvh); }
 .character-feature {
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto;
@@ -2575,13 +2615,27 @@ body.playing .controls:has(.hud-toolbar) {
   --hud-green: url('assets/ui/hud/casilla-verde.png');
   --hud-red: url('assets/ui/hud/casilla-roja.png');
   --hud-tile: clamp(34px, 9.8vw, 50px);
+  --hud-action: clamp(72px, 22vw, 108px);
   gap: .24rem;
   padding: .42rem clamp(.4rem, 2.1vw, .8rem) .6rem;
   border: 0;
   background: url('assets/ui/hud/marco.png') center / 100% 100% no-repeat;
   box-shadow: none;
 }
-.hud-toolbar { gap: clamp(.16rem, 1vw, .45rem); }
+.hud-toolbar {
+  grid-template-columns: var(--hud-tile) clamp(44px, 13vw, 58px) minmax(0, 1fr) calc(2 * var(--hud-tile) + .2rem);
+  grid-template-rows: var(--hud-tile);
+  gap: clamp(.16rem, 1vw, .45rem);
+}
+.hud-toolbar .hud-menu-button { grid-column: 1; }
+#coin-button { grid-column: 2; }
+.hud-status-line { grid-column: 3; }
+.hud-toolbar .action-status { grid-column: 4; grid-row: 1; }
+.hud-toolbar > * { grid-row: 1; }
+body.tutorial-playing .hud-toolbar { grid-template-columns: clamp(44px, 13vw, 58px) minmax(0, 1fr) calc(2 * var(--hud-tile) + .2rem); }
+body.tutorial-playing #coin-button { grid-column: 1; }
+body.tutorial-playing .hud-status-line { grid-column: 2; }
+body.tutorial-playing .hud-toolbar .action-status { grid-column: 3; }
 .hud-icon {
   display: block;
   width: 65%;
@@ -2646,8 +2700,8 @@ body.playing .hud-toolbar .action-token[data-state="spent"] {
 #coin-current[data-side="R"] { color: #fff1d7; }
 .coin-breakdown .coin-icon { background: none; border: 0; box-shadow: none; object-fit: contain; }
 .hud-status-line {
-  min-height: 32px;
-  align-self: center;
+  height: 100%;
+  overflow: hidden;
   border: 1.5px solid #e6ad4f;
   border-radius: .52rem;
   background: #183752;
@@ -2656,14 +2710,18 @@ body.playing .hud-toolbar .action-token[data-state="spent"] {
 body.playing .battle-dock {
   width: 100%;
   min-height: 50px;
-  grid-template-columns: auto minmax(0,1fr) minmax(var(--hud-tile), auto);
-  gap: clamp(.24rem, 1.75vw, .75rem);
+  grid-template-columns: auto minmax(0, 1fr) var(--hud-action);
+  grid-template-rows: 2.75rem auto;
+  row-gap: 0;
+  column-gap: clamp(.24rem, 1.75vw, .75rem);
   padding: 0 .08rem;
   border: 0;
   background: none;
   box-shadow: none;
 }
-body.playing .battle-dock .hud-hand { width: 100%; gap: clamp(.24rem, 1.5vw, .65rem); }
+body.playing .battle-dock .special-fire { grid-area: 2 / 1; }
+body.playing .battle-dock .actions { grid-area: 2 / 3; justify-content: flex-end; }
+body.playing .battle-dock .hud-hand { grid-area: 2 / 2; width: 100%; gap: clamp(.24rem, 1.5vw, .65rem); }
 body.playing .battle-dock .hud-card,
 body.playing .battle-dock .end-turn {
   display: grid;
@@ -2690,11 +2748,17 @@ body.playing .battle-dock .hud-card img {
 }
 body.playing .battle-dock .actions button:not(.end-turn), .battle-dock .hand-handoff {
   min-height: 38px;
+  max-width: 100%;
   color: #fff1d7;
   border: 1px solid #e6ad4f;
   border-radius: .52rem;
   background: #183752;
   box-shadow: 0 2px 3px #141a22b0;
+}
+body.playing .battle-dock .actions button:not(.end-turn) {
+  width: 100%;
+  min-height: 44px;
+  padding: .18rem .25rem;
 }
 body.playing .battle-dock .actions button.battle-pass {
   min-height: 44px;
@@ -2743,7 +2807,6 @@ body.playing .battle-dock .ss-ring circle.charged { stroke: #ffd34e; }
 .hud-status-line:has(.hud-notice:not([hidden])) .special-hint { display: none; }
 body.playing .controls .hud-status-line .hud-notice { color: #ffe2a4; }
 
-.battle-dock:has(.battle-cue:not([hidden])) > :is(.special-fire, .hud-hand, .actions) { grid-row: 2; }
 #partida:has(.battle-cue:not([hidden])) #turn-timer { visibility: hidden; }
 .battle-cue {
   grid-area: 1 / 1 / 2 / -1;
@@ -2751,15 +2814,13 @@ body.playing .controls .hud-status-line .hud-notice { color: #ffe2a4; }
   justify-content: center;
   align-items: center;
   gap: .55rem;
-  min-height: clamp(40px, 10vw, 52px);
+  height: 100%;
   color: #fff3d9;
   font: 800 clamp(.78rem, 3.5vw, .95rem)/1.15 system-ui, sans-serif;
   text-align: center;
 }
 .battle-cue[data-state="choose"] {
-  min-height: 65px;
   align-items: flex-start;
-  padding-top: .2rem;
 }
 .battle-cue-icon { display: none; }
 .hud-card[data-playable] { position: relative; }
@@ -2767,13 +2828,13 @@ body.playing .controls .hud-status-line .hud-notice { color: #ffe2a4; }
 .hud-card[data-playable] .card-cue-arrow {
   --arrow-shape: polygon(30% 0, 70% 0, 70% 47%, 100% 47%, 50% 100%, 0 47%, 30% 47%);
   position: absolute;
-  bottom: calc(100% + 10px);
+  bottom: calc(100% + 3px);
   left: 50%;
   translate: -50% 0;
   z-index: 1;
   display: block;
   width: clamp(32px, 9vw, 45px);
-  height: 26px;
+  height: 22px;
   pointer-events: none;
   filter: drop-shadow(0 3px 2px #170e0c);
   animation: battle-arrow-nudge .85s ease-in-out infinite alternate;
@@ -2886,4 +2947,11 @@ body:is(.combat-intro, .fx-busy, :has(dialog[open])) .card-cue-arrow { visibilit
 @media (prefers-reduced-motion: reduce) {
   .fx.fx-decisive-focus { opacity: .7; animation: none !important; }
   .fx.fx-decisive-crack { animation: fx-ko-fade .56s ease-out forwards !important; }
+}
+
+body.playing .controls > .saved-rescue-button:not([hidden]) {
+  position: absolute;
+  left: .75rem;
+  bottom: calc(clamp(51px, 15vw, 76px) + .75rem);
+  z-index: 2;
 }

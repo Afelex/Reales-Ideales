@@ -6,17 +6,17 @@
   <meta name="description" content="Reales Ideales, juego táctico para dos personas o contra la IA.">
   <meta name="multiplayer-api" content="https://reales-ideales-production.up.railway.app">
   <title>Reales Ideales · v0.52</title>
-  <link rel="stylesheet" href="styles.css?v=061-combate">
+  <link rel="stylesheet" href="styles.css?v=063-facciones">
   <link rel="stylesheet" href="tutorial.css?v=052-progreso">
-  <link rel="stylesheet" href="online.css?v=060-flores">
+  <link rel="stylesheet" href="online.css?v=063-facciones">
   <script defer src="game.js?v=061-combate"></script>
   <script defer src="ai.js?v=046-poderes"></script>
   <script defer src="assets/escenario/campo-andino-casillas.js?v=021-escenario27"></script>
   <script defer src="combat-fx.js?v=049-carga"></script>
   <script defer src="fx.js?v=051-musica"></script>
   <script defer src="tutorial.js?v=052.1"></script>
-  <script defer src="online.js?v=059-combate"></script>
-  <script defer src="app.js?v=062-aviso"></script>
+  <script defer src="online.js?v=063-facciones"></script>
+  <script defer src="app.js?v=063-facciones"></script>
 </head>
 <body>
   <section id="inicio" class="cover" aria-labelledby="cover-title">
@@ -28,7 +28,8 @@
       muted loop playsinline preload="none" aria-hidden="true" hidden></video>
     <h1 id="cover-title"><img src="assets/logo.webp" alt="Reales Ideales" width="180" height="92"></h1>
     <div class="cover-actions">
-      <nav id="play-options" class="play-options" aria-label="Opciones de juego">
+      <button id="play-menu" type="button" class="primary menu-play" aria-controls="play-options" aria-expanded="false">¡Jugar!</button>
+      <nav id="play-options" class="play-options" aria-label="Opciones de juego" hidden>
         <button id="help-button" type="button" class="secondary menu-play" aria-haspopup="dialog">Tutorial</button>
         <button id="play-online" type="button" class="secondary menu-play" aria-haspopup="dialog">Combate</button>
         <button id="settings-button" type="button" class="secondary menu-play" aria-haspopup="dialog">Opciones</button>
@@ -55,7 +56,7 @@
     <section class="seat blue" aria-label="Tablero idealista">
       <div class="seat-heading">
         <img id="avatar-I" class="seat-crest seat-avatar" src="assets/clay/fichas/idealista-mono.webp" alt="Mono idealista" width="54" height="54">
-        <h2 class="sr-only">Idealistas</h2>
+        <h2 class="sr-only">Idealistas<small id="blue-ai" class="seat-ai" hidden> IA</small></h2>
         <div class="seat-meter">
           <div id="blue-health" class="seat-health" role="meter" aria-label="Fichas vivas: Idealistas" aria-valuemin="0" aria-valuemax="8" aria-valuenow="8"><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i></div>
           <strong class="seat-count" aria-hidden="true"><span id="blue">8</span>/8</strong>
@@ -163,6 +164,7 @@
       <div class="stats-actions">
         <button id="stats-export" type="button" class="secondary">Exportar JSON</button>
         <button id="stats-menu" type="button" class="secondary">Menú</button>
+        <button id="stats-lobby" type="button" class="secondary">Regresar al lobby</button>
         <button id="stats-again" type="button" class="primary" aria-haspopup="dialog">Jugar otra vez</button>
       </div>
     </div>
@@ -174,7 +176,12 @@
         <h2 id="character-title">Elige a tu personaje</h2>
         <p id="character-side" class="character-side" aria-live="polite"></p>
       </header>
-      <form id="character-form">
+      <div id="match-factions" class="faction-picker" hidden>
+        <button class="faction-choice" type="button" data-faction="R"><img src="assets/clay/emblemas/realista.webp" alt="" width="80" height="80">Realista</button>
+        <button class="faction-choice" type="button" data-faction="I"><img src="assets/clay/emblemas/idealista.webp" alt="" width="80" height="80">Idealista</button>
+        <button class="faction-choice faction-coin" type="button" data-faction="coin"><img src="assets/ui/hud/moneda.png" alt="" width="52" height="52">Lanzar moneda</button>
+      </div>
+      <form id="character-form" hidden>
         <div class="character-feature">
           <div class="character-feature-art"><div id="power-standard" class="power-standard"><img id="character-preview" alt="" width="206" height="215"></div></div>
           <p id="character-name" class="character-name" aria-hidden="true"></p>
@@ -182,9 +189,6 @@
         </div>
         <fieldset id="character-options" class="character-choices">
           <legend class="sr-only">Personajes</legend>
-          <label class="character-option"><input class="sr-only" type="radio" name="character" value="mono" required><img alt="" width="112" height="112"><span>Mono</span></label>
-          <label class="character-option"><input class="sr-only" type="radio" name="character" value="tigrillo" required><img alt="" width="112" height="112"><span>Tigrillo</span></label>
-          <label class="character-option"><input class="sr-only" type="radio" name="character" value="cuy" required><img alt="" width="112" height="112"><span>Cuy</span></label>
         </fieldset>
         <fieldset id="power-options" class="character-choices" disabled hidden>
           <legend class="sr-only">Poderes especiales</legend>
@@ -325,24 +329,15 @@
           <img src="assets/escenario/campo-andino-poster.webp" alt="" width="72" height="42" loading="lazy">
           <figcaption>Montañas del Duelo</figcaption>
         </figure>
-        <form id="online-loadout">
-          <label>Tu personaje
-            <select id="online-character">
-              <option value="mono">Mono</option>
-              <option value="tigrillo">Tigrillo</option>
-              <option value="cuy">Cuy</option>
-            </select>
-          </label>
-          <label>Tu bandera
-            <select id="online-power">
-              <option value="fire">Fuego Victorioso</option>
-              <option value="electric">Asalto Eléctrico</option>
-              <option value="frost">Escarcha Especial</option>
-              <option value="random">Aleatoria</option>
-            </select>
-          </label>
-          <button id="online-ready" class="online-red" type="submit">Estoy listo</button>
-        </form>
+        <fieldset id="online-factions" class="online-factions" hidden>
+          <legend>Elige tu bando</legend>
+          <div>
+            <button class="online-red" type="button" data-faction="R">Realista</button>
+            <button class="online-blue" type="button" data-faction="I">Idealista</button>
+            <button class="online-quiet" type="button" data-faction="coin">Lanzar moneda</button>
+          </div>
+        </fieldset>
+        <button id="online-ready" class="online-red" type="button" hidden>Elegir poder y personaje</button>
         <button id="online-leave" type="button" class="online-quiet">Salir de la sala</button>
       </section>
     </div>
