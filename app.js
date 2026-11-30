@@ -777,8 +777,7 @@ let tutorialJustCompleted = false;
 const historyDialog = byId('history');
 const coinDialog = byId('coin-dialog');
 const cardMenuNode = byId('card-menu');
-const characterDialog = byId('character-dialog');
-const matchDialogs = [gameMenu, helpDialog, historyDialog, settingsDialog, coinDialog, cardMenuNode, characterDialog];
+const matchDialogs = [gameMenu, helpDialog, historyDialog, settingsDialog, coinDialog, cardMenuNode, byId('online-lobby')];
 byId('coin-button').addEventListener('click', () => { if (game && !busy()) { renderCoins(); coinDialog.showModal(); } });
 const gameMenuButton = byId('game-menu-button');
 const playOptions = byId('play-options');
@@ -799,7 +798,7 @@ const animatedCover = window.matchMedia('(orientation: portrait) and (prefers-re
 function syncCoverVideo() {
   const enabled = settings.coverMotion === 'on' && animatedCover.matches && !saveData();
   coverVideo.hidden = !enabled;
-  if (!enabled || cover.hidden || characterDialog.open || document.hidden) {
+  if (!enabled || cover.hidden || document.hidden) {
     coverVideo.pause();
     return;
   }
@@ -810,7 +809,6 @@ coverVideo.addEventListener('playing', () => coverVideo.classList.add('ready'));
 coverVideo.addEventListener('error', () => coverVideo.classList.remove('ready'));
 animatedCover.addEventListener?.('change', syncCoverVideo);
 document.addEventListener('visibilitychange', syncCoverVideo);
-characterDialog.addEventListener('close', syncCoverVideo);
 const seats = [...document.querySelectorAll('.seat')];
 let handOwner = null;
 gameMenuButton.addEventListener('click', () => gameMenu.showModal());
@@ -2224,7 +2222,7 @@ byId('end-ok').addEventListener('click', () => {
   else showStats();
 });
 byId('stats-again').addEventListener('click', () => {
-  if (mode !== 'online') chooseCharacters(mode);
+  if (mode !== 'online') online.openOffline(mode);
   else {
     returnToMenu(byId('play-online'));
     online.openMatchTypes();
@@ -2783,198 +2781,103 @@ function confirmRestart(title, label, callback) {
     confirmAction(title, 'Se cerrará la partida actual.', label, callback);
   } else callback();
 }
-const characterForm = byId('character-form');
-const characterConfirm = byId('character-confirm');
-const characterPreview = byId('character-preview');
-const characterName = byId('character-name');
-const characterOptions = byId('character-options');
-const factionOptions = byId('match-factions');
-const powerOptions = byId('power-options');
-const powerDetail = byId('power-detail');
-const powerStandard = byId('power-standard');
 const powerKeys = Object.keys(rules.POWERS);
 const bannerChoices = {
   fire: { name: rules.POWERS.fire.name, summary: '+3 de fuerza en combate.' },
   electric: { name: rules.POWERS.electric.name, summary: 'Salta hasta dos casillas y ataca con +1.' },
   frost: { name: rules.POWERS.frost.name, summary: 'Suma +1 y congela dos cartas.' },
-  random: { name: 'Random', summary: 'Recibe un poder al azar.' },
+  random: { name: 'Aleatorio', summary: 'Recibe un poder al azar.' },
 };
-let matchSetup = null;
-for (const [key, power] of Object.entries(bannerChoices)) {
-  const option = document.createElement('label');
-  option.className = 'character-option';
-  option.dataset.banner = key;
-  const input = document.createElement('input');
-  input.className = 'sr-only';
-  input.type = 'radio';
-  input.name = 'power';
-  input.value = key;
-  input.required = true;
-  const image = document.createElement('img');
-  image.alt = '';
-  image.width = image.height = 112;
-  image.loading = 'lazy';
-  image.src = powerArt(key);
-  option.append(input);
-  span(option, 'banner-thumb', '').append(image);
-  span(option, '', power.name);
-  powerOptions.append(option);
-}
-function showSelectionPreview() {
-  if (characterDialog.dataset.stage === 'power') {
-    const key = characterForm.elements.power.value;
-    const power = bannerChoices[key];
-    powerStandard.dataset.banner = key;
-    characterPreview.src = powerArt(key);
-    characterName.textContent = power.name;
-    powerDetail.textContent = power.summary;
-    return;
+let loadoutCount = 0;
+function createLoadout(host, { onFaction, onChange } = {}) {
+  host.append(byId('loadout-template').content.cloneNode(true));
+  const instance = ++loadoutCount;
+  const factionOptions = host.querySelector('.loadout-factions');
+  const characterOptions = host.querySelector('.loadout-characters');
+  const powerOptions = host.querySelector('.loadout-powers');
+  const powerDetail = host.querySelector('.loadout-power-detail');
+  const factionButtons = factionOptions.querySelectorAll('button');
+  let artSide;
+  function addOption(fieldset, group, key, title) {
+    const label = document.createElement('label');
+    label.className = 'loadout-card';
+    const input = document.createElement('input');
+    input.className = 'sr-only';
+    input.type = 'radio';
+    input.name = group + '-' + instance;
+    input.value = key;
+    const image = document.createElement('img');
+    image.alt = '';
+    image.width = image.height = 112;
+    image.loading = 'lazy';
+    label.append(input);
+    if (group === 'power') {
+      label.dataset.banner = key;
+      image.src = powerArt(key);
+      span(label, 'banner-thumb', '').append(image);
+    } else label.append(image);
+    span(label, 'loadout-name', title);
+    fieldset.querySelector('.loadout-grid').append(label);
+    return input;
   }
-  const animal = characterForm.elements.character.value;
-  characterPreview.src = characterArt(characterDialog.dataset.side, animal);
-  characterName.textContent = animals[animal];
-}
-function showFactionOptions() {
-  delete characterDialog.dataset.side;
-  characterDialog.dataset.stage = 'faction';
-  byId('character-title').textContent = 'Elige tu bando';
-  byId('character-side').textContent = matchSetup.mode === 'ai' ? 'Contra la IA' : 'Jugador 1';
-  characterForm.hidden = true;
-  factionOptions.hidden = false;
-  if (!characterDialog.open) characterDialog.showModal();
-  factionOptions.querySelector('button').focus({ preventScroll: true });
-}
-function showCharacterOptions(side, stage = 'power') {
-  const choosingPower = stage === 'power';
-  characterDialog.dataset.side = side;
-  characterDialog.dataset.stage = stage;
-  byId('character-title').textContent = choosingPower ? 'Elige tu poder' : 'Elige a tu personaje';
-  const faction = rules.SIDE[side];
-  const firstPlayer = side === matchSetup.firstSide;
-  const factionLabel = firstPlayer && matchSetup.tossed ? 'La moneda te asignó ' + faction : faction;
-  byId('character-side').textContent = matchSetup.mode === 'local'
-    ? 'Jugador ' + (firstPlayer ? '1' : '2') + ' · ' + factionLabel
-    : factionLabel;
-  factionOptions.hidden = true;
-  characterForm.hidden = false;
-  characterOptions.hidden = characterOptions.disabled = choosingPower;
-  powerOptions.hidden = powerOptions.disabled = !choosingPower;
-  powerDetail.hidden = !choosingPower;
-  characterForm.elements.power.value = matchSetup.powers[side];
-  if (!choosingPower) {
+  const rosterAnimals = new Set(Object.values(rules.ROSTER).flat());
+  const characters = new Map([...rosterAnimals].map(animal =>
+    [animal, addOption(characterOptions, 'character', animal, animals[animal])]));
+  const powers = new Map(Object.entries(bannerChoices).map(([key, power]) =>
+    [key, addOption(powerOptions, 'power', key, power.name)]));
+  const read = () => ({
+    character: characterOptions.querySelector('input:checked')?.value,
+    power: powerOptions.querySelector('input:checked')?.value,
+  });
+  function render({ side, faction, lockFaction = false, disabled = false, value }) {
     const roster = rules.ROSTER[side];
-    for (const option of characterOptions.querySelectorAll('.character-option')) {
-      const animal = roster[Number(option.dataset.index)];
-      option.querySelector('input').value = animal;
-      option.querySelector('img').src = characterArt(side, animal);
-      option.querySelector('span').textContent = animals[animal];
+    const selected = value ?? read();
+    if (side !== artSide) {
+      artSide = side;
+      host.dataset.side = side;
+      for (const animal of roster) {
+        const label = characters.get(animal).parentElement;
+        label.querySelector('img').src = characterArt(side, animal);
+      }
+      for (const [animal, input] of characters) input.parentElement.hidden = !roster.includes(animal);
     }
-    characterForm.elements.character.value = matchSetup.characters[side] ?? roster[0];
+    characters.get(roster.includes(selected.character) ? selected.character : roster[0]).checked = true;
+    powers.get(powers.has(selected.power) ? selected.power : 'fire').checked = true;
+    powerDetail.textContent = bannerChoices[read().power].summary;
+    for (const button of factionButtons) {
+      button.disabled = lockFaction || disabled;
+      button.setAttribute('aria-pressed', String(button.dataset.faction === faction));
+    }
+    characterOptions.disabled = powerOptions.disabled = disabled;
   }
-  characterConfirm.textContent = choosingPower || matchSetup.mode === 'local' && side === matchSetup.firstSide
-    ? 'Siguiente' : matchSetup.mode === 'online' ? 'Estoy listo' : 'Empezar';
-  showSelectionPreview();
-  if (!characterDialog.open) characterDialog.showModal();
-  const activeChoices = choosingPower ? powerOptions : characterOptions;
-  activeChoices.querySelector('input:checked').focus({ preventScroll: true });
+  factionOptions.hidden = !onFaction;
+  factionOptions.addEventListener('click', event => {
+    const faction = event.target.closest('button')?.dataset.faction;
+    if (faction) onFaction(faction);
+  });
+  host.addEventListener('change', () => {
+    const value = read();
+    powerDetail.textContent = bannerChoices[value.power].summary;
+    onChange?.(value);
+  });
+  return { read, render };
 }
-for (let index = 0; index < rules.ROSTER.I.length; index++) {
-  const option = document.createElement('label');
-  option.className = 'character-option';
-  option.dataset.index = index;
-  const input = document.createElement('input');
-  input.className = 'sr-only';
-  input.type = 'radio';
-  input.name = 'character';
-  input.required = true;
-  const image = document.createElement('img');
-  image.alt = '';
-  image.width = image.height = 112;
-  option.append(input, image);
-  span(option, '', '');
-  characterOptions.append(option);
-}
-function chooseCharacters(nextMode) {
-  matchSetup = { mode: nextMode, firstSide: 'I', characters: {}, powers: { I: 'fire', R: 'fire' } };
-  showFactionOptions();
-  syncCoverVideo();
-  warmMatchAssets();
-}
-factionOptions.addEventListener('click', event => {
-  const choice = event.target.closest('[data-faction]')?.dataset.faction;
-  if (!choice) return;
-  matchSetup.tossed = choice === 'coin';
-  const side = matchSetup.tossed ? (Math.random() < .5 ? 'R' : 'I') : choice;
-  matchSetup.firstSide = side;
-  showCharacterOptions(side);
-});
-function chooseOnlineLoadout(side, choice, submit) {
-  matchSetup = { mode: 'online', characters: { [side]: choice.character }, powers: { [side]: choice.power }, submit };
-  showCharacterOptions(side);
-  syncCoverVideo();
-  warmMatchAssets();
-}
-characterForm.addEventListener('change', showSelectionPreview);
-characterForm.addEventListener('submit', event => {
-  event.preventDefault();
-  const { mode: nextMode, firstSide, characters, powers, submit } = matchSetup;
-  const { side, stage } = characterDialog.dataset;
-  if (stage === 'power') {
-    powers[side] = characterForm.elements.power.value;
-    showCharacterOptions(side, 'character');
-    return;
+function startOfflineMatch(nextMode, firstSide, loadouts) {
+  const characters = { [otherSide(firstSide)]: rules.ROSTER[otherSide(firstSide)][0] };
+  const powers = {};
+  for (const [side, { character, power }] of Object.entries(loadouts)) {
+    characters[side] = character;
+    powers[side] = power === 'random' ? powerKeys[Math.floor(Math.random() * powerKeys.length)] : power;
   }
-  characters[side] = characterForm.elements.character.value;
-  if (nextMode === 'local' && side === firstSide) {
-    showCharacterOptions(otherSide(side));
-    return;
-  }
-  matchSetup = null;
-  characterDialog.close();
-  if (submit) {
-    submit({ character: characters[side], power: powers[side] });
-    return;
-  }
-  if (nextMode === 'ai') {
-    online.closeLobby();
-    const opponent = otherSide(firstSide);
-    characters[opponent] = rules.ROSTER[opponent][0];
-  }
-  const resolvedPowers = Object.fromEntries(Object.entries(powers).map(([faction, choice]) => [
-    faction, choice === 'random' ? powerKeys[Math.floor(Math.random() * powerKeys.length)] : choice,
-  ]));
-  startGame(nextMode, characters, resolvedPowers, null, null, firstSide);
-});
-function goBackFromCharacterSelection() {
-  const { side, stage } = characterDialog.dataset;
-  if (stage === 'character') {
-    matchSetup.characters[side] = characterForm.elements.character.value;
-    showCharacterOptions(side);
-  } else if (stage === 'power' && matchSetup.mode === 'local' && side !== matchSetup.firstSide) {
-    showCharacterOptions(matchSetup.firstSide, 'character');
-  } else if (stage === 'power' && matchSetup.mode !== 'online') {
-    matchSetup.powers[side] = characterForm.elements.power.value;
-    showFactionOptions();
-  } else characterDialog.close();
+  startGame(nextMode, characters, powers, null, null, firstSide);
 }
-byId('character-cancel').addEventListener('click', goBackFromCharacterSelection);
-characterDialog.addEventListener('cancel', event => {
-  event.preventDefault();
-  goBackFromCharacterSelection();
-});
-characterDialog.addEventListener('close', () => {
-  if (!matchSetup || characterDialog.open) return;
-  matchSetup = null;
-  if (game && !busy() && game.phase !== 'end') gameMenuButton.focus({ preventScroll: true });
-});
 const online = window.RealesIdealesOnline({
-  characterArt, sides: rules.SIDE,
+  characterArt, sides: rules.SIDE, createLoadout,
   onMatch: receiveOnlineMatch,
   onNotice: showHudNotice,
   onLost: () => returnToMenu(byId('play-online')),
-  onAI: () => chooseCharacters('ai'),
-  onLocal: () => chooseCharacters('local'),
-  onLoadout: chooseOnlineLoadout,
+  onOffline: startOfflineMatch,
+  onPrepare: warmMatchAssets,
   onSettings: openSettings,
 });
 byId('play-online').addEventListener('click', () => online.open());
@@ -2991,7 +2894,7 @@ byId('match-menu').addEventListener('click', () => {
 });
 byId('restart').addEventListener('click', () => {
   gameMenu.close();
-  confirmRestart('¿Empezar otra partida?', 'Nueva partida', () => chooseCharacters(mode));
+  confirmRestart('¿Empezar otra partida?', 'Nueva partida', () => online.openOffline(mode));
 });
 byId('export').addEventListener('click', () => {
   const data = { version: '0.15', mode, complete: game.phase === 'end', round: game.round,
@@ -3008,7 +2911,7 @@ byId('export').addEventListener('click', () => {
 
 // La portada abre el menú de inmediato. El arte del juego se prepara al elegir un modo.
 const matchArtwork = [
-  'assets/poderes/patio.webp', ...Object.keys(bannerChoices).map(powerArt),
+  ...Object.keys(bannerChoices).map(powerArt),
   'assets/escenario/campo-andino-poster.webp',
   ...['fin-turno', 'marco', 'ranura-carta'].map(hudArt),
   ...Object.entries(rules.ROSTER).flatMap(([side, roster]) => roster.map(animal =>
@@ -3056,7 +2959,7 @@ function fitPanel(panel) {
   }
 }
 function fitOpenPanels() {
-  for (const panel of document.querySelectorAll('dialog[open]:not(#character-dialog, #online-lobby), #stats-screen:not([hidden]) .stats-card, #end-screen:not([hidden]) .end-card')) fitPanel(panel);
+  for (const panel of document.querySelectorAll('dialog[open]:not(#online-lobby), #stats-screen:not([hidden]) .stats-card, #end-screen:not([hidden]) .end-card')) fitPanel(panel);
 }
 const fitObserver = new MutationObserver(fitOpenPanels);
 for (const panel of document.querySelectorAll('dialog, #stats-screen, #end-screen')) {
