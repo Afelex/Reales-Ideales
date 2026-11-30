@@ -285,31 +285,46 @@ body.playing .tutorial-demo { display: none; }
 }
 #cover-title img { display: block; width: 100%; height: auto; }
 .cover-actions {
-  position: absolute; z-index: 1; inset: auto 0 max(1.3rem, env(safe-area-inset-bottom));
-  display: grid; justify-items: center; padding-inline: max(1rem, env(safe-area-inset-left), env(safe-area-inset-right));
+  position: absolute; z-index: 1; inset: auto 0 max(1.05rem, env(safe-area-inset-bottom));
+  display: grid; justify-items: center;
+  padding-inline: max(.5rem, env(safe-area-inset-left)) max(.5rem, env(safe-area-inset-right));
 }
 .play-options {
-  width: min(100%, 32rem); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: .55rem; justify-items: stretch;
+  width: min(100%, 32rem);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr) minmax(0, 1fr);
+  align-items: end;
+  gap: clamp(.28rem, 1.65vw, .7rem);
 }
-.menu-play {
-  min-height: 3rem; padding: .55rem .45rem;
-  font: 800 clamp(.95rem, 2.45vw, 1.2rem)/1.2 Georgia, serif;
-}
-#play-menu { width: min(15rem, 100%); min-height: 3.45rem; font-size: 1.45rem; }
 @media (orientation: portrait) {
   #cover-title { width: min(60vw, 29dvh, 17rem); }
-  .play-options { width: min(100%, 25rem); }
+  .play-options { width: min(100%, 31rem); }
 }
-.menu-play, .menu-play.secondary, .menu-play:active {
-  border: 0; box-shadow: none;
-  background: var(--menu-art, url('assets/ui/boton-azul.webp')) center / 100% 100% no-repeat;
-  color: #fff5da; text-shadow: 0 1px 3px #100c0d;
+.cover .menu-play {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 432 / 184;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: var(--menu-art) center / 100% 100% no-repeat;
+  box-shadow: none;
+  filter: drop-shadow(0 3px 2px #23110cd0);
+  color: #fff0c6;
+  font: 800 clamp(.69rem, 3.42vw, 1.27rem)/1 Georgia, serif;
+  text-shadow: 0 1px 1px #32160b, 0 2px 3px #26130d;
+  text-transform: uppercase;
 }
-#play-menu {
-  --menu-art: url('assets/ui/boton-dorado.webp');
-  color: #38210f; text-shadow: 0 1px 1px #fff5c0;
+#help-button { --menu-art: url('assets/ui/floral/inicio-tutorial.webp'); }
+#settings-button { --menu-art: url('assets/ui/floral/inicio-opciones.webp'); }
+.cover #play-online {
+  --menu-art: url('assets/ui/floral/inicio-combate.webp');
+  aspect-ratio: 480 / 304;
+  padding-block-start: 18%;
+  font-size: clamp(.96rem, 4.85vw, 1.62rem);
 }
+.menu-play:active { scale: .97; }
 .menu-play:focus-visible { outline-color: #fff2b7; }
 .drawer-toggle { --button-icon: url('assets/clay/dorso-idealista.webp'); }
 .end-turn { --button-icon: url('assets/clay/emblemas/turno.webp'); }
