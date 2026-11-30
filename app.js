@@ -2249,12 +2249,12 @@ function renderHudStatus() {
     instructions.textContent = mode === 'online' && Date.now() >= onlineDecisionDeadline
       ? 'Tiempo del avance agotado.'
       : canMoveCannon ? (game.moved.length ? 'Avance extra del cañón. Elige una casilla.'
-        : 'Avance extra del cañón. Puedes moverlo dos veces.')
+        : 'Avance extra del cañón. Muévelo dos veces.')
         : byId('move-bonus').hidden ? 'Sin casillas libres. Omite el avance.'
           : 'Cañón bloqueado. Mueve otra ficha.';
   } else if (bonusEnded) {
     const canMove = !opponentActs() && rules.turnActions(game).move === 'ready';
-    instructions.textContent = canMove ? 'Avance extra terminado. Queda un movimiento.' : 'Avance extra terminado.';
+    instructions.textContent = canMove ? 'Avance terminado. Queda un movimiento.' : 'Avance extra terminado.';
   } else if (game.phase === 'turn' && !selection && !opponentActs() && !shouldAutoEndTurn()) {
     instructions.textContent = game.moved.length ? 'Puedes atacar.' : game.attacked ? 'Puedes mover.' : 'Elige una ficha.';
   }
