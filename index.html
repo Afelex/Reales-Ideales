@@ -8,7 +8,7 @@
   <title>Reales Ideales · v0.52</title>
   <link rel="stylesheet" href="styles.css?v=050-tablero">
   <link rel="stylesheet" href="tutorial.css?v=052-progreso">
-  <link rel="stylesheet" href="online.css?v=054">
+  <link rel="stylesheet" href="online.css?v=055">
   <script defer src="game.js?v=053"></script>
   <script defer src="ai.js?v=046-poderes"></script>
   <script defer src="assets/escenario/campo-andino-casillas.js?v=021-escenario27"></script>
@@ -239,20 +239,20 @@
             <span id="online-room-count"></span>
           </div>
           <div class="online-filters" role="group" aria-label="Filtrar salas">
-            <button type="button" data-online-filter="all" aria-pressed="true">Todas</button>
-            <button type="button" data-online-filter="open" aria-pressed="false">Disponibles</button>
+            <button type="button" data-online-filter="all" aria-pressed="true"><img class="online-pictogram" src="assets/lobby/todas.webp" alt=""><span>Todas</span></button>
+            <button type="button" data-online-filter="open" aria-pressed="false"><img class="online-pictogram" src="assets/lobby/disponibles.webp" alt=""><span>Disponibles</span></button>
           </div>
           <div id="online-rooms" class="online-room-grid">
             <p class="online-empty">Cargando salas…</p>
           </div>
           <div class="online-main-actions">
-            <button type="button" class="online-red" data-online-panel="create">Crear sala</button>
-            <button id="online-join-selected" type="button" class="online-blue" disabled>Entrar a la sala</button>
+            <button type="button" class="online-red" data-online-panel="create"><img class="online-pictogram" src="assets/lobby/crear.webp" alt=""><span>Crear sala</span></button>
+            <button id="online-join-selected" type="button" class="online-blue" disabled><img class="online-pictogram" src="assets/lobby/entrar.webp" alt=""><span>Entrar a la sala</span></button>
           </div>
         </section>
         <div class="online-social">
           <section class="online-chat" aria-labelledby="online-chat-title">
-            <h3 id="online-chat-title">Chat del lobby</h3>
+            <h3 id="online-chat-title"><img class="online-pictogram" src="assets/lobby/chat.webp" alt=""><span>Chat del lobby</span></h3>
             <ul id="online-chat-log" class="online-chat-log" aria-label="Mensajes del lobby"></ul>
             <form id="online-chat-form">
               <input id="online-chat-message" aria-label="Mensaje" maxlength="140" placeholder="Mensaje" required>
@@ -260,17 +260,17 @@
             </form>
           </section>
           <section class="online-players" aria-labelledby="online-players-title">
-            <h3 id="online-players-title">Jugadores conectados</h3>
+            <h3 id="online-players-title"><img class="online-pictogram" src="assets/lobby/jugadores.webp" alt=""><span>Jugadores conectados</span></h3>
             <ul id="online-players-list" aria-label="Jugadores conectados"></ul>
           </section>
         </div>
         <nav class="online-dock" aria-label="Accesos del lobby">
-          <button id="online-close" type="button"><img src="assets/lobby/conejo-salir.webp" alt="">Salir</button>
-          <button type="button" disabled title="Disponible en una próxima actualización"><img src="assets/lobby/conejo-amigos.webp" alt="">Amigos</button>
-          <button type="button" disabled title="Disponible en una próxima actualización"><img src="assets/lobby/conejo-reportar.webp" alt="">Reportar</button>
-          <button type="button" disabled title="Disponible en una próxima actualización"><img src="assets/lobby/conejo-logros.webp" alt="">Logros</button>
-          <button data-online-panel="profile" type="button"><img src="assets/lobby/conejo-avatar.webp" alt="">Avatar</button>
-          <button type="button" disabled title="Disponible en una próxima actualización"><img src="assets/lobby/conejo-clasificacion.webp" alt="">Clasificación</button>
+          <button id="online-close" type="button"><img src="assets/lobby/conejo-salir.webp?v=055" alt="" width="124" height="112"><span>Salir</span></button>
+          <button type="button" disabled title="Disponible en una próxima actualización"><img src="assets/lobby/conejo-amigos.webp?v=055" alt="" width="124" height="112"><span>Amigos</span></button>
+          <button type="button" disabled title="Disponible en una próxima actualización"><img src="assets/lobby/conejo-reportar.webp?v=055" alt="" width="124" height="112"><span>Reportar</span></button>
+          <button type="button" disabled title="Disponible en una próxima actualización"><img src="assets/lobby/conejo-logros.webp?v=055" alt="" width="124" height="112"><span>Logros</span></button>
+          <button data-online-panel="profile" type="button"><img src="assets/lobby/conejo-avatar.webp?v=055" alt="" width="124" height="112"><span>Avatar</span></button>
+          <button type="button" disabled title="Disponible en una próxima actualización"><img src="assets/lobby/conejo-clasificacion.webp?v=055" alt="" width="124" height="112"><span>Clasificación</span></button>
         </nav>
       </div>
       <section id="online-setup" class="online-setup" aria-labelledby="online-setup-title" hidden>
