@@ -2,8 +2,8 @@
   --lobby-ink: #fff2cf;
   --lobby-muted: #efcea7;
   --lobby-gold: #f7cb74;
-  --lobby-brown: linear-gradient(155deg, #9d59342b, #43221863), #613321 url("assets/lobby/arcilla.webp");
-  --lobby-blue: linear-gradient(155deg, #2a38645c, #151a3f80), #242951 url("assets/lobby/indigo.webp?v=055");
+  --lobby-brown: linear-gradient(145deg, #ffb96a24, #4b201c32), #a55537 url("assets/ui/floral/textura-terracota.webp") center / cover no-repeat;
+  --lobby-blue: linear-gradient(155deg, #142c4930, #13234676), #2c4384 url("assets/ui/floral/textura-azul.webp") center / cover no-repeat;
   --lobby-gold-edge: #d9a45e;
   width: 100%;
   max-width: none;
@@ -51,11 +51,16 @@
   box-shadow: inset 0 2px 2px #ffe0a070, inset 0 -2px 2px #33190c86, 0 2px 3px #271413a0;
 }
 #online-lobby button:disabled { opacity: .67; }
-#online-lobby .online-blue { background: var(--lobby-blue); border-color: var(--lobby-gold-edge); }
-#online-lobby .online-red {
-  background: linear-gradient(165deg, #df75477d, #721f19a8), #a13d2b url("assets/lobby/arcilla.webp");
-  background-blend-mode: normal, soft-light;
-  border-color: var(--lobby-gold-edge);
+#online-lobby .online-blue { --lobby-button: url("assets/ui/floral/sala-entrar.webp"); }
+#online-lobby .online-red { --lobby-button: url("assets/ui/floral/sala-crear.webp"); }
+#online-lobby .online-send { --lobby-button: url("assets/ui/floral/sala-enviar.webp"); }
+#online-lobby :is(.online-red, .online-blue) {
+  padding-inline: 14%;
+  border: 0;
+  background: var(--lobby-button) center / 100% 100% no-repeat;
+  box-shadow: none;
+  filter: drop-shadow(0 2px 2px #32180c8c);
+  text-shadow: 0 1px 2px #2a140d;
 }
 #online-lobby :focus-visible { outline: 2px solid #ffdb83; outline-offset: 2px; }
 #online-lobby #online-menu {
@@ -71,6 +76,7 @@
   padding: 0;
   background: var(--lobby-blue);
   border: 2px solid #e4ab59;
+  border-radius: .85rem;
 }
 #online-menu span {
   width: 60%;
@@ -95,15 +101,15 @@
 .online-shell:has(.online-room:not([hidden])) .online-menu-items :is([data-online-panel], #play-local),
 .online-shell:has(.online-setup:not([hidden])) .online-menu-items :is([data-online-panel], #play-local) { display: none; }
 .online-directory, .online-setup, .online-room {
-  margin: 0 .45rem .5rem;
-  padding: .55rem;
-  border: 3px solid #ad7150;
+  margin: 0 .24rem .35rem;
+  padding: clamp(.48rem, 2.1vw, .85rem);
+  border: 3px solid #ac6746;
   border-radius: 1.25rem;
   box-shadow: inset 0 2px 5px #ecc19682, inset 0 -3px 4px #3c1f14b0, 0 4px 8px #381e1ea0;
   background: var(--lobby-brown);
 }
 .online-directory {
-  min-height: max(0px, calc(100dvh - min(24.12vw, 11.82rem) - .5rem - env(safe-area-inset-bottom)));
+  min-height: max(0px, calc(100dvh - min(24.12vw, 11.82rem) - .35rem - env(safe-area-inset-bottom)));
   display: flex;
   flex-direction: column;
 }
@@ -128,9 +134,9 @@
 }
 .online-rooms-heading::before, .online-rooms-heading::after {
   content: '';
-  width: clamp(2.2rem, 11vw, 4.4rem);
-  height: 1.25rem;
-  background: url("assets/lobby/motivo.webp") center / contain no-repeat;
+  width: clamp(2.75rem, 16vw, 6.2rem);
+  height: clamp(1.8rem, 8.6vw, 3.4rem);
+  background: url("assets/ui/floral/flores-titulo.webp") center / contain no-repeat;
 }
 .online-rooms-heading::after { transform: scaleX(-1); }
 #online-lobby h3 { margin: 0; color: var(--lobby-ink); font: 800 1.15rem/1.05 Georgia, serif; }
@@ -144,34 +150,19 @@
   grid-template-columns: 1fr 1fr;
   gap: .35rem;
 }
-.online-filters { width: min(100%, 29rem); margin: .45rem auto .15rem; }
+.online-filters { margin: .4rem 0 .15rem; }
 #online-lobby :is(.online-filters, .online-main-actions) button {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: .36rem;
+  min-height: clamp(44px, 7dvh, 3.7rem);
+  font-size: clamp(.82rem, 3.65vw, 1.15rem);
   text-wrap: balance;
 }
-.online-pictogram {
-  width: 1.18rem;
-  height: 1.18rem;
-  flex: none;
-  object-fit: contain;
-  filter: drop-shadow(0 1px 1px #3a21136d);
+#online-lobby .online-filters button {
+  border: 0;
+  background: url("assets/ui/floral/filtro-normal.webp") center / 100% 100% no-repeat;
+  box-shadow: none;
 }
-.online-filters [data-online-filter="all"][aria-pressed="false"] .online-pictogram {
-  filter: brightness(0) saturate(100%) invert(91%) sepia(19%) saturate(533%);
-}
-.online-filters [data-online-filter="open"][aria-pressed="true"] .online-pictogram {
-  filter: brightness(.34) saturate(1.4);
-}
-#online-lobby .online-main-actions button {
-  border-width: 2px;
-  box-shadow: inset 0 2px 3px #ffdda785, inset 0 -2px 4px #241316ac, 0 3px 4px #30160ba6;
-}
-.online-main-actions .online-pictogram { width: 1.42rem; height: 1.42rem; }
 #online-lobby .online-filters [aria-pressed="true"] {
-  background: linear-gradient(#ffebc7, #f1cf9b);
+  background-image: url("assets/ui/floral/filtro-activo.webp");
   color: #3b2418;
 }
 .online-room-grid {
@@ -184,10 +175,14 @@
   gap: .45rem;
   overflow: auto;
   margin-block: .48rem;
-  padding: .32rem;
+  --room-trim: clamp(.98rem, 5.5vw, 2.3rem);
+  padding: .4rem var(--room-trim);
   border-radius: .72rem;
-  background: #3820184d;
-  box-shadow: inset 0 1px 4px #21120c49, 0 1px #ffe0b027;
+  background:
+    url("assets/ui/floral/cenefa-lateral.webp") left center / var(--room-trim) min(94%, 11rem) no-repeat,
+    url("assets/ui/floral/cenefa-lateral.webp") right center / var(--room-trim) min(94%, 11rem) no-repeat,
+    #4b1b133b;
+  box-shadow: inset 0 1px 4px #21120c40, 0 1px #ffe0b039;
 }
 #online-lobby .online-room-tile {
   display: flex;
@@ -226,7 +221,7 @@
   grid-template-columns: minmax(0, 1.22fr) minmax(0, 1fr);
   gap: .43rem;
 }
-.online-chat, .online-players, #online-loadout {
+#online-loadout {
   padding: .46rem;
   border: 2px solid #b7814f;
   border-radius: .85rem;
@@ -234,25 +229,31 @@
   box-shadow: inset 0 1px 3px #f7c08765, 0 2px 4px #321a14a0;
   min-width: 0;
 }
-.online-players { background: var(--lobby-blue); }
-#online-lobby .online-social h3 {
-  display: flex;
-  align-items: center;
-  gap: .3rem;
-  min-height: 2.25em;
-  padding-bottom: .24rem;
-  border-bottom: 1px solid #f3ca8266;
-  font-size: clamp(.82rem, 3.35vw, 1.15rem);
+.online-chat, .online-players {
+  padding: clamp(.55rem, 2vw, .88rem);
+  min-width: 0;
+  border: 0 solid transparent;
 }
-.online-social .online-pictogram { width: .94rem; height: .94rem; }
-.online-social ul { height: clamp(3.55rem, 9vh, 7rem); list-style: none; padding: 0; margin: .25rem 0; overflow: auto; }
+.online-chat {
+  border-image: url("assets/ui/floral/sala-terracota.webp") 70 fill / 16px stretch;
+}
+.online-players {
+  border-image: url("assets/ui/floral/sala-azul.webp") 62 110 82 fill / 15px 22px 21px stretch;
+}
+#online-lobby .online-social h3 {
+  min-height: 2.1em;
+  padding: .15rem .14rem 0;
+  font-size: clamp(.85rem, 3.65vw, 1.2rem);
+  text-shadow: 0 1px 2px #352019;
+}
+.online-social ul { height: clamp(3.35rem, 12dvh, 8rem); list-style: none; padding: 0 .14rem; margin: .25rem 0; overflow: auto; }
 .online-social li { font-size: .83rem; line-height: 1.25; margin-block: .25rem; overflow-wrap: anywhere; }
 .online-muted { color: var(--lobby-muted); }
 .online-players li { display: flex; align-items: center; gap: .33rem; }
 .online-players li img { width: 26px; height: 26px; border-radius: 50%; }
 .online-players li:has(img)::after { content: ''; width: .46rem; height: .46rem; border-radius: 100%; background: #9bd75f; margin-left: auto; flex: none; }
 #online-chat-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .25rem; }
-#online-lobby #online-chat-form button { padding-inline: .33rem; font-size: .78rem; }
+#online-lobby #online-chat-form button { padding-inline: .56rem; font-size: .78rem; }
 .online-dock {
   margin-top: .65rem;
   display: grid;
@@ -274,7 +275,7 @@
   border-radius: .25rem;
   background: transparent;
   box-shadow: none;
-  font-size: clamp(.59rem, 2.48vw, .9rem);
+  font-size: clamp(.57rem, 2.55vw, .93rem);
   text-align: center;
   line-height: 1.13;
 }
@@ -282,7 +283,7 @@
   opacity: 1;
   color: #ddccae;
 }
-.online-dock button:disabled img { filter: saturate(.70) brightness(.83); }
+.online-dock button:disabled img { filter: saturate(.77) brightness(.87); }
 .online-dock button:not(:disabled):hover, .online-dock button:focus-visible { background-color: #f7cf8426; }
 .online-dock button span {
   max-width: 100%;
@@ -369,12 +370,8 @@
 @media (min-width: 580px) {
   .online-dock { gap: .4rem; }
 }
-@media (max-width: 380px) {
-  #online-lobby .online-main-actions button { font-size: .83rem; }
-  .online-main-actions .online-pictogram { width: 1.16rem; height: 1.16rem; }
-}
-@media (max-width: 380px) and (max-height: 620px) {
-  .online-room-grid { min-height: 5.35rem; }
+@media (max-width: 420px) and (max-height: 670px) {
+  .online-room-grid { min-height: 4.9rem; }
   .online-social ul { height: 3.05rem; }
   .online-social li.online-muted { margin-block: .15rem; font-size: .75rem; }
   .online-dock { margin-top: .55rem; }

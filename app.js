@@ -779,7 +779,6 @@ const characterDialog = byId('character-dialog');
 const matchDialogs = [gameMenu, helpDialog, historyDialog, settingsDialog, coinDialog, cardMenuNode, characterDialog];
 byId('coin-button').addEventListener('click', () => { if (game && !busy()) { renderCoins(); coinDialog.showModal(); } });
 const gameMenuButton = byId('game-menu-button');
-const playMenu = byId('play-menu');
 const playOptions = byId('play-options');
 const cover = byId('inicio');
 const coverVideo = byId('cover-video');
@@ -2203,7 +2202,7 @@ byId('end-ok').addEventListener('click', () => {
 byId('stats-again').addEventListener('click', () => {
   if (mode !== 'online') chooseCharacters(mode);
   else {
-    returnToMenu(true);
+    returnToMenu();
     online.open();
   }
 });
@@ -2558,7 +2557,7 @@ function leaveTutorialVictory() {
   if (showCongratulations) tutorialFinalDialog.showModal();
 }
 function openTutorialChapters() {
-  if (tutorial) returnToMenu(true);
+  if (tutorial) returnToMenu(byId('help-button'));
   loadTutorialProgress();
   for (const { id } of tutorialRules.chapters) {
     byId('tutorial-check-' + id).hidden = !completedTutorialChapters.has(id);
@@ -2692,7 +2691,7 @@ function startGame(nextMode, characters, powers, practice = null, session = null
   }
   window.scrollTo(0, 0);
 }
-function returnToMenu(showOptions = false) {
+function returnToMenu(focusTarget = byId('play-online')) {
   if (mode === 'online') online.leave();
   onlineSide = null;
   onlineVersion = -1;
@@ -2713,19 +2712,13 @@ function returnToMenu(showOptions = false) {
   document.body.classList.remove('playing', 'revealing');
   layoutScene();
   gameMenuButton.hidden = true;
-  showPlayOptions(showOptions);
+  focusTarget.focus({ preventScroll: true });
   window.scrollTo(0, 0);
 }
 function confirmRestart(title, label, callback) {
   if (game?.events.length > 1 && game.phase !== 'end') {
     confirmAction(title, 'Se cerrará la partida actual.', label, callback);
   } else callback();
-}
-function showPlayOptions(open) {
-  playMenu.setAttribute('aria-expanded', String(open));
-  playMenu.hidden = open;
-  playOptions.hidden = !open;
-  (open ? byId('help-button') : playMenu).focus({ preventScroll: true });
 }
 const characterForm = byId('character-form');
 const characterConfirm = byId('character-confirm');
@@ -2849,7 +2842,7 @@ const online = window.RealesIdealesOnline({
   characterArt, sides: rules.SIDE,
   onMatch: receiveOnlineMatch,
   onNotice: showHudNotice,
-  onLost: () => returnToMenu(true),
+  onLost: () => returnToMenu(),
   onAI: () => chooseCharacters('ai'),
   onLocal: () => chooseCharacters('local'),
   onSettings: openSettings,
@@ -2859,7 +2852,7 @@ byId('match-menu').addEventListener('click', () => {
   gameMenu.close();
   if (mode === 'online') {
     confirmAction('¿Abandonar la partida?', 'Tu rival ganará si sales ahora.', 'Abandonar', () => {
-      returnToMenu(true);
+      returnToMenu();
       online.open();
     });
     return;
@@ -2903,12 +2896,7 @@ function warmMatchAssets() {
   preparePlayedCardPngs();
   loadCombatFx();
 }
-playMenu.addEventListener('click', () => {
-  syncCoverVideo();
-  fx.music('menu');
-  showPlayOptions(true);
-});
-playMenu.disabled = false;
+playOptions.addEventListener('click', () => fx.music('menu'), { capture: true, once: true });
 window.addEventListener('load', syncCoverVideo, { once: true });
 
 

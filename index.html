@@ -6,9 +6,9 @@
   <meta name="description" content="Reales Ideales, juego táctico para dos personas o contra la IA.">
   <meta name="multiplayer-api" content="https://reales-ideales-production.up.railway.app">
   <title>Reales Ideales · v0.52</title>
-  <link rel="stylesheet" href="styles.css?v=059-combate">
+  <link rel="stylesheet" href="styles.css?v=060-flores">
   <link rel="stylesheet" href="tutorial.css?v=052-progreso">
-  <link rel="stylesheet" href="online.css?v=059-combate">
+  <link rel="stylesheet" href="online.css?v=060-flores">
   <script defer src="game.js?v=053"></script>
   <script defer src="ai.js?v=046-poderes"></script>
   <script defer src="assets/escenario/campo-andino-casillas.js?v=021-escenario27"></script>
@@ -16,7 +16,7 @@
   <script defer src="fx.js?v=051-musica"></script>
   <script defer src="tutorial.js?v=052.1"></script>
   <script defer src="online.js?v=059-combate"></script>
-  <script defer src="app.js?v=059-combate"></script>
+  <script defer src="app.js?v=060-flores"></script>
 </head>
 <body>
   <section id="inicio" class="cover" aria-labelledby="cover-title">
@@ -28,8 +28,7 @@
       muted loop playsinline preload="none" aria-hidden="true" hidden></video>
     <h1 id="cover-title"><img src="assets/logo.webp" alt="Reales Ideales" width="180" height="92"></h1>
     <div class="cover-actions">
-      <button id="play-menu" type="button" class="primary menu-play" aria-controls="play-options" aria-expanded="false" disabled>¡Jugar!</button>
-      <nav id="play-options" class="play-options" aria-label="Opciones de juego" hidden>
+      <nav id="play-options" class="play-options" aria-label="Opciones de juego">
         <button id="help-button" type="button" class="secondary menu-play" aria-haspopup="dialog">Tutorial</button>
         <button id="play-online" type="button" class="secondary menu-play" aria-haspopup="dialog">Combate</button>
         <button id="settings-button" type="button" class="secondary menu-play" aria-haspopup="dialog">Opciones</button>
@@ -243,38 +242,38 @@
             <span id="online-room-count"></span>
           </div>
           <div class="online-filters" role="group" aria-label="Filtrar salas">
-            <button type="button" data-online-filter="all" aria-pressed="true"><img class="online-pictogram" src="assets/lobby/todas.webp" alt=""><span>Todas</span></button>
-            <button type="button" data-online-filter="open" aria-pressed="false"><img class="online-pictogram" src="assets/lobby/disponibles.webp" alt=""><span>Disponibles</span></button>
+            <button type="button" data-online-filter="all" aria-pressed="true">Todas</button>
+            <button type="button" data-online-filter="open" aria-pressed="false">Disponibles</button>
           </div>
           <div id="online-rooms" class="online-room-grid">
             <p class="online-empty">Cargando salas…</p>
           </div>
           <div class="online-main-actions">
-            <button type="button" class="online-red" data-online-panel="mode"><img class="online-pictogram" src="assets/lobby/crear.webp" alt=""><span>Crear partida</span></button>
-            <button id="online-join-selected" type="button" class="online-blue" disabled><img class="online-pictogram" src="assets/lobby/entrar.webp" alt=""><span>Entrar a la sala</span></button>
+            <button type="button" class="online-red" data-online-panel="mode">Crear partida</button>
+            <button id="online-join-selected" type="button" class="online-blue" disabled>Entrar a la sala</button>
           </div>
         </section>
         <div class="online-social">
           <section class="online-chat" aria-labelledby="online-chat-title">
-            <h3 id="online-chat-title"><img class="online-pictogram" src="assets/lobby/chat.webp" alt=""><span>Chat del lobby</span></h3>
+            <h3 id="online-chat-title">Chat del lobby</h3>
             <ul id="online-chat-log" class="online-chat-log" aria-label="Mensajes del lobby"></ul>
             <form id="online-chat-form">
               <input id="online-chat-message" aria-label="Mensaje" maxlength="140" placeholder="Mensaje" required>
-              <button type="submit" class="online-blue">Enviar</button>
+              <button type="submit" class="online-blue online-send">Enviar</button>
             </form>
           </section>
           <section class="online-players" aria-labelledby="online-players-title">
-            <h3 id="online-players-title"><img class="online-pictogram" src="assets/lobby/jugadores.webp" alt=""><span>Jugadores conectados</span></h3>
+            <h3 id="online-players-title">Jugadores conectados</h3>
             <ul id="online-players-list" aria-label="Jugadores conectados"></ul>
           </section>
         </div>
         <nav class="online-dock" aria-label="Accesos del lobby">
-          <button id="online-close" type="button"><img src="assets/lobby/conejo-salir.webp?v=055" alt="" width="124" height="112"><span>Salir</span></button>
-          <button type="button" disabled title="Disponible en una próxima actualización"><img src="assets/lobby/conejo-amigos.webp?v=055" alt="" width="124" height="112"><span>Amigos</span></button>
-          <button type="button" disabled title="Disponible en una próxima actualización"><img src="assets/lobby/conejo-reportar.webp?v=055" alt="" width="124" height="112"><span>Reportar</span></button>
-          <button type="button" disabled title="Disponible en una próxima actualización"><img src="assets/lobby/conejo-logros.webp?v=055" alt="" width="124" height="112"><span>Logros</span></button>
-          <button data-online-panel="profile" type="button"><img src="assets/lobby/conejo-avatar.webp?v=055" alt="" width="124" height="112"><span>Avatar</span></button>
-          <button type="button" disabled title="Disponible en una próxima actualización"><img src="assets/lobby/conejo-clasificacion.webp?v=055" alt="" width="124" height="112"><span>Clasificación</span></button>
+          <button id="online-close" type="button"><img src="assets/ui/floral/conejo-salir.webp" alt="" width="192" height="192"><span>Salir</span></button>
+          <button type="button" disabled title="Disponible en una próxima actualización"><img src="assets/ui/floral/conejo-amigos.webp" alt="" width="192" height="192"><span>Amigos</span></button>
+          <button type="button" disabled title="Disponible en una próxima actualización"><img src="assets/ui/floral/conejo-reportar.webp" alt="" width="192" height="192"><span>Reportar</span></button>
+          <button type="button" disabled title="Disponible en una próxima actualización"><img src="assets/ui/floral/conejo-logros.webp" alt="" width="192" height="192"><span>Logros</span></button>
+          <button data-online-panel="profile" type="button"><img src="assets/ui/floral/conejo-avatar.webp" alt="" width="192" height="192"><span>Avatar</span></button>
+          <button type="button" disabled title="Disponible en una próxima actualización"><img src="assets/ui/floral/conejo-clasificacion.webp" alt="" width="192" height="192"><span>Clasificación</span></button>
         </nav>
       </div>
       <section id="online-setup" class="online-setup" aria-labelledby="online-setup-title" hidden>
