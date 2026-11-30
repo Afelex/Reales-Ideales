@@ -1600,8 +1600,7 @@ body.scene-full .hand-drawer[data-open-hands="true"] .hand {
     color: #302018;
   }
   body.playing .special-fire { bottom: .24rem; }
-  body.playing.ss-ready .actions .drawer-toggle,
-  body.playing.ss-ready .actions .end-turn { max-width: calc(50% - 24px); }
+  body.playing.ss-ready .actions .drawer-toggle { max-width: calc(50% - 24px); }
   body.playing.ss-ready .actions .drawer-toggle::before,
   body.playing.ss-ready .actions .end-turn::before { display: none; }
 }
@@ -2616,6 +2615,7 @@ body.playing .controls:has(.hud-toolbar) {
   --hud-red: url('assets/ui/hud/casilla-roja.png');
   --hud-tile: clamp(34px, 9.8vw, 50px);
   --hud-action: clamp(72px, 22vw, 108px);
+  --hud-control-height: clamp(44px, 11vw, 62px);
   gap: .24rem;
   padding: .42rem clamp(.4rem, 2.1vw, .8rem) .6rem;
   border: 0;
@@ -2726,7 +2726,7 @@ body.playing .battle-dock .hud-card,
 body.playing .battle-dock .end-turn {
   display: grid;
   place-items: center;
-  min-height: clamp(42px, 11vw, 62px);
+  height: var(--hud-control-height);
   border: 0;
   padding: .12rem;
   background: var(--hud-blue) center / 100% 100% no-repeat;
@@ -2739,7 +2739,6 @@ body.playing .battle-dock .hud-card {
   border-image: url('assets/ui/hud/ranura-carta.png') 26 fill / 12px / 0 stretch;
   background: none;
 }
-body.playing .battle-dock .end-turn { min-width: 0; width: clamp(42px, 12vw, 67px); }
 body.playing .battle-dock .hud-card img {
   width: min(80%, clamp(24px, 8vw, 43px));
   height: auto;
@@ -2755,14 +2754,13 @@ body.playing .battle-dock .actions button:not(.end-turn), .battle-dock .hand-han
   background: #183752;
   box-shadow: 0 2px 3px #141a22b0;
 }
-body.playing .battle-dock .actions button:not(.end-turn) {
+body.playing .controls .battle-dock .actions > button {
   width: 100%;
-  min-height: 44px;
+  max-width: none;
+  height: var(--hud-control-height);
   padding: .18rem .25rem;
 }
 body.playing .battle-dock .actions button.battle-pass {
-  min-height: 44px;
-  padding-inline: .65rem;
   border-color: #ffc17d;
   background: linear-gradient(#bb302e, #821c25);
   color: #fff8e8;
