@@ -18,14 +18,22 @@
   box-shadow: none;
 }
 .online-shell {
+  display: flex;
+  flex-direction: column;
   width: min(100%, 49rem);
   height: 100%;
   margin-inline: auto;
   overflow: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
+}
+.online-plaza {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
   padding-bottom: env(safe-area-inset-bottom);
-  background: #a37b61 url("assets/lobby/piedra.webp") repeat-x bottom;
+  background: #b87758 url("assets/lobby/plaza-andina.webp") center top / cover no-repeat;
 }
 .online-sr {
   position: absolute;
@@ -37,7 +45,7 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
-.online-header { position: relative; }
+.online-header { position: relative; flex: none; }
 .online-banner { display: block; width: 100%; height: auto; }
 #online-lobby button {
   min-width: 0;
@@ -100,7 +108,7 @@
 }
 .online-shell:has(.online-room:not([hidden])) .online-menu-items :is([data-online-panel], #play-local),
 .online-shell:has(.online-setup:not([hidden])) .online-menu-items :is([data-online-panel], #play-local) { display: none; }
-.online-directory, .online-setup, .online-room {
+.online-setup, .online-room {
   margin: 0 .24rem .35rem;
   padding: clamp(.48rem, 2.1vw, .85rem);
   border: 3px solid #ac6746;
@@ -109,9 +117,10 @@
   background: var(--lobby-brown);
 }
 .online-directory {
-  min-height: max(0px, calc(100dvh - min(24.12vw, 11.82rem) - .35rem - env(safe-area-inset-bottom)));
+  flex: 1;
   display: flex;
   flex-direction: column;
+  padding: clamp(.48rem, 2.1vw, .85rem);
 }
 .online-rooms { flex: 1; display: flex; flex-direction: column; }
 .online-status {
@@ -142,9 +151,20 @@
 #online-lobby h3 { margin: 0; color: var(--lobby-ink); font: 800 1.15rem/1.05 Georgia, serif; }
 #online-lobby #online-rooms-title {
   font-size: clamp(1.65rem, 6vw, 2.6rem);
-  text-shadow: 0 2px 2px #261710;
+  color: #321c16;
+  text-shadow: 0 1px 3px #ffdda4;
 }
-#online-room-count { position: absolute; right: .35rem; top: .35rem; color: var(--lobby-muted); font-size: .85rem; }
+#online-room-count {
+  position: absolute;
+  right: .35rem;
+  top: .35rem;
+  padding: .08rem .35rem;
+  border-radius: .45rem;
+  background: #48271e;
+  color: var(--lobby-ink);
+  font-size: .85rem;
+}
+#online-room-count:empty { display: none; }
 .online-filters, .online-main-actions {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -181,7 +201,7 @@
   background:
     url("assets/ui/floral/cenefa-lateral.webp") left center / var(--room-trim) min(94%, 11rem) no-repeat,
     url("assets/ui/floral/cenefa-lateral.webp") right center / var(--room-trim) min(94%, 11rem) no-repeat,
-    #4b1b133b;
+    #48271eb8;
   box-shadow: inset 0 1px 4px #21120c40, 0 1px #ffe0b039;
 }
 #online-lobby .online-room-tile {
