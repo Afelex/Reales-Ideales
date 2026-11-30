@@ -6,17 +6,17 @@
   <meta name="description" content="Reales Ideales, juego táctico para dos personas o contra la IA.">
   <meta name="multiplayer-api" content="https://reales-ideales-production.up.railway.app">
   <title>Reales Ideales · v0.52</title>
-  <link rel="stylesheet" href="styles.css?v=060-flores">
+  <link rel="stylesheet" href="styles.css?v=061-combate">
   <link rel="stylesheet" href="tutorial.css?v=052-progreso">
   <link rel="stylesheet" href="online.css?v=060-flores">
-  <script defer src="game.js?v=053"></script>
+  <script defer src="game.js?v=061-combate"></script>
   <script defer src="ai.js?v=046-poderes"></script>
   <script defer src="assets/escenario/campo-andino-casillas.js?v=021-escenario27"></script>
   <script defer src="combat-fx.js?v=049-carga"></script>
   <script defer src="fx.js?v=051-musica"></script>
   <script defer src="tutorial.js?v=052.1"></script>
   <script defer src="online.js?v=059-combate"></script>
-  <script defer src="app.js?v=060-flores"></script>
+  <script defer src="app.js?v=061-combate"></script>
 </head>
 <body>
   <section id="inicio" class="cover" aria-labelledby="cover-title">
@@ -106,6 +106,7 @@
         <div id="action-status" class="action-status" role="group" aria-label="Acciones de turno" hidden>
           <span id="move-status" class="action-token" role="img" data-state="waiting">
             <img class="hud-icon" src="assets/ui/hud/mover.png" alt="" width="96" height="96">
+            <b id="move-bonus" class="move-bonus" aria-hidden="true" hidden>+1</b>
           </span>
           <span id="attack-status" class="action-token" role="img" data-state="waiting">
             <img class="hud-icon" src="assets/ui/hud/atacar.png" alt="" width="96" height="96">
@@ -365,7 +366,8 @@
       <p><b>Fuerza:</b> todas las fichas empiezan con 0. El cañón suma +2 al atacar. En empate salen ambas fichas.</p>
       <p><b>Cartas:</b> tienes tres en reserva y activas hasta dos por combate. Dos iguales dan COMBO +1. Tu reserva permanece visible; toca una carta para ver su ilustración y efecto. Sobre el tablero se muestran las dos oportunidades de carta por bando y su fuerza acumulada; un pase aparece como Sin carta. Nunca se muestra la reserva rival. En partidas locales, entrega el dispositivo antes de revelar la reserva del siguiente jugador.</p>
       <p><b>Poderes:</b> consigues una carga al empezar cada turno propio. Con el medidor lleno, elige una ficha normal y pulsa el emblema. Fuego Victorioso (3 cargas) suma +3 de fuerza. Escarcha Especial (3 cargas) suma +1 y congela hasta dos cartas rivales durante el combate. Ambos permiten dar un paso para atacar a un enemigo a dos casillas. Asalto Eléctrico (2 cargas) suma +1. Elige una casilla libre a una o dos de distancia y luego un enemigo a una o dos casillas del destino. Desplazarte con un poder consume el movimiento del turno.</p>
-      <p><b>Cañón y rescate:</b> Invocar cañón convierte tu ficha en cañón y suma +2. Llega a una estrella enemiga para rescatar una ficha perdida en tu zona inicial o guarda la oportunidad. En un turno propio posterior, toca la estrella guardada y recupera una ficha en cualquier hexágono libre, sin gastar movimiento ni ataque.</p>
+      <p><b>Cañón:</b> Invocar cañón convierte tu ficha en cañón y suma +2. Si el cañón dispara y gana, puedes moverlo a una casilla libre vecina o usar el avance extra con otra ficha. Si todavía tienes el movimiento normal, puedes mover el cañón de nuevo ese turno.</p>
+      <p><b>Rescate:</b> Llega a una estrella enemiga para rescatar una ficha perdida en tu zona inicial o guarda la oportunidad. En un turno propio posterior, toca la estrella guardada y recupera una ficha en cualquier hexágono libre, sin gastar movimiento ni ataque.</p>
       <p><b>Monedas:</b> 10 por combate potente (fuerza final de 3 o más, poder especial o Golpe decisivo) y 20 por cada baja causada al ganar. No cambian el resultado de la partida.</p>
       <p><b>Victoria:</b> elimina todas las fichas rivales o conserva más al final de la ronda 12.</p>
       <p class="tutorial-demo"><a href="muestra.html">Ver ejemplos de combate</a></p>

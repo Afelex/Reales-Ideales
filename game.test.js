@@ -223,6 +223,43 @@ test('un cañón ya formado ataca a cualquier distancia con +2', () => {
   assert.equal(s.phase, 'bonus');
 });
 
+test('el cañón victorioso elige su avance incluso contra un vecino y conserva el movimiento normal', () => {
+  const s = setup();
+  const cannon = G.piece(s, 'I5');
+  cannon.cell = 'C6';
+  cannon.cannon = true;
+  assert.equal(G.attack(s, cannon.id, 'R4'), true);
+  reveal(s);
+  assert.equal(s.phase, 'bonus');
+  assert.equal(cannon.cell, 'C6');
+  assert.equal(G.winningCannon(s), cannon.id);
+  assert.ok(G.moves(s, cannon.id).includes('B5'));
+  assert.ok(G.moves(s, cannon.id).includes('D7'));
+  assert.equal(G.move(s, cannon.id, 'D7'), true);
+  assert.equal(s.events.at(-1).type, 'cannon-advance-end');
+  assert.equal(s.events.at(-1).moved, true);
+  assert.equal(s.phase, 'turn');
+  assert.equal(s.actions, 1);
+  assert.equal(G.turnActions(s).move, 'ready');
+  assert.equal(G.move(s, cannon.id, 'C6'), true);
+  assert.equal(G.turnActions(s).move, 'spent');
+  assert.equal(G.move(s, cannon.id, 'B5'), false);
+});
+
+test('si el cañón ya se movió, puede omitir el avance extra y el turno queda agotado', () => {
+  const s = setup();
+  const cannon = G.piece(s, 'I5');
+  cannon.cannon = true;
+  stage(s);
+  reveal(s);
+  assert.equal(G.skipBonus(s), true);
+  assert.equal(cannon.cell, 'C6');
+  assert.equal(s.events.at(-1).type, 'cannon-advance-end');
+  assert.equal(s.events.at(-1).moved, false);
+  assert.equal(G.turnActions(s).move, 'spent');
+  assert.equal(G.turnActions(s).attack, 'spent');
+});
+
 test('Invocar cañón transforma al instante la ficha que combate y suma +2', () => {
   const s = setup(['cannon']);
   stage(s);
