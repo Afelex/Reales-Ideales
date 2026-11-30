@@ -1,6 +1,6 @@
 'use strict';
 
-window.RealesIdealesOnline = function createOnline({ characterArt, sides, onMatch, onNotice, onLost, onAI, onLocal, onSettings }) {
+window.RealesIdealesOnline = function createOnline({ characterArt, sides, onMatch, onNotice, onLost, onAI, onLocal, onLoadout, onSettings }) {
   const byId = id => document.getElementById(id);
   const lobby = byId('online-lobby');
   const directory = byId('online-directory');
@@ -24,8 +24,8 @@ window.RealesIdealesOnline = function createOnline({ characterArt, sides, onMatc
   const roomPanel = byId('online-room');
   const nameInput = byId('online-name');
   const codeInput = byId('online-code');
-  const character = byId('online-character');
-  const power = byId('online-power');
+  const factions = byId('online-factions');
+  const factionButtons = [...factions.querySelectorAll('button')];
   const ready = byId('online-ready');
   const status = byId('online-status');
   const roomsNode = byId('online-rooms');
@@ -36,6 +36,8 @@ window.RealesIdealesOnline = function createOnline({ characterArt, sides, onMatc
   const nameKey = 'reales-ideales-jugador';
   let seat = null;
   let room = null;
+  let choice = null;
+  let faction = null;
   let version = -1;
   let timeout = null;
   let generation = 0;
@@ -245,36 +247,46 @@ window.RealesIdealesOnline = function createOnline({ characterArt, sides, onMatc
     }
     const me = room.players.find(player => player.side === seat.side);
     const hasRival = room.players.some(player => player.side !== seat.side && player.name);
-    character.disabled = power.disabled = me.ready;
-    ready.textContent = me.ready ? 'Cambiar selección' : 'Estoy listo';
-    const signature = JSON.stringify([room.players, character.value]);
+    const choosingFaction = Boolean(faction && !faction.assignment);
+    factions.hidden = !choosingFaction;
+    ready.hidden = choosingFaction;
+    ready.textContent = me.ready ? 'Cambiar selección' : 'Elegir poder y personaje';
+    for (const button of factionButtons) {
+      button.disabled = pending || Boolean(faction?.choice);
+      button.setAttribute('aria-pressed', String(faction?.choice === button.dataset.faction));
+    }
+    const signature = JSON.stringify([room.players, choosingFaction, seat.side]);
     if (signature !== seatsSignature) {
       seatsSignature = signature;
       byId('online-seats').replaceChildren(...room.players.map(player => {
         const tile = element('article', 'online-seat');
-        tile.dataset.side = player.side;
+        if (!choosingFaction) tile.dataset.side = player.side;
         tile.dataset.ready = String(Boolean(player.ready && player.connected));
-        tile.append(element('h4', '', sides[player.side]));
+        tile.append(element('h4', '', choosingFaction ? 'Bando por definir' : sides[player.side]));
         if (player.name) {
           const ownSeat = player.side === seat.side;
           const image = element('img');
           image.alt = '';
-          image.src = characterArt(player.side, ownSeat && !player.ready ? character.value : player.character);
-          tile.append(image, element('strong', '', player.name + (ownSeat ? ' (tú)' : '')),
-            element('p', '', !player.connected ? 'Reconectando…' : player.ready ? 'Listo' : 'Eligiendo equipo'));
+          if (!choosingFaction) {
+            image.src = characterArt(player.side, player.character);
+            tile.append(image);
+          }
+          tile.append(element('strong', '', player.name + (ownSeat ? ' (tú)' : '')),
+            element('p', '', !player.connected ? 'Reconectando…' : player.ready ? 'Listo'
+              : choosingFaction ? 'Eligiendo bando' : 'Eligiendo equipo'));
         } else tile.append(element('p', '', 'Lugar libre'));
         return tile;
       }));
     }
     message(!hasRival ? 'Esperando a otro jugador. Comparte el enlace para invitarlo.'
-      : 'El reto empieza cuando ambos pulsen «Estoy listo».');
+      : choosingFaction ? (faction.choice ? 'Esperando la elección de tu rival.' : 'Si coinciden o alguien elige la moneda, se sortean los bandos.')
+        : (faction?.assignment === 'coin' ? 'La moneda te asignó ' : 'Tu bando es ') + sides[seat.side] + '.');
   }
   function accept(snapshot) {
     if (!seat || snapshot.room.code !== seat.code || snapshot.version < version) return;
-    if (!room) {
-      character.value = snapshot.choice.character;
-      power.value = snapshot.choice.power;
-    }
+    if (snapshot.side !== seat.side) rememberSeat({ ...seat, side: snapshot.side });
+    choice = snapshot.choice;
+    faction = snapshot.faction ?? null;
     room = snapshot.room;
     if (snapshot.game && snapshot.version > version) {
       version = snapshot.version;
@@ -339,6 +351,7 @@ window.RealesIdealesOnline = function createOnline({ characterArt, sides, onMatc
   function clearSeat() {
     rememberSeat(null);
     room = null;
+    choice = faction = null;
     version = -1;
     seatsSignature = '';
     rivalMissing = false;
@@ -352,7 +365,7 @@ window.RealesIdealesOnline = function createOnline({ characterArt, sides, onMatc
     joinConfirm.disabled = value;
     joinSelected.disabled = value || !selected;
     ready.disabled = value;
-    character.disabled = power.disabled = value || Boolean(room?.players.find(player => player.side === seat?.side)?.ready);
+    for (const button of factionButtons) button.disabled = value || Boolean(faction?.choice);
   }
   async function enter(code = '') {
     if (pending || seat) return;
@@ -363,7 +376,7 @@ window.RealesIdealesOnline = function createOnline({ characterArt, sides, onMatc
     const attempt = generation;
     try {
       const snapshot = await request(code ? '/' + code + '/join' : '', {
-        playerName: name, name: byId('online-room-name').value,
+        playerName: name, name: byId('online-room-name').value, factions: true,
       });
       if (attempt !== generation) {
         request('/' + snapshot.room.code + '/leave', {}, snapshot.token).catch(() => {});
@@ -383,16 +396,13 @@ window.RealesIdealesOnline = function createOnline({ characterArt, sides, onMatc
       if (attempt === generation) nextPoll(seat ? 700 : 3500);
     }
   }
-  async function changeReady(event) {
-    event.preventDefault();
-    if (!seat || !room || pending) return;
-    const me = room.players.find(player => player.side === seat.side);
+  async function updateRoom(command, data, activeSeat = seat) {
+    if (!activeSeat || seat?.token !== activeSeat.token || pending) return;
+    resetPoll();
     const attempt = generation;
     setPending(true);
     try {
-      const snapshot = await request('/' + seat.code + '/ready', {
-        ready: !me.ready, power: power.value, character: character.value,
-      });
+      const snapshot = await request('/' + seat.code + '/' + command, data);
       if (attempt === generation) accept(snapshot);
     } catch (error) {
       if (attempt === generation) message(error.message, true);
@@ -400,6 +410,17 @@ window.RealesIdealesOnline = function createOnline({ characterArt, sides, onMatc
       setPending(false);
       if (attempt === generation) nextPoll(650);
     }
+  }
+  function changeReady() {
+    if (!seat || !room || pending || faction && !faction.assignment) return;
+    const activeSeat = seat;
+    const me = room.players.find(player => player.side === seat.side);
+    if (me.ready) updateRoom('ready', { ...choice, ready: false });
+    else onLoadout(seat.side, choice, loadout => updateRoom('ready', { ...loadout, ready: true }, activeSeat));
+  }
+  function openMatchTypes() {
+    open();
+    showSetup('mode');
   }
   function leave() {
     const old = seat;
@@ -505,8 +526,10 @@ window.RealesIdealesOnline = function createOnline({ characterArt, sides, onMatc
       sendingChat = false;
     }
   });
-  byId('online-loadout').addEventListener('submit', changeReady);
-  character.addEventListener('change', renderRoom);
+  ready.addEventListener('click', changeReady);
+  for (const button of factionButtons) {
+    button.addEventListener('click', () => updateRoom('faction', { faction: button.dataset.faction }));
+  }
   byId('online-close').addEventListener('click', () => { toggleMenu(false); back(); });
   byId('online-leave').addEventListener('click', back);
   lobby.addEventListener('cancel', event => { event.preventDefault(); back(); });
@@ -522,5 +545,5 @@ window.RealesIdealesOnline = function createOnline({ characterArt, sides, onMatc
       message('Comparte el código ' + seat.code + ' para que tu rival se una.');
     }
   });
-  return { open, closeLobby, leave, resume, act };
+  return { open, openMatchTypes, closeLobby, leave, resume, act };
 };

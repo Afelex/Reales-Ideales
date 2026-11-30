@@ -221,7 +221,7 @@
   grid-template-columns: minmax(0, 1.22fr) minmax(0, 1fr);
   gap: .43rem;
 }
-#online-loadout {
+.online-factions {
   padding: .46rem;
   border: 2px solid #b7814f;
   border-radius: .85rem;
@@ -302,7 +302,7 @@
 .online-mode-choices { display: grid; gap: .55rem; }
 .online-mode-choices .online-arena-preview { display: grid; gap: .45rem; margin: .2rem 0 0; }
 .online-mode-choices .online-arena-preview img { width: 100%; height: clamp(7rem, 25dvh, 12rem); }
-.online-setup label, #online-loadout label { font-weight: 700; font-size: .86rem; }
+.online-setup label { font-weight: 700; font-size: .86rem; }
 #online-lobby :is(input, select) {
   width: 100%;
   min-width: 0;
@@ -363,9 +363,12 @@
   font: 700 .88rem Georgia, serif;
 }
 .online-arena-preview img { width: 72px; height: 42px; object-fit: cover; border-radius: .45rem; }
-#online-loadout { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .45rem; }
-#online-loadout select { margin-top: .28rem; }
-#online-ready { grid-column: 1 / -1; }
+.online-factions { margin: 0; }
+.online-factions legend { padding-inline: .3rem; font-weight: 750; }
+.online-factions > div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .45rem; }
+.online-factions [data-faction="coin"] { grid-column: 1 / -1; }
+.online-factions button[aria-pressed="true"] { outline: 2px solid #fff2be; outline-offset: -3px; }
+#online-ready { width: 100%; }
 #online-leave { margin-top: .65rem; }
 @media (min-width: 580px) {
   .online-dock { gap: .4rem; }
