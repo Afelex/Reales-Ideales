@@ -12,6 +12,10 @@ const MATCH_MS = 10 * 60_000;
 const ABSENT_MS = 75_000;
 const DECISION_MS = { turn: 40_000, reveal: 20_000, bonus: 15_000, combo: 15_000, rescue: 15_000 };
 const MAX_ROOMS = 80;
+const ARENAS = new Set(['condor', 'estandartes', 'llama-valle', 'terrazas']);
+const PRESENCE_MS = 15_000;
+const CHAT_HISTORY = 30;
+const LOBBY_CAPACITY = 250;
 const ROOM_CODE = /^[A-Z2-9]{5}$/;
 
 function fail(status, message) {
@@ -28,6 +32,7 @@ function publicRoom(room, now) {
   return {
     code: room.code,
     name: room.name,
+    arena: room.arena,
     state: room.game ? (room.game.phase === 'end' ? 'finished' : 'playing') : 'waiting',
     players: SIDES.map(side => {
       const player = room.players[side];
@@ -151,9 +156,15 @@ async function readBody(request) {
 
 function createMultiplayerServer({ now = Date.now, origins = process.env.ALLOWED_ORIGINS } = {}) {
   const rooms = new Map();
+  const lobbyPlayers = new Map();
+  const lobbyMessages = [];
   const allowedOrigins = new Set((origins ?? 'https://afelex.github.io').split(',').map(origin => origin.trim()));
 
   function sweep(time) {
+    for (const [session, player] of lobbyPlayers) {
+      if (time - player.seenAt >= PRESENCE_MS) lobbyPlayers.delete(session);
+    }
+    while (lobbyMessages.length && time - lobbyMessages[0].sentAt > 15 * 60_000) lobbyMessages.shift();
     for (const [code, room] of rooms) {
       if (!room.game) {
         for (const side of SIDES) {
@@ -190,6 +201,32 @@ function createMultiplayerServer({ now = Date.now, origins = process.env.ALLOWED
     return { ...snapshot(room, side, time), token: room.players[side].token };
   }
 
+  function lobby(body, time) {
+    const { session } = body;
+    if (typeof session !== 'string' || !/^[a-f0-9]{32}$/.test(session)) fail(400, 'La sesión del lobby no es válida.');
+    const name = label(body.name, 20);
+    const avatar = body.avatar === 'llama' ? 'llama' : 'otorongo';
+    const previous = lobbyPlayers.get(session);
+    if (name) {
+      if (!previous && lobbyPlayers.size >= LOBBY_CAPACITY) fail(503, 'El lobby está lleno.');
+      lobbyPlayers.set(session, { name, avatar, seenAt: time, lastMessage: previous?.lastMessage });
+    }
+    if (body.message !== undefined) {
+      const text = label(body.message, 140);
+      if (!name || !text) fail(400, 'Escribe tu nombre y un mensaje.');
+      if (previous?.lastMessage != null && time - previous.lastMessage < 1800) {
+        fail(429, 'Espera un momento antes de enviar otro mensaje.');
+      }
+      lobbyPlayers.get(session).lastMessage = time;
+      lobbyMessages.push({ name, text, sentAt: time });
+      if (lobbyMessages.length > CHAT_HISTORY) lobbyMessages.shift();
+    }
+    return {
+      players: [...lobbyPlayers.values()].map(player => ({ name: player.name, avatar: player.avatar })),
+      messages: lobbyMessages.map(message => ({ name: message.name, text: message.text })),
+    };
+  }
+
   async function route(request) {
     const url = new URL(request.url, 'http://localhost');
     const { method } = request;
@@ -197,6 +234,7 @@ function createMultiplayerServer({ now = Date.now, origins = process.env.ALLOWED
     const data = method === 'POST' ? await readBody(request) : null;
     const time = now();
     sweep(time);
+    if (method === 'POST' && url.pathname === '/api/lobby') return lobby(data, time);
     if (url.pathname === '/api/rooms') {
       if (method === 'GET') {
         return { rooms: [...rooms.values()].reverse().filter(room => room.finishedAt == null)
@@ -210,7 +248,7 @@ function createMultiplayerServer({ now = Date.now, origins = process.env.ALLOWED
           code = Array.from({ length: 5 }, () => alphabet[randomInt(alphabet.length)]).join('');
         } while (rooms.has(code));
         const room = { code, name: label(data.name, 32) || 'Sala de ' + label(data.playerName, 20),
-          game: null, players: {}, version: 0 };
+          arena: ARENAS.has(data.arena) ? data.arena : null, game: null, players: {}, version: 0 };
         const result = addPlayer(room, 'I', data, time);
         rooms.set(code, room);
         return result;
