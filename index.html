@@ -8,7 +8,7 @@
   <title>Reales Ideales · v0.52</title>
   <link rel="stylesheet" href="styles.css?v=065-preparacion">
   <link rel="stylesheet" href="tutorial.css?v=052-progreso">
-  <link rel="stylesheet" href="online.css?v=066-plaza">
+  <link rel="stylesheet" href="online.css?v=068-lobby">
   <script defer src="game.js?v=061-combate"></script>
   <script defer src="ai.js?v=046-poderes"></script>
   <script defer src="assets/escenario/campo-andino-casillas.js?v=021-escenario27"></script>
@@ -231,16 +231,16 @@
               <h3 id="online-rooms-title">Salas</h3>
               <span id="online-room-count"></span>
             </div>
+            <div class="online-main-actions">
+              <button type="button" class="online-red" data-online-panel="mode">Crear partida</button>
+              <button id="online-join-selected" type="button" class="online-blue" disabled>Entrar a la sala</button>
+            </div>
             <div class="online-filters" role="group" aria-label="Filtrar salas">
               <button type="button" data-online-filter="all" aria-pressed="true">Todas</button>
               <button type="button" data-online-filter="open" aria-pressed="false">Disponibles</button>
             </div>
             <div id="online-rooms" class="online-room-grid">
               <p class="online-empty">Cargando salas…</p>
-            </div>
-            <div class="online-main-actions">
-              <button type="button" class="online-red" data-online-panel="mode">Crear partida</button>
-              <button id="online-join-selected" type="button" class="online-blue" disabled>Entrar a la sala</button>
             </div>
           </section>
           <div class="online-social">
