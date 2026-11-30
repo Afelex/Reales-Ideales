@@ -6,17 +6,17 @@
   <meta name="description" content="Reales Ideales, juego táctico para dos personas o contra la IA.">
   <meta name="multiplayer-api" content="https://reales-ideales-production.up.railway.app">
   <title>Reales Ideales · v0.52</title>
-  <link rel="stylesheet" href="styles.css?v=058-turno-cartas">
+  <link rel="stylesheet" href="styles.css?v=059-combate">
   <link rel="stylesheet" href="tutorial.css?v=052-progreso">
-  <link rel="stylesheet" href="online.css?v=055">
+  <link rel="stylesheet" href="online.css?v=059-combate">
   <script defer src="game.js?v=053"></script>
   <script defer src="ai.js?v=046-poderes"></script>
   <script defer src="assets/escenario/campo-andino-casillas.js?v=021-escenario27"></script>
   <script defer src="combat-fx.js?v=049-carga"></script>
   <script defer src="fx.js?v=051-musica"></script>
   <script defer src="tutorial.js?v=052.1"></script>
-  <script defer src="online.js?v=054"></script>
-  <script defer src="app.js?v=058-turno-cartas"></script>
+  <script defer src="online.js?v=059-combate"></script>
+  <script defer src="app.js?v=059-combate"></script>
 </head>
 <body>
   <section id="inicio" class="cover" aria-labelledby="cover-title">
@@ -31,8 +31,7 @@
       <button id="play-menu" type="button" class="primary menu-play" aria-controls="play-options" aria-expanded="false" disabled>¡Jugar!</button>
       <nav id="play-options" class="play-options" aria-label="Opciones de juego" hidden>
         <button id="help-button" type="button" class="secondary menu-play" aria-haspopup="dialog">Tutorial</button>
-        <button id="play-online" type="button" class="secondary menu-play" aria-haspopup="dialog">Multijugador</button>
-        <button id="play-ai" type="button" class="secondary menu-play" aria-haspopup="dialog">Vs IA</button>
+        <button id="play-online" type="button" class="secondary menu-play" aria-haspopup="dialog">Combate</button>
         <button id="settings-button" type="button" class="secondary menu-play" aria-haspopup="dialog">Opciones</button>
       </nav>
     </div>
@@ -223,7 +222,7 @@
   <dialog id="online-lobby" aria-labelledby="online-title">
     <div class="online-shell">
       <header class="online-header">
-        <h2 id="online-title" class="online-sr">Reales Ideales</h2>
+        <h2 id="online-title" class="online-sr">Combate</h2>
         <img class="online-banner" src="assets/lobby/cabecera.webp" alt="" width="941" height="227">
         <button id="online-menu" type="button" aria-label="Menú del lobby" aria-expanded="false" aria-controls="online-menu-items">
           <span aria-hidden="true"></span>
@@ -251,7 +250,7 @@
             <p class="online-empty">Cargando salas…</p>
           </div>
           <div class="online-main-actions">
-            <button type="button" class="online-red" data-online-panel="create"><img class="online-pictogram" src="assets/lobby/crear.webp" alt=""><span>Crear sala</span></button>
+            <button type="button" class="online-red" data-online-panel="mode"><img class="online-pictogram" src="assets/lobby/crear.webp" alt=""><span>Crear partida</span></button>
             <button id="online-join-selected" type="button" class="online-blue" disabled><img class="online-pictogram" src="assets/lobby/entrar.webp" alt=""><span>Entrar a la sala</span></button>
           </div>
         </section>
@@ -283,18 +282,19 @@
           <h3 id="online-setup-title"></h3>
           <button id="online-setup-back" type="button" class="online-quiet">Volver</button>
         </div>
-        <label for="online-name">Tu nombre</label>
+        <div id="online-mode-choices" class="online-mode-choices" hidden>
+          <button id="online-mode-ai" class="online-red" type="button" aria-haspopup="dialog">Contra la IA</button>
+          <button id="online-mode-player" class="online-blue" type="button">Contra otro jugador</button>
+          <figure class="online-arena-preview">
+            <img src="assets/escenario/campo-andino-poster.webp" alt="" width="72" height="42" loading="lazy">
+            <figcaption>Montañas del Duelo</figcaption>
+          </figure>
+        </div>
+        <label id="online-name-label" for="online-name">Tu nombre</label>
         <input id="online-name" maxlength="20" placeholder="Nombre de jugador" required autocomplete="nickname">
         <form id="online-create-form">
           <label for="online-room-name">Nombre de la sala</label>
           <input id="online-room-name" maxlength="32" placeholder="Opcional">
-          <label for="online-arena">Escenario</label>
-          <select id="online-arena">
-            <option value="condor">Plaza del Cóndor</option>
-            <option value="estandartes">Patio de los Estandartes</option>
-            <option value="llama-valle">Valle de la Llama</option>
-            <option value="terrazas">Terrazas del Sol</option>
-          </select>
           <button class="online-red" type="submit">Crear sala</button>
         </form>
         <form id="online-join-form">
@@ -321,9 +321,9 @@
           <button id="online-invite" class="online-blue" type="button">Copiar invitación</button>
         </div>
         <div id="online-seats" class="online-seats"></div>
-        <figure id="online-arena-preview" class="online-arena-preview" hidden>
-          <img alt="" width="171" height="132">
-          <figcaption></figcaption>
+        <figure class="online-arena-preview">
+          <img src="assets/escenario/campo-andino-poster.webp" alt="" width="72" height="42" loading="lazy">
+          <figcaption>Montañas del Duelo</figcaption>
         </figure>
         <form id="online-loadout">
           <label>Tu personaje
@@ -354,7 +354,7 @@
   </dialog>
   <dialog id="tutorial-final" aria-labelledby="tutorial-final-title" aria-describedby="tutorial-final-message">
     <h2 id="tutorial-final-title">¡Felicidades!</h2>
-    <p id="tutorial-final-message">Ya completaste todas las etapas del tutorial. Ahora pon a prueba tu habilidad desafiando a la IA o jugando con un compañero en el modo multijugador.</p>
+    <p id="tutorial-final-message">Ya completaste todas las etapas del tutorial. Entra en Combate para desafiar a la IA o jugar con un compañero.</p>
     <form method="dialog" class="dialog-actions"><button class="primary" autofocus>Aceptar</button></form>
   </dialog>
   <dialog id="help-dialog" aria-labelledby="help-title">
@@ -401,8 +401,8 @@
   <dialog id="settings" aria-labelledby="settings-title">
     <h2 id="settings-title">Ajustes</h2>
     <form method="dialog" class="settings-form">
-      <fieldset><legend>Escenario</legend>
-        <label><input type="radio" name="board" value="andes"> Campo andino (video)</label><label><input type="radio" name="board" value="plaza"> Plaza</label></fieldset>
+      <fieldset id="board-setting"><legend>Escenario para práctica y juego local</legend>
+        <label><input type="radio" name="board" value="andes"> Montañas del Duelo (video)</label><label><input type="radio" name="board" value="plaza"> Plaza</label></fieldset>
       <div id="board-video-help" hidden>
         <p id="board-video-status" role="status"></p>
         <div class="dialog-actions"><button id="play-board-video" class="secondary" type="button">Reproducir video</button></div>

@@ -4,15 +4,20 @@ Juego táctico de mesa para dos personas, con demo web para jugar en línea, com
 
 ## Abrir la demostración
 
-Abre `index.html` en un navegador o la versión publicada en https://afelex.github.io/Reales-Ideales/. En vertical, el menú reproduce en bucle el video del gato y la llama. La portada estática se usa en horizontal y cuando se desactiva el movimiento. Pulsa **¡Jugar!** para habilitar la música y abrir el menú. Elige **Tutorial**, **Multijugador**, **Vs IA** u **Opciones**. Antes de cada partida, elige personaje y bandera. La bandera determina el poder del bando. En las opciones del menú se puede desactivar la animación de portada.
+Abre `index.html` en un navegador o la versión publicada en https://afelex.github.io/Reales-Ideales/. En vertical, el menú reproduce en bucle el video del gato y la llama. La portada estática se usa en horizontal y cuando se desactiva el movimiento. Pulsa **¡Jugar!** para habilitar la música y abrir **Tutorial**, **Combate** y **Opciones**. Antes de cada partida, elige personaje y bandera. La bandera determina el poder del bando. En las opciones del menú se puede desactivar la animación de portada.
 
 Arrastra tu ficha a una casilla libre marcada para moverla o suéltala sobre una ficha enemiga marcada para atacar. También puedes tocar la ficha propia y luego su destino. El turno avanza solo cuando se agotan las jugadas legales y el botón de fin de turno permite pasar antes. Al terminar, la pantalla de victoria o derrota lleva a las estadísticas, desde donde se puede **exportar JSON** con las jugadas.
 
 `game.js` contiene las reglas, `ai.js` decide las jugadas de la IA, `app.js` conecta las reglas con la interfaz y `fx.js` genera sonidos y música. La web se publica en GitHub Pages. Ejecuta `npm test` para comprobar el motor y las salas.
 
-## Multijugador en línea
+## Combate
 
-Pulsa **Crear sala**, escribe tu nombre y elige la ilustración del reto. Tu rival puede seleccionar la tarjeta en **Salas** y pulsar **Entrar a la sala**, o usar una invitación. Cada sala admite dos personas. El duelo empieza cuando ambas eligen personaje y bandera y pulsan **Estoy listo**. En el menú de tres rayas puedes editar tu perfil, entrar con un código o jugar en el mismo dispositivo. El chat y la lista de conectados usan el nombre y el avatar del perfil.
+Pulsa **Combate → Crear partida** y elige cómo jugar en **Montañas del Duelo**.
+
+- **Contra la IA** abre la selección de personaje y bandera. Pulsa **Empezar** para enfrentarte a la IA en tu dispositivo.
+- **Contra otro jugador** te permite escribir tu nombre y crear una sala 1 vs 1. Tu rival puede seleccionar la tarjeta en **Salas** y pulsar **Entrar a la sala**, o usar la invitación. El duelo empieza cuando ambos eligen personaje y bandera y pulsan **Estoy listo**.
+
+En el menú de tres rayas puedes editar tu perfil, entrar con un código o jugar en el mismo dispositivo. El chat y la lista de conectados usan el nombre y el avatar del perfil.
 
 Railway ejecuta `server/multiplayer.js`, que valida los turnos, sincroniza el tablero y envía a cada jugador su propia reserva. Las salas se guardan en memoria de una sola instancia. Una recarga de la pestaña permite volver a la partida durante el período de reconexión de 75 segundos. Un reinicio o un nuevo despliegue del servidor cierra las salas activas.
 
@@ -27,11 +32,11 @@ En móvil vertical la partida ocupa **una sola pantalla, sin desplazamientos**: 
 - **Dock inferior, fila de abajo:** anillo del **poder elegido** con dos o tres cargas, las **tres cartas** de la reserva y el botón de fin de turno. Al tocar una carta se ve su ilustración y su efecto, con Cancelar y Activar. En modo local cada jugador descubre su mano con «Ver mano de…», y se vuelve a ocultar al cambiar de jugador.
 - **Combate:** al elegir el objetivo empieza la animación. Después aparecen dos ranuras por bando (realistas a la izquierda, idealistas a la derecha) con las cartas activadas y la fuerza total. Las reservas privadas nunca se muestran al rival. El resultado queda en la línea de estado hasta el siguiente combate.
 - **Rescates guardados:** si se guarda una estrella, aparece un botón para usarla desde el siguiente turno propio.
-- **Combate con partículas (PixiJS):** chispas, trozos de plastilina del color del bando, ondas, polvo, quemaduras y brasas de Fuego Victorioso en una capa WebGL transparente (`combat-fx.js`). Sin WebGL quedan los efectos CSS. Con movimiento reducido o ahorro de datos se omite la descarga de PixiJS. Campo andino reproduce el video al iniciar la partida. Si está en pausa por movimiento reducido o el navegador bloquea la reproducción, puedes pulsar **Reproducir video** en Ajustes. La ficha vencedora sigue en su casilla hasta el avance. Cada ficha vencida permanece hasta que el impacto da paso a su animación de derrota.
+- **Combate con partículas (PixiJS):** chispas, trozos de plastilina del color del bando, ondas, polvo, quemaduras y brasas de Fuego Victorioso en una capa WebGL transparente (`combat-fx.js`). Sin WebGL quedan los efectos CSS. Con movimiento reducido o ahorro de datos se omite la descarga de PixiJS. Montañas del Duelo reproduce el video al iniciar la partida. Si está en pausa por movimiento reducido o el navegador bloquea la reproducción, puedes pulsar **Reproducir video** en Ajustes. La ficha vencedora sigue en su casilla hasta el avance. Cada ficha vencida permanece hasta que el impacto da paso a su animación de derrota.
 - **Cartas legibles:** el dueño de la carta se ilumina con el color de su bando y la carta aparece de su lado (realistas a la izquierda, idealistas a la derecha) con su nombre. Luego viaja hasta la ficha afectada, donde el número aparece al costado con un anillo del color de la carta.
 - **Avisos:** el turno y las instrucciones se leen en el HUD. El combo de cartas iguales muestra su `+1` junto a la ficha. El fin de partida tiene su propia pantalla.
 - **Golpe decisivo:** una victoria con esta carta sin otro Golpe decisivo rival activa el remate con pausa de impacto, grietas y fragmentos. Con `prefers-reduced-motion` se usa un destello localizado y un fundido en el sitio.
-- **Opciones:** escenario (Campo andino o Plaza), música y efectos por separado, temporizador (sin tiempo, relajado ×2 o normal) y velocidad de animación. Se guardan en el navegador.
+- **Opciones.** Montañas del Duelo y Plaza están disponibles para la práctica y el juego local. El navegador guarda las preferencias de escenario, música, efectos, temporizador y velocidad de animación.
 - **Legibilidad:** ningún texto del HUD baja de unos 12 px en móvil; la línea de estado admite dos líneas.
 
 En escritorio y en horizontal, el escenario se muestra en una columna central con el HUD alrededor. Verificación recomendada: **360×640**, **390×844**, **412×915**, **850×384** y **1366×768**. Comprobar que las 27 casillas responden, que nada se desplaza ni tapa fichas, la privacidad de las cartas en modo local, el combate completo, los rescates, los poderes especiales, el fin por tiempo y la exportación JSON.
@@ -114,7 +119,7 @@ La partida dura como máximo **10 minutos** (reloj «Faltan» junto a la llama) 
 
 Cada partida empieza con cero monedas por bando. Un combate potente da **10 monedas** a cada participante que cumpla la condición: fuerza final de 3 o más, usar un poder especial o activar un Golpe decisivo. Cada baja causada por una victoria, incluida la segunda baja de un combo, da **20 más**; los empates no dan monedas por bajas. Los saldos se ven en el HUD (botón de moneda) y en las estadísticas. No influyen en la victoria, no se compran con dinero real y todavía no hay cartera permanente ni tienda.
 
-## Escenario «Campo andino»
+## Escenario «Montañas del Duelo»
 
 El tablero por defecto es un **video en bucle** (`assets/escenario/campo-andino.mp4`, 9 s, sin audio, 1,2 MB) con exactamente 27 casillas en relieve (azules para los Idealistas, verdes neutrales y rojas para los Realistas), cuya grilla hexagonal, inclinada en perspectiva, **es** el tablero: no se dibuja ninguna grilla encima.
 
