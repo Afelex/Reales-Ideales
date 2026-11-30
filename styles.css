@@ -2704,6 +2704,88 @@ body.playing .battle-dock .ss-ring circle.charged { stroke: #ffd34e; }
 .hud-status-line:has(.hud-notice:not([hidden])) .special-hint { display: none; }
 body.playing .controls .hud-status-line .hud-notice { color: #ffe2a4; }
 
+.battle-dock:has(.battle-cue:not([hidden])) > :is(.special-fire, .hud-hand, .actions) { grid-row: 2; }
+#partida:has(.battle-cue:not([hidden])) #turn-timer { visibility: hidden; }
+.battle-cue {
+  grid-area: 1 / 1 / 2 / -1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: .55rem;
+  min-height: clamp(40px, 10vw, 52px);
+  color: #fff3d9;
+  font: 800 clamp(.78rem, 3.5vw, .95rem)/1.15 system-ui, sans-serif;
+  text-align: center;
+}
+.battle-cue[data-state="choose"] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+}
+.battle-cue[data-state="choose"] #battle-cue-label { justify-self: end; text-align: end; }
+.battle-cue[data-state="choose"] .battle-remaining { justify-self: start; }
+.battle-cue-icon { display: none; }
+.battle-cue[data-state="choose"] .battle-cue-icon {
+  --arrow-shape: polygon(30% 0, 70% 0, 70% 47%, 100% 47%, 50% 100%, 0 47%, 30% 47%);
+  position: relative;
+  display: block;
+  width: clamp(47px, 13vw, 62px);
+  height: clamp(38px, 10vw, 51px);
+  filter: drop-shadow(0 3px 2px #170e0c);
+  animation: battle-arrow-nudge .8s ease-in-out 2;
+}
+.battle-cue[data-state="choose"] .battle-cue-icon::before,
+.battle-cue[data-state="choose"] .battle-cue-icon::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  clip-path: var(--arrow-shape);
+  background: #ffe2b1;
+}
+.battle-cue[data-state="choose"] .battle-cue-icon::after {
+  inset: 3px 5px 4px;
+  background: linear-gradient(#ff6046, #d91c20 65%, #a6081b);
+}
+.battle-cue[data-state="waiting"] {
+  justify-self: center;
+  padding-inline: .78rem;
+  border: 1px solid #d5a262;
+  border-radius: .7rem;
+  background: linear-gradient(#253c4c, #172936);
+  box-shadow: 0 2px 3px #141a2290;
+}
+.battle-cue[data-state="waiting"] .battle-cue-icon {
+  display: block;
+  order: -1;
+  flex: 0 0 16px;
+  height: 22px;
+  background: linear-gradient(#ffdb8e 20%, #b87936 49%, #ffe3a4 78%);
+  clip-path: polygon(0 0, 100% 0, 100% 13%, 88% 13%, 88% 29%, 61% 50%, 88% 71%, 88% 87%, 100% 87%, 100% 100%, 0 100%, 0 87%, 12% 87%, 12% 71%, 39% 50%, 12% 29%, 12% 13%, 0 13%);
+}
+.battle-remaining {
+  display: inline-block;
+  min-width: 3em;
+  padding: .24rem .36rem;
+  border: 1px solid #e6ad4f;
+  border-radius: .45rem;
+  background: #243944;
+  color: #ffebc4;
+  text-align: center;
+  white-space: nowrap;
+  font: 800 .93rem/1.05 system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.battle-remaining.warning { border-color: #ff9a79; background: #772331; color: #fff4e4; }
+.card-menu-copy .battle-remaining { justify-self: center; }
+#search-choice .battle-remaining { margin-block: .25rem; }
+body:is(.combat-intro, .fx-busy) .battle-cue[data-state="choose"] > :not(.battle-remaining) { visibility: hidden; }
+@keyframes battle-arrow-nudge {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .battle-cue[data-state="choose"] .battle-cue-icon { animation: none; }
+}
+
 .illustrated[data-card="search"] .card-art {
   background: url('assets/v014/exploracion.webp') center / contain no-repeat;
 }
