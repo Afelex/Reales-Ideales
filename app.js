@@ -819,6 +819,7 @@ function syncSettingsForm() {
 }
 function openSettings() {
   syncSettingsForm();
+  byId('board-setting').hidden = usesCombatBoard();
   byId('cover-motion-setting').hidden = cover.hidden;
   settingsDialog.showModal();
 }
@@ -1117,8 +1118,14 @@ motionPreference.addEventListener?.('change', () => {
   loadCombatFx();
   cfx.start();
 });
+function usesCombatBoard() {
+  return mode === 'ai' || mode === 'online';
+}
+function boardTheme() {
+  return !scenes.andes || (!usesCombatBoard() && settings.board === 'plaza') ? 'plaza' : 'andes';
+}
 function applyBoardTheme() {
-  const name = settings.board === 'plaza' || !scenes.andes ? 'plaza' : 'andes';
+  const name = boardTheme();
   const theme = BOARD_THEMES[name];
   sceneGeometry = theme.geometry();
   const { width: W, height: H, cells } = sceneGeometry;
@@ -2658,7 +2665,7 @@ function startGame(nextMode, characters, powers, practice = null, session = null
   syncCoverVideo();
   byId('partida').hidden = false;
   document.body.classList.add('playing');
-  if (sceneGeometry) {
+  if (board.dataset.theme === boardTheme()) {
     layoutScene();
     syncBoardVideo();
   } else applyBoardTheme();
@@ -2680,7 +2687,9 @@ function startGame(nextMode, characters, powers, practice = null, session = null
     if (!practice) showMatchIntro();
     render();
   }
-  if (settings.board === 'andes' && !scenes.andes) showHudNotice('Campo andino no se pudo cargar');
+  if ((usesCombatBoard() || settings.board === 'andes') && !scenes.andes) {
+    showHudNotice('Montañas del Duelo no se pudo cargar');
+  }
   window.scrollTo(0, 0);
 }
 function returnToMenu(showOptions = false) {
@@ -2773,7 +2782,7 @@ function showCharacterOptions(side, stage = 'character') {
   characterDialog.dataset.side = side;
   characterDialog.dataset.stage = stage;
   byId('character-title').textContent = choosingPower ? 'Elige tu bandera' : 'Elige a tu personaje';
-  byId('character-side').textContent = rules.SIDE[side];
+  byId('character-side').textContent = matchSetup.mode === 'ai' ? 'Contra la IA · ' + rules.SIDE[side] : rules.SIDE[side];
   characterOptions.hidden = characterOptions.disabled = choosingPower;
   powerOptions.hidden = powerOptions.disabled = !choosingPower;
   powerDetail.hidden = !choosingPower;
@@ -2812,6 +2821,7 @@ characterForm.addEventListener('submit', event => {
   }
   matchSetup = null;
   characterDialog.close();
+  if (nextMode === 'ai') online.closeLobby();
   const resolvedPowers = Object.fromEntries(Object.entries(powers).map(([side, choice]) => [
     side, choice === 'random' ? powerKeys[Math.floor(Math.random() * powerKeys.length)] : choice,
   ]));
@@ -2840,11 +2850,11 @@ const online = window.RealesIdealesOnline({
   onMatch: receiveOnlineMatch,
   onNotice: showHudNotice,
   onLost: () => returnToMenu(true),
+  onAI: () => chooseCharacters('ai'),
   onLocal: () => chooseCharacters('local'),
   onSettings: openSettings,
 });
 byId('play-online').addEventListener('click', () => online.open());
-byId('play-ai').addEventListener('click', () => chooseCharacters('ai'));
 byId('match-menu').addEventListener('click', () => {
   gameMenu.close();
   if (mode === 'online') {

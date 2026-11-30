@@ -117,6 +117,7 @@
   font-size: .82rem;
 }
 .online-status[data-error="true"] { color: #ffd2b7; }
+.online-shell:has(.online-setup:not([hidden]) #online-mode-choices:not([hidden])) .online-status { display: none; }
 .online-rooms-heading {
   position: relative;
   display: flex;
@@ -207,7 +208,6 @@
   padding: .42rem .5rem;
   overflow-wrap: anywhere;
 }
-.online-tile-arena { font: .73rem/1.2 system-ui, sans-serif; }
 .online-tile-state { display: flex; align-items: center; justify-content: space-between; gap: .2rem; font-size: .78rem; }
 .online-tile-state[data-open="true"] { color: #29531f; }
 .online-empty {
@@ -298,6 +298,9 @@
 .online-dock button:not(:disabled) img { filter: drop-shadow(0 2px 2px #130f25aa); }
 .online-setup, .online-room { margin-top: .5rem; padding: .8rem; }
 .online-setup, .online-setup form { display: grid; gap: .45rem; }
+.online-mode-choices { display: grid; gap: .55rem; }
+.online-mode-choices .online-arena-preview { display: grid; gap: .45rem; margin: .2rem 0 0; }
+.online-mode-choices .online-arena-preview img { width: 100%; height: clamp(7rem, 25dvh, 12rem); }
 .online-setup label, #online-loadout label { font-weight: 700; font-size: .86rem; }
 #online-lobby :is(input, select) {
   width: 100%;

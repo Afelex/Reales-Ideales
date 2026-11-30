@@ -289,7 +289,7 @@ body.playing .tutorial-demo { display: none; }
   display: grid; justify-items: center; padding-inline: max(1rem, env(safe-area-inset-left), env(safe-area-inset-right));
 }
 .play-options {
-  width: min(100%, 39rem); display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  width: min(100%, 32rem); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: .55rem; justify-items: stretch;
 }
 .menu-play {
@@ -299,7 +299,7 @@ body.playing .tutorial-demo { display: none; }
 #play-menu { width: min(15rem, 100%); min-height: 3.45rem; font-size: 1.45rem; }
 @media (orientation: portrait) {
   #cover-title { width: min(60vw, 29dvh, 17rem); }
-  .play-options { width: min(100%, 25rem); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .play-options { width: min(100%, 25rem); }
 }
 .menu-play, .menu-play.secondary, .menu-play:active {
   border: 0; box-shadow: none;

@@ -1,18 +1,20 @@
 'use strict';
 
-window.RealesIdealesOnline = function createOnline({ characterArt, sides, onMatch, onNotice, onLost, onLocal, onSettings }) {
+window.RealesIdealesOnline = function createOnline({ characterArt, sides, onMatch, onNotice, onLost, onAI, onLocal, onSettings }) {
   const byId = id => document.getElementById(id);
   const lobby = byId('online-lobby');
   const directory = byId('online-directory');
   const setup = byId('online-setup');
+  const modeChoices = byId('online-mode-choices');
+  const aiChoice = byId('online-mode-ai');
+  const playerChoice = byId('online-mode-player');
+  const arenaPoster = modeChoices.querySelector('img').getAttribute('src');
   const createForm = byId('online-create-form');
   const joinForm = byId('online-join-form');
   const joinConfirm = byId('online-join-confirm');
   const joinSelected = byId('online-join-selected');
   const menu = byId('online-menu');
   const menuItems = byId('online-menu-items');
-  const arena = byId('online-arena');
-  const arenas = new Map(Array.from(arena.options, option => [option.value, option.textContent]));
   const avatar = byId('online-avatar');
   const chatForm = byId('online-chat-form');
   const chatInput = byId('online-chat-message');
@@ -118,10 +120,11 @@ window.RealesIdealesOnline = function createOnline({ characterArt, sides, onMatc
   function isOpen(listing) {
     return listing.state === 'waiting' && listing.players.some(player => !player.name);
   }
-  function arenaImage(key) {
+  function lobbyImage(src) {
     const img = element('img');
     img.alt = '';
-    img.src = 'assets/lobby/' + key + '.webp';
+    img.src = src;
+    img.loading = 'lazy';
     return img;
   }
   function renderDirectory(rooms = listings) {
@@ -148,11 +151,8 @@ window.RealesIdealesOnline = function createOnline({ characterArt, sides, onMatc
       tile.dataset.code = listing.code;
       tile.setAttribute('aria-pressed', String(selected === listing.code));
       const info = element('span', 'online-tile-info');
-      if (arenas.has(listing.arena)) {
-        tile.append(arenaImage(listing.arena));
-        info.append(element('span', 'online-tile-arena', arenas.get(listing.arena)));
-      }
-      info.prepend(element('strong', '', listing.name));
+      tile.append(lobbyImage(arenaPoster));
+      info.append(element('strong', '', listing.name));
       const state = element('span', 'online-tile-state', listing.state === 'playing' ? 'En partida'
         : open ? 'En espera' : 'Preparando reto');
       state.dataset.open = String(open);
@@ -185,15 +185,19 @@ window.RealesIdealesOnline = function createOnline({ characterArt, sides, onMatc
       lobbyFocus = null;
       return;
     }
+    const pickingMode = mode === 'mode';
+    modeChoices.hidden = !pickingMode;
+    byId('online-name-label').hidden = nameInput.hidden = pickingMode;
     createForm.hidden = mode !== 'create';
     joinForm.hidden = mode !== 'code';
     joinConfirm.hidden = mode !== 'join';
     byId('online-save-name').hidden = mode !== 'profile';
     byId('online-avatar-field').hidden = mode !== 'profile';
     byId('online-setup-title').textContent = {
-      create: 'Crear sala', code: 'Entrar con código', join: 'Entrar a la sala', profile: 'Mi perfil',
+      mode: 'Crear partida', create: 'Contra otro jugador', code: 'Entrar con código',
+      join: 'Entrar a la sala', profile: 'Mi perfil',
     }[mode];
-    nameInput.focus();
+    (pickingMode ? aiChoice : nameInput).focus();
   }
   async function joinListing() {
     if (!selected) return;
@@ -218,7 +222,8 @@ window.RealesIdealesOnline = function createOnline({ characterArt, sides, onMatc
     if (!data.messages.length) chatLog.append(element('li', 'online-muted', 'Aún no hay mensajes.'));
     playersList.replaceChildren(...data.players.map(player => {
       const row = element('li');
-      row.append(arenaImage(player.avatar === 'llama' ? 'llama' : 'otorongo'), element('span', '', player.name));
+      const avatarArt = player.avatar === 'llama' ? 'llama' : 'otorongo';
+      row.append(lobbyImage('assets/lobby/' + avatarArt + '.webp'), element('span', '', player.name));
       return row;
     }));
     if (!data.players.length) playersList.append(element('li', 'online-muted', 'Aún no hay jugadores identificados.'));
@@ -232,13 +237,6 @@ window.RealesIdealesOnline = function createOnline({ characterArt, sides, onMatc
     setup.hidden = true;
     setupMode = '';
     roomPanel.hidden = false;
-    const preview = byId('online-arena-preview');
-    preview.hidden = !arenas.has(room.arena);
-    if (!preview.hidden && preview.dataset.arena !== room.arena) {
-      preview.dataset.arena = room.arena;
-      preview.querySelector('img').src = 'assets/lobby/' + room.arena + '.webp';
-      preview.querySelector('figcaption').textContent = arenas.get(room.arena);
-    }
     byId('online-room-title').textContent = room.name;
     byId('online-room-code').textContent = room.code;
     if (entering) {
@@ -348,6 +346,7 @@ window.RealesIdealesOnline = function createOnline({ characterArt, sides, onMatc
   }
   function setPending(value) {
     pending = value;
+    aiChoice.disabled = playerChoice.disabled = value;
     byId('online-create-form').querySelector('button').disabled = value;
     byId('online-join-form').querySelector('button').disabled = value;
     joinConfirm.disabled = value;
@@ -364,7 +363,7 @@ window.RealesIdealesOnline = function createOnline({ characterArt, sides, onMatc
     const attempt = generation;
     try {
       const snapshot = await request(code ? '/' + code + '/join' : '', {
-        playerName: name, name: byId('online-room-name').value, arena: arena.value,
+        playerName: name, name: byId('online-room-name').value,
       });
       if (attempt !== generation) {
         request('/' + snapshot.room.code + '/leave', {}, snapshot.token).catch(() => {});
@@ -407,10 +406,19 @@ window.RealesIdealesOnline = function createOnline({ characterArt, sides, onMatc
     clearSeat();
     if (old) request('/' + old.code + '/leave', {}, old.token).catch(() => {});
   }
+  function closeLobby() {
+    if (!lobby.open) return;
+    resetPoll();
+    lobby.close();
+  }
   function back() {
     if (seat) {
       leave();
       open();
+    } else if (setupMode === 'create') {
+      message('');
+      showSetup('mode');
+      playerChoice.focus();
     } else if (setupMode) {
       message('');
       showSetup('');
@@ -418,8 +426,7 @@ window.RealesIdealesOnline = function createOnline({ characterArt, sides, onMatc
       toggleMenu(false);
       menu.focus();
     } else {
-      resetPoll();
-      lobby.close();
+      closeLobby();
     }
   }
   function resume() {
@@ -464,6 +471,8 @@ window.RealesIdealesOnline = function createOnline({ characterArt, sides, onMatc
     if (!menu.contains(event.target) && !menuItems.contains(event.target)) toggleMenu(false);
   });
   byId('online-settings').addEventListener('click', () => { toggleMenu(false); onSettings(); });
+  aiChoice.addEventListener('click', onAI);
+  playerChoice.addEventListener('click', () => showSetup('create'));
   byId('online-setup-back').addEventListener('click', back);
   byId('online-save-name').addEventListener('click', () => {
     if (!playerName()) return;
@@ -513,5 +522,5 @@ window.RealesIdealesOnline = function createOnline({ characterArt, sides, onMatc
       message('Comparte el código ' + seat.code + ' para que tu rival se una.');
     }
   });
-  return { open, leave, resume, act };
+  return { open, closeLobby, leave, resume, act };
 };
