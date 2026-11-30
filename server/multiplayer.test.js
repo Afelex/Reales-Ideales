@@ -12,12 +12,12 @@ async function serverFor(t) {
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');
   t.after(() => new Promise(resolve => server.close(resolve)));
-  const base = 'http://127.0.0.1:' + server.address().port + '/api/rooms';
-  const call = async (path = '', body, token) => {
+  const base = 'http://127.0.0.1:' + server.address().port + '/api/';
+  const call = async (path = '', body, token, resource = 'rooms') => {
     const headers = {};
     if (body !== undefined) headers['Content-Type'] = 'application/json';
     if (token) headers.Authorization = 'Bearer ' + token;
-    const response = await fetch(base + path, {
+    const response = await fetch(base + resource + path, {
       method: body === undefined ? 'GET' : 'POST', headers, body: JSON.stringify(body),
     });
     return { status: response.status, ...await response.json() };
@@ -87,4 +87,33 @@ test('la espera y reconexión conservan la partida hasta que un jugador abandona
   assert.equal(finished.game.reason, 'abandono');
   assert.equal(finished.game.winner, 'R');
   assert.deepEqual((await call()).rooms, []);
+});
+
+
+test('el directorio solo muestra salas creadas y conserva la ilustración del reto', async t => {
+  const { call } = await serverFor(t);
+  assert.deepEqual((await call()).rooms, []);
+  const host = await call('', { playerName: 'Killa', name: 'Reto', arena: 'condor' });
+  const [listing] = (await call()).rooms;
+  assert.equal(listing.arena, 'condor');
+  assert.equal(listing.players.filter(player => player.name).length, 1);
+  const guest = await call('/' + host.room.code + '/join', { playerName: 'Inti', arena: 'terrazas' });
+  assert.equal(guest.room.arena, 'condor');
+  await call('/' + host.room.code + '/leave', {}, host.token);
+  await call('/' + host.room.code + '/leave', {}, guest.token);
+  assert.deepEqual((await call()).rooms, []);
+});
+
+test('el chat se comparte entre sesiones y la presencia caduca al salir del vestíbulo', async t => {
+  const { call, advance } = await serverFor(t);
+  const lobby = body => call('', body, undefined, 'lobby');
+  const first = { session: 'a'.repeat(32), name: 'Killa', avatar: 'llama' };
+  const second = { session: 'b'.repeat(32), name: 'Inti' };
+  await lobby({ ...first, message: '¿Un reto?' });
+  assert.equal((await lobby({ ...first, message: 'Otro mensaje' })).status, 429);
+  const state = await lobby(second);
+  assert.deepEqual(state.messages, [{ name: 'Killa', text: '¿Un reto?' }]);
+  assert.deepEqual(state.players, [{ name: 'Killa', avatar: 'llama' }, { name: 'Inti', avatar: 'otorongo' }]);
+  advance(15_000);
+  assert.deepEqual((await lobby(second)).players, [{ name: 'Inti', avatar: 'otorongo' }]);
 });

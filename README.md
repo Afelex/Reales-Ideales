@@ -12,7 +12,7 @@ Arrastra tu ficha a una casilla libre marcada para moverla o suéltala sobre una
 
 ## Multijugador en línea
 
-Escribe tu nombre, crea una sala y comparte la invitación. Tu rival también puede entrar desde la lista de salas o con el código. El duelo empieza cuando ambas personas eligen su equipo y pulsan **Estoy listo**. El botón **Jugar en este dispositivo** abre el modo local.
+Pulsa **Crear sala**, escribe tu nombre y elige la ilustración del reto. Tu rival puede seleccionar la tarjeta en **Salas** y pulsar **Entrar a la sala**, o usar una invitación. Cada sala admite dos personas. El duelo empieza cuando ambas eligen personaje y bandera y pulsan **Estoy listo**. En el menú de tres rayas puedes editar tu perfil, entrar con un código o jugar en el mismo dispositivo. El chat y la lista de conectados usan el nombre y el avatar del perfil.
 
 Railway ejecuta `server/multiplayer.js`, que valida los turnos, sincroniza el tablero y envía a cada jugador su propia reserva. Las salas se guardan en memoria de una sola instancia. Una recarga de la pestaña permite volver a la partida durante el período de reconexión de 75 segundos. Un reinicio o un nuevo despliegue del servidor cierra las salas activas.
 

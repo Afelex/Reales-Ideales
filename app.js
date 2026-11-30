@@ -2804,6 +2804,7 @@ const online = window.RealesIdealesOnline({
   onNotice: showHudNotice,
   onLost: () => returnToMenu(true),
   onLocal: () => chooseCharacters('local'),
+  onSettings: openSettings,
 });
 byId('play-online').addEventListener('click', () => online.open());
 byId('play-ai').addEventListener('click', () => chooseCharacters('ai'));

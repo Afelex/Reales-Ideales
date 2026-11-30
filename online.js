@@ -1,9 +1,24 @@
 'use strict';
 
-window.RealesIdealesOnline = function createOnline({ characterArt, sides, onMatch, onNotice, onLost, onLocal }) {
+window.RealesIdealesOnline = function createOnline({ characterArt, sides, onMatch, onNotice, onLost, onLocal, onSettings }) {
   const byId = id => document.getElementById(id);
   const lobby = byId('online-lobby');
   const directory = byId('online-directory');
+  const setup = byId('online-setup');
+  const createForm = byId('online-create-form');
+  const joinForm = byId('online-join-form');
+  const joinConfirm = byId('online-join-confirm');
+  const joinSelected = byId('online-join-selected');
+  const menu = byId('online-menu');
+  const menuItems = byId('online-menu-items');
+  const arena = byId('online-arena');
+  const arenas = new Map(Array.from(arena.options, option => [option.value, option.textContent]));
+  const avatar = byId('online-avatar');
+  const chatForm = byId('online-chat-form');
+  const chatInput = byId('online-chat-message');
+  const chatLog = byId('online-chat-log');
+  const playersList = byId('online-players-list');
+  const lobbySession = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join('');
   const roomPanel = byId('online-room');
   const nameInput = byId('online-name');
   const codeInput = byId('online-code');
@@ -23,16 +38,31 @@ window.RealesIdealesOnline = function createOnline({ characterArt, sides, onMatc
   let timeout = null;
   let generation = 0;
   let pending = false;
+  let listings = [];
+  let selected = '';
+  let filter = 'all';
+  let setupMode = '';
+  let lobbyFocus = null;
+  let socialSignature = '';
+  let sendingChat = false;
   let directorySignature = '';
   let seatsSignature = '';
   let disconnected = false;
   let rivalMissing = false;
 
-  try { nameInput.value = localStorage.getItem(nameKey) ?? ''; } catch { /* sin almacenamiento */ }
+  let savedName = '';
+  let savedAvatar = 'otorongo';
+  try {
+    savedName = localStorage.getItem(nameKey) ?? '';
+    savedAvatar = localStorage.getItem(nameKey + '-avatar') === 'llama' ? 'llama' : 'otorongo';
+  } catch { /* sin almacenamiento */ }
+  nameInput.value = savedName;
+  avatar.value = savedAvatar;
 
   function message(text, error = false) {
     if (status.textContent !== text) status.textContent = text;
     status.dataset.error = String(error);
+    status.hidden = !text;
   }
   function element(tag, className = '', text = '') {
     const node = document.createElement(tag);
@@ -55,13 +85,13 @@ window.RealesIdealesOnline = function createOnline({ characterArt, sides, onMatc
     clearTimeout(timeout);
     timeout = setTimeout(refresh, ms);
   }
-  async function request(path, body, token = seat?.token) {
+  async function request(path, body, token = seat?.token, resource = 'rooms') {
     const headers = {};
     if (body !== undefined) headers['Content-Type'] = 'application/json';
     if (token) headers.Authorization = 'Bearer ' + token;
     let response;
     try {
-      response = await fetch(api + '/api/rooms' + path, {
+      response = await fetch(api + '/api/' + resource + path, {
         method: body === undefined ? 'GET' : 'POST',
         headers,
         body: body === undefined ? undefined : JSON.stringify(body),
@@ -77,44 +107,144 @@ window.RealesIdealesOnline = function createOnline({ characterArt, sides, onMatc
   function playerName() {
     nameInput.setCustomValidity(nameInput.value.trim() ? '' : 'Escribe tu nombre de jugador.');
     if (!nameInput.reportValidity()) return '';
-    const name = nameInput.value.trim();
-    try { localStorage.setItem(nameKey, name); } catch { /* sin almacenamiento */ }
-    return name;
+    savedName = nameInput.value.trim();
+    savedAvatar = avatar.value;
+    try {
+      localStorage.setItem(nameKey, savedName);
+      localStorage.setItem(nameKey + '-avatar', savedAvatar);
+    } catch { /* sin almacenamiento */ }
+    return savedName;
   }
-  function renderDirectory(rooms) {
-    const signature = JSON.stringify(rooms);
-    if (signature === directorySignature) return;
-    directorySignature = signature;
-    byId('online-room-count').textContent = rooms.length === 1 ? '1 sala' : rooms.length + ' salas';
-    const cards = rooms.map(listing => {
-      const count = listing.players.filter(player => player.name).length;
-      const open = listing.state === 'waiting' && count < 2;
-      const tile = element('article', 'online-room-tile');
-      tile.dataset.open = String(open);
-      const info = element('div', 'online-tile-info');
-      const description = element('p', '', listing.state === 'playing' ? 'En partida'
-        : open ? 'Buscando rival' : 'Preparando duelo');
-      description.append(' · ', element('span', '', count + '/2'));
-      info.append(description);
-      if (open) {
-        const join = element('button', 'secondary', 'Unirse');
-        join.type = 'button';
-        join.setAttribute('aria-label', 'Unirse a ' + listing.name);
-        join.addEventListener('click', () => enter(listing.code));
-        info.append(join);
+  function isOpen(listing) {
+    return listing.state === 'waiting' && listing.players.some(player => !player.name);
+  }
+  function arenaImage(key) {
+    const img = element('img');
+    img.alt = '';
+    img.src = 'assets/lobby/' + key + '.webp';
+    return img;
+  }
+  function renderDirectory(rooms = listings) {
+    listings = rooms;
+    if (!rooms.some(listing => listing.code === selected && isOpen(listing))) selected = '';
+    const visible = filter === 'open' ? rooms.filter(isOpen) : rooms;
+    const signature = JSON.stringify([visible, filter]);
+    joinSelected.disabled = pending || !selected;
+    if (signature === directorySignature) {
+      for (const tile of roomsNode.querySelectorAll('button[data-code]')) {
+        tile.setAttribute('aria-pressed', String(tile.dataset.code === selected));
       }
-      tile.append(element('h4', '', listing.name), info);
+      return;
+    }
+    directorySignature = signature;
+    const focusedCode = document.activeElement?.dataset.code;
+    byId('online-room-count').textContent = visible.length ? String(visible.length) : '';
+    const cards = visible.map(listing => {
+      const count = listing.players.filter(player => player.name).length;
+      const open = isOpen(listing);
+      const tile = element('button', 'online-room-tile');
+      tile.type = 'button';
+      tile.disabled = !open;
+      tile.dataset.code = listing.code;
+      tile.setAttribute('aria-pressed', String(selected === listing.code));
+      const info = element('span', 'online-tile-info');
+      if (arenas.has(listing.arena)) {
+        tile.append(arenaImage(listing.arena));
+        info.append(element('span', 'online-tile-arena', arenas.get(listing.arena)));
+      }
+      info.prepend(element('strong', '', listing.name));
+      const state = element('span', 'online-tile-state', listing.state === 'playing' ? 'En partida'
+        : open ? 'En espera' : 'Preparando reto');
+      state.dataset.open = String(open);
+      state.append(element('b', '', count + '/2'));
+      info.append(state);
+      tile.append(info);
+      tile.addEventListener('click', () => {
+        selected = listing.code;
+        renderDirectory();
+      });
       return tile;
     });
-    roomsNode.replaceChildren(...cards.length ? cards
-      : [element('p', 'online-empty', 'Aún no hay salas abiertas. Crea una para invitar a tu rival.')]);
+    roomsNode.replaceChildren(...(cards.length ? cards : [
+      element('p', 'online-empty', filter === 'open' ? 'No hay salas disponibles' : 'Aún no hay salas'),
+    ]));
+    if (focusedCode) cards.find(tile => tile.dataset.code === focusedCode)?.focus();
+  }
+  function toggleMenu(open) {
+    menuItems.hidden = !open;
+    menu.setAttribute('aria-expanded', String(open));
+  }
+  function showSetup(mode) {
+    if (!setupMode) lobbyFocus = document.activeElement;
+    setupMode = mode;
+    toggleMenu(false);
+    directory.hidden = Boolean(mode || seat);
+    setup.hidden = !mode;
+    if (!mode) {
+      lobbyFocus?.focus({ preventScroll: true });
+      lobbyFocus = null;
+      return;
+    }
+    createForm.hidden = mode !== 'create';
+    joinForm.hidden = mode !== 'code';
+    joinConfirm.hidden = mode !== 'join';
+    byId('online-save-name').hidden = mode !== 'profile';
+    byId('online-avatar-field').hidden = mode !== 'profile';
+    byId('online-setup-title').textContent = {
+      create: 'Crear sala', code: 'Entrar con código', join: 'Entrar a la sala', profile: 'Mi perfil',
+    }[mode];
+    nameInput.focus();
+  }
+  async function joinListing() {
+    if (!selected) return;
+    if (!savedName) {
+      showSetup('join');
+      return;
+    }
+    nameInput.value = savedName;
+    await enter(selected);
+  }
+  function renderSocial(data) {
+    const signature = JSON.stringify(data);
+    if (signature === socialSignature) return;
+    socialSignature = signature;
+    const followChat = chatLog.scrollHeight - chatLog.scrollTop - chatLog.clientHeight < 32;
+    chatLog.replaceChildren(...data.messages.map(entry => {
+      const line = element('li');
+      line.append(element('strong', '', entry.name + ': '), document.createTextNode(entry.text));
+      return line;
+    }));
+    if (followChat) chatLog.scrollTop = chatLog.scrollHeight;
+    if (!data.messages.length) chatLog.append(element('li', 'online-muted', 'Aún no hay mensajes.'));
+    playersList.replaceChildren(...data.players.map(player => {
+      const row = element('li');
+      row.append(arenaImage(player.avatar === 'llama' ? 'llama' : 'otorongo'), element('span', '', player.name));
+      return row;
+    }));
+    if (!data.players.length) playersList.append(element('li', 'online-muted', 'Aún no hay jugadores identificados.'));
+  }
+  function social(messageText) {
+    return request('', { session: lobbySession, name: savedName, avatar: savedAvatar, message: messageText }, null, 'lobby');
   }
   function renderRoom() {
+    const entering = roomPanel.hidden;
     directory.hidden = true;
+    setup.hidden = true;
+    setupMode = '';
     roomPanel.hidden = false;
+    const preview = byId('online-arena-preview');
+    preview.hidden = !arenas.has(room.arena);
+    if (!preview.hidden && preview.dataset.arena !== room.arena) {
+      preview.dataset.arena = room.arena;
+      preview.querySelector('img').src = 'assets/lobby/' + room.arena + '.webp';
+      preview.querySelector('figcaption').textContent = arenas.get(room.arena);
+    }
     byId('online-room-title').textContent = room.name;
     byId('online-room-code').textContent = room.code;
-    byId('online-close').textContent = '‹ Salas';
+    if (entering) {
+      byId('online-room-title').focus({ preventScroll: true });
+      lobby.querySelector('.online-shell').scrollTop = 0;
+    }
     const me = room.players.find(player => player.side === seat.side);
     const hasRival = room.players.some(player => player.side !== seat.side && player.name);
     character.disabled = power.disabled = me.ready;
@@ -125,6 +255,7 @@ window.RealesIdealesOnline = function createOnline({ characterArt, sides, onMatc
       byId('online-seats').replaceChildren(...room.players.map(player => {
         const tile = element('article', 'online-seat');
         tile.dataset.side = player.side;
+        tile.dataset.ready = String(Boolean(player.ready && player.connected));
         tile.append(element('h4', '', sides[player.side]));
         if (player.name) {
           const ownSeat = player.side === seat.side;
@@ -138,7 +269,7 @@ window.RealesIdealesOnline = function createOnline({ characterArt, sides, onMatc
       }));
     }
     message(!hasRival ? 'Esperando a otro jugador. Comparte el enlace para invitarlo.'
-      : 'El duelo comienza cuando ambos estén listos.');
+      : 'El reto empieza cuando ambos pulsen «Estoy listo».');
   }
   function accept(snapshot) {
     if (!seat || snapshot.room.code !== seat.code || snapshot.version < version) return;
@@ -170,10 +301,14 @@ window.RealesIdealesOnline = function createOnline({ characterArt, sides, onMatc
         accept(snapshot);
         if (hadConnectionProblem && room.state === 'playing') onNotice('Conexión recuperada.');
       } else {
-        const result = await request('');
+        const [result, updates] = await Promise.all([
+          request(''),
+          sendingChat ? null : social().catch(() => null),
+        ]);
         if (attempt !== generation) return;
         renderDirectory(result.rooms);
-        message('');
+        if (updates && !sendingChat) renderSocial(updates);
+        if (!setupMode || !status.dataset.error || status.dataset.error === 'false') message('');
       }
       disconnected = false;
     } catch (error) {
@@ -194,7 +329,8 @@ window.RealesIdealesOnline = function createOnline({ characterArt, sides, onMatc
   }
   function open(note = '') {
     if (!lobby.open) lobby.showModal();
-    byId('online-close').textContent = '‹ Volver';
+    showSetup('');
+    toggleMenu(false);
     directory.hidden = Boolean(seat);
     if (!room) roomPanel.hidden = true;
     if (!note) message('Conectando con el servidor…');
@@ -214,6 +350,8 @@ window.RealesIdealesOnline = function createOnline({ characterArt, sides, onMatc
     pending = value;
     byId('online-create-form').querySelector('button').disabled = value;
     byId('online-join-form').querySelector('button').disabled = value;
+    joinConfirm.disabled = value;
+    joinSelected.disabled = value || !selected;
     ready.disabled = value;
     character.disabled = power.disabled = value || Boolean(room?.players.find(player => player.side === seat?.side)?.ready);
   }
@@ -226,7 +364,7 @@ window.RealesIdealesOnline = function createOnline({ characterArt, sides, onMatc
     const attempt = generation;
     try {
       const snapshot = await request(code ? '/' + code + '/join' : '', {
-        playerName: name, name: byId('online-room-name').value,
+        playerName: name, name: byId('online-room-name').value, arena: arena.value,
       });
       if (attempt !== generation) {
         request('/' + snapshot.room.code + '/leave', {}, snapshot.token).catch(() => {});
@@ -273,6 +411,12 @@ window.RealesIdealesOnline = function createOnline({ characterArt, sides, onMatc
     if (seat) {
       leave();
       open();
+    } else if (setupMode) {
+      message('');
+      showSetup('');
+    } else if (!menuItems.hidden) {
+      toggleMenu(false);
+      menu.focus();
     } else {
       resetPoll();
       lobby.close();
@@ -287,7 +431,7 @@ window.RealesIdealesOnline = function createOnline({ characterArt, sides, onMatc
     if (seat || /^[A-Z2-9]{5}$/.test(invitation ?? '')) {
       if (invitation) codeInput.value = invitation;
       open();
-      if (!seat) nameInput.focus();
+      if (!seat) showSetup('code');
     }
   }
   async function act(action, displayVersion) {
@@ -303,14 +447,61 @@ window.RealesIdealesOnline = function createOnline({ characterArt, sides, onMatc
       }
     }
   }
-  byId('online-create-form').addEventListener('submit', event => { event.preventDefault(); enter(); });
-  byId('online-join-form').addEventListener('submit', event => { event.preventDefault(); enter(codeInput.value.toUpperCase()); });
+  for (const button of lobby.querySelectorAll('[data-online-panel]')) {
+    button.addEventListener('click', () => showSetup(button.dataset.onlinePanel));
+  }
+  for (const button of lobby.querySelectorAll('[data-online-filter]')) {
+    button.addEventListener('click', () => {
+      filter = button.dataset.onlineFilter;
+      for (const tab of lobby.querySelectorAll('[data-online-filter]')) {
+        tab.setAttribute('aria-pressed', String(tab === button));
+      }
+      renderDirectory();
+    });
+  }
+  menu.addEventListener('click', () => toggleMenu(menuItems.hidden));
+  lobby.addEventListener('click', event => {
+    if (!menu.contains(event.target) && !menuItems.contains(event.target)) toggleMenu(false);
+  });
+  byId('online-settings').addEventListener('click', () => { toggleMenu(false); onSettings(); });
+  byId('online-setup-back').addEventListener('click', back);
+  byId('online-save-name').addEventListener('click', () => {
+    if (!playerName()) return;
+    showSetup('');
+    resetPoll();
+    nextPoll(0);
+  });
+  joinSelected.addEventListener('click', joinListing);
+  joinConfirm.addEventListener('click', () => {
+    if (selected) enter(selected);
+    else message('Esta sala ya no está disponible.', true);
+  });
+  createForm.addEventListener('submit', event => { event.preventDefault(); enter(); });
+  joinForm.addEventListener('submit', event => { event.preventDefault(); enter(codeInput.value.toUpperCase()); });
+  chatForm.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (!savedName) {
+      showSetup('profile');
+      return;
+    }
+    if (sendingChat || !chatInput.value.trim()) return;
+    const chatText = chatInput.value;
+    sendingChat = true;
+    try {
+      renderSocial(await social(chatText));
+      if (chatInput.value === chatText) chatInput.value = '';
+    } catch (error) {
+      message(error.message, true);
+    } finally {
+      sendingChat = false;
+    }
+  });
   byId('online-loadout').addEventListener('submit', changeReady);
   character.addEventListener('change', renderRoom);
-  byId('online-close').addEventListener('click', back);
+  byId('online-close').addEventListener('click', () => { toggleMenu(false); back(); });
   byId('online-leave').addEventListener('click', back);
   lobby.addEventListener('cancel', event => { event.preventDefault(); back(); });
-  byId('play-local').addEventListener('click', () => { back(); onLocal(); });
+  byId('play-local').addEventListener('click', () => { toggleMenu(false); back(); onLocal(); });
   byId('online-invite').addEventListener('click', async () => {
     if (!seat) return;
     const url = new URL(location.href);

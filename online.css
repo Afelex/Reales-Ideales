@@ -1,183 +1,298 @@
 #online-lobby {
-  --lobby-ink: #f8eed7;
-  --lobby-muted: #cecab8;
-  --lobby-gold: #f5cc79;
+  --lobby-ink: #fff2cf;
+  --lobby-muted: #efcea7;
+  --lobby-gold: #f7cb74;
+  --lobby-brown: #613321 url("assets/lobby/arcilla.webp");
+  --lobby-blue: #242951 url("assets/lobby/indigo.webp");
   width: 100%;
   max-width: none;
   height: 100dvh;
   max-height: none;
-  border: none;
+  border: 0;
   border-radius: 0;
   padding: 0;
-  background: #101d28;
+  background: #211419;
   color: var(--lobby-ink);
   text-align: left;
   box-shadow: none;
 }
 .online-shell {
+  width: min(100%, 49rem);
   height: 100%;
-  overflow-y: auto;
+  margin-inline: auto;
+  overflow: auto;
   overscroll-behavior: contain;
-  padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right))
-    max(1.2rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
-  background: linear-gradient(180deg, #102231c4 0%, #142534f0 66%, #0e1924 100%),
-    url("assets/escenario/campo-andino-fondo.webp") center / cover fixed;
+  scrollbar-width: thin;
+  padding-bottom: env(safe-area-inset-bottom);
+  background: #a37b61 url("assets/lobby/piedra.webp") repeat-x bottom;
 }
-.online-shell > * { max-width: 68rem; margin-inline: auto; }
-.online-header, .online-heading, .online-rooms-heading, .online-room-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: .8rem;
+.online-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
-.online-header { padding-block-end: .9rem; border-bottom: 1px solid #f5cc7955; }
-.online-heading { justify-content: start; }
-.online-heading img { width: clamp(56px, 13vw, 96px); height: auto; flex: none; }
-#online-title {
-  margin: 0;
-  text-align: left;
-  color: var(--lobby-gold);
-  font: 900 clamp(1.3rem, 5vw, 2.65rem)/1 Georgia, serif;
+.online-header { position: relative; }
+.online-banner { display: block; width: 100%; height: auto; }
+#online-lobby button {
+  min-width: 0;
+  min-height: 44px;
+  padding: .35rem .55rem;
+  border: 1px solid #c5965b;
+  border-radius: .75rem;
+  background: #81452a;
+  color: var(--lobby-ink);
+  font: 700 .9rem/1.15 Georgia, serif;
+  box-shadow: inset 0 1px 2px #ffe1a680, 0 2px 3px #271413a0;
 }
-.online-status {
-  min-height: 1.3em;
-  margin-block: .8rem 1rem;
-  color: var(--lobby-muted);
-  font-size: .9rem;
+#online-lobby button:disabled { opacity: .63; }
+#online-lobby .online-blue { background: var(--lobby-blue); border: 2px solid #d99f4e; }
+#online-lobby .online-red {
+  background: linear-gradient(160deg, #af4834, #782b21);
+  border: 2px solid #d99f4e;
 }
-.online-status[data-error="true"] { color: #ffc9ae; }
-.online-directory {
-  display: grid;
-  gap: 1.2rem;
-  grid-template-columns: minmax(0, 1fr) minmax(16rem, 21rem);
-  align-items: start;
-}
-.online-rooms-heading { margin-block-end: .7rem; }
-.online-rooms h3, .online-room h3 {
-  margin: 0;
-  color: var(--lobby-gold);
-  font: 800 clamp(1.2rem, 5vw, 1.7rem)/1.05 Georgia, serif;
-  overflow-wrap: anywhere;
-}
-#online-room-count { color: var(--lobby-muted); white-space: nowrap; font-size: .86rem; }
-.online-room-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14.5rem), 1fr));
-  gap: .8rem;
-}
-.online-room-tile {
-  position: relative;
-  min-height: 8.6rem;
-  display: grid;
-  align-content: end;
-  padding: .8rem;
-  border-radius: 1rem;
-  border: 1px solid #c49b606f;
-  background: linear-gradient(180deg, #1022312b, #101f29f7 83%),
-    url("assets/escenario/campo-andino-poster.webp") center 39% / cover;
-}
-.online-room-tile h4 { margin: 0; font-size: 1.06rem; overflow-wrap: anywhere; }
-.online-tile-info {
-  display: flex;
-  align-items: end;
-  justify-content: space-between;
-  gap: .5rem;
-}
-.online-room-tile p { margin: .3rem 0; font-size: .85rem; color: var(--lobby-muted); }
-.online-room-tile[data-open="true"] p { color: #c7ebbb; }
-.online-room-tile p span { color: var(--lobby-ink); font-weight: 750; }
-.online-empty {
-  min-height: 9rem;
+#online-lobby :focus-visible { outline: 2px solid #ffdb83; outline-offset: 2px; }
+#online-lobby #online-menu {
   display: grid;
   place-items: center;
-  padding: 1rem;
+  position: absolute;
+  z-index: 2;
+  top: 1px;
+  right: 1px;
+  width: max(44px, 6.3%);
+  min-height: 44px;
+  aspect-ratio: 1;
+  padding: 0;
+  background: var(--lobby-blue);
+  border: 2px solid #e4ab59;
+}
+#online-menu span {
+  width: 60%;
+  height: 4px;
+  border-radius: 10px;
+  background: #ffe6af;
+  box-shadow: 0 -8px #ffe6af, 0 8px #ffe6af;
+}
+.online-menu-items {
+  position: absolute;
+  z-index: 3;
+  top: max(49px, 36%);
+  right: .35rem;
+  display: grid;
+  gap: .25rem;
+  width: min(15rem, 75%);
+  padding: .5rem;
+  border: 2px solid #d99f4e;
+  border-radius: 1rem;
+  background: var(--lobby-blue);
+}
+.online-shell:has(.online-room:not([hidden])) .online-menu-items :is([data-online-panel], #play-local),
+.online-shell:has(.online-setup:not([hidden])) .online-menu-items :is([data-online-panel], #play-local) { display: none; }
+.online-directory, .online-setup, .online-room {
+  margin: 0 .45rem .5rem;
+  padding: .55rem;
+  border: 3px solid #ac6747;
+  border-radius: 1.25rem;
+  box-shadow: inset 0 1px 6px #e9a37a89, 0 4px 8px #381e1ea0;
+  background: var(--lobby-brown);
+}
+.online-directory {
+  min-height: max(0px, calc(100dvh - min(24.12vw, 11.82rem) - .5rem - env(safe-area-inset-bottom)));
+  display: flex;
+  flex-direction: column;
+}
+.online-rooms { flex: 1; display: flex; flex-direction: column; }
+.online-status {
+  margin: .35rem .65rem;
+  padding: .5rem .65rem;
+  border-radius: .55rem;
+  background: #3b2425;
+  color: var(--lobby-ink);
+  font-size: .82rem;
+}
+.online-status[data-error="true"] { color: #ffd2b7; }
+.online-rooms-heading { position: relative; text-align: center; }
+#online-lobby h3 { margin: 0; color: var(--lobby-ink); font: 800 1.15rem/1.05 Georgia, serif; }
+#online-lobby #online-rooms-title {
+  font-size: clamp(1.65rem, 6vw, 2.6rem);
+  text-shadow: 0 2px 2px #261710;
+}
+#online-room-count { position: absolute; right: .35rem; top: .35rem; color: var(--lobby-muted); font-size: .85rem; }
+.online-filters, .online-main-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: .35rem;
+}
+.online-filters { width: min(100%, 29rem); margin: .35rem auto .2rem; }
+#online-lobby .online-filters [aria-pressed="true"] {
+  background: #ffe1ad;
+  color: #3b2418;
+}
+.online-room-grid {
+  flex: 1;
+  min-height: clamp(8rem, 21vh, 15rem);
+  max-height: 20rem;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: start;
+  gap: .45rem;
+  overflow: auto;
+  margin-block: .35rem;
+  padding: .3rem;
+}
+#online-lobby .online-room-tile {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: hidden;
+  align-items: stretch;
+  background: #f6daad;
+  color: #3d2419;
+  text-align: left;
+  opacity: 1;
+}
+.online-room-tile[aria-pressed="true"] { outline: 2px solid #ffd460; }
+.online-room-tile img { width: 100%; height: clamp(45px, 10vh, 102px); object-fit: cover; }
+.online-tile-info {
+  display: grid;
+  gap: .2rem;
+  padding: .42rem .5rem;
+  overflow-wrap: anywhere;
+}
+.online-tile-arena { font: .73rem/1.2 system-ui, sans-serif; }
+.online-tile-state { display: flex; align-items: center; justify-content: space-between; gap: .2rem; font-size: .78rem; }
+.online-tile-state[data-open="true"] { color: #29531f; }
+.online-empty {
+  grid-column: 1 / -1;
+  align-self: center;
   margin: 0;
-  border: 1px dashed #f5cc7966;
-  border-radius: 1rem;
+  padding: 1rem .3rem;
   text-align: center;
-  color: var(--lobby-muted);
-  background: #0d192478;
+  font: 700 clamp(1rem, 4vw, 1.55rem) Georgia, serif;
+  color: var(--lobby-ink);
 }
-.online-desk, #online-loadout {
-  border: 1px solid #f5cc7955;
-  border-radius: 1rem;
-  padding: 1rem;
-  background: #172a39;
+.online-room-grid:has(.online-empty) { align-content: center; max-height: none; }
+.online-social {
+  margin-top: .65rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1.22fr) minmax(0, 1fr);
+  gap: .43rem;
 }
-.online-desk, .online-desk form { display: grid; gap: .46rem; }
-.online-desk form { padding-top: .75rem; border-top: 1px solid #f5cc7938; margin-top: .4rem; }
-.online-desk label, #online-loadout label { font-weight: 700; font-size: .9rem; }
-.online-desk input, #online-loadout select {
+.online-chat, .online-players, #online-loadout {
+  padding: .46rem;
+  border: 2px solid #b7814f;
+  border-radius: .85rem;
+  background: #45261e;
+  min-width: 0;
+}
+.online-players { background: var(--lobby-blue); }
+#online-lobby .online-social h3 {
+  min-height: 2.25em;
+  font-size: clamp(.83rem, 3.4vw, 1.14rem);
+}
+.online-social ul { height: clamp(3.55rem, 9vh, 7rem); list-style: none; padding: 0; margin: .25rem 0; overflow: auto; }
+.online-social li { font-size: .83rem; line-height: 1.25; margin-block: .25rem; overflow-wrap: anywhere; }
+.online-muted { color: var(--lobby-muted); }
+.online-players li { display: flex; align-items: center; gap: .33rem; }
+.online-players li img { width: 26px; height: 26px; border-radius: 50%; }
+.online-players li:has(img)::after { content: ''; width: .46rem; height: .46rem; border-radius: 100%; background: #9bd75f; margin-left: auto; flex: none; }
+#online-chat-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .25rem; }
+#online-lobby #online-chat-form button { padding-inline: .33rem; font-size: .78rem; }
+.online-dock {
+  margin-top: .65rem;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: .14rem;
+  padding: .3rem .26rem .9rem;
+  border: 2px solid #d99f4e;
+  border-radius: .85rem;
+  background: url("assets/lobby/tejido.webp") repeat-x bottom / auto .57rem, var(--lobby-blue);
+}
+#online-lobby .online-dock button {
+  display: grid;
+  align-content: start;
+  gap: .1rem;
+  justify-items: center;
+  padding: .09rem 0 .18rem;
+  border: 0;
+  border-radius: .25rem;
+  background: transparent;
+  box-shadow: none;
+  font-size: clamp(.58rem, 2.35vw, .88rem);
+  white-space: nowrap;
+}
+#online-lobby .online-dock img { width: min(100%, 4.9rem); aspect-ratio: 1.05; object-fit: contain; display: block; }
+.online-setup, .online-room { margin-top: .5rem; padding: .8rem; }
+.online-setup, .online-setup form { display: grid; gap: .45rem; }
+.online-setup label, #online-loadout label { font-weight: 700; font-size: .86rem; }
+#online-lobby :is(input, select) {
   width: 100%;
   min-width: 0;
   min-height: 44px;
-  color: var(--lobby-ink);
-  color-scheme: dark;
+  color: #332018;
   font: 550 1rem system-ui, sans-serif;
-  border: 1px solid #88765b;
+  border: 1px solid #bc8753;
   border-radius: .55rem;
-  background: #0d1d28;
-  padding: .5rem .68rem;
+  background: #f5d8a8;
+  padding: .38rem .48rem;
 }
-.online-desk input::placeholder { color: #b7b7aa; }
-.online-join-line { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .4rem; }
+#online-lobby input::placeholder { color: #694d39; font-size: .81rem; }
 #online-code { text-transform: uppercase; }
-#online-lobby button { min-height: 44px; font-size: .9rem; }
-#online-lobby button:is(.primary, .secondary) { color: #2c1a12; font-weight: 800; }
-#online-lobby :focus-visible { outline: 2px solid #ffe0a0; outline-offset: 3px; }
-#online-lobby .online-quiet {
-  padding: .4rem .65rem;
-  border: 1px solid #f5cc7970;
-  border-radius: .55rem;
-  background: #11202c;
-  box-shadow: none;
-  color: var(--lobby-ink);
+.online-room-header {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: .55rem;
 }
-#play-local { margin-top: .45rem; }
-.online-room { width: min(100%, 48rem); }
-.online-room-code { margin: .38rem 0 0; color: var(--lobby-muted); }
-.online-room-code strong { color: var(--lobby-gold); letter-spacing: .12em; }
-.online-seats {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: .75rem;
-  margin-block: .9rem;
-}
+.online-room-header h3 { overflow-wrap: anywhere; }
+.online-mode { margin: 0 0 .25rem; color: var(--lobby-gold); font: 700 .85rem Georgia, serif; }
+.online-room-code { margin: .4rem 0 0; color: var(--lobby-muted); font-size: .8rem; }
+.online-room-code strong { color: var(--lobby-gold); letter-spacing: .1em; }
+.online-seats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .45rem; margin-block: .65rem; }
 .online-seat {
-  --seat-ink: #bde8ff;
-  --seat-panel: #193b52;
+  --seat-ink: #dbe5ff;
+  --seat-panel: #35487a;
   min-width: 0;
-  min-height: 9.6rem;
+  min-height: 9rem;
   display: grid;
   align-content: center;
   justify-items: center;
-  gap: .28rem;
-  padding: .76rem .35rem;
-  border: 1px solid color-mix(in srgb, var(--seat-ink) 55%, transparent);
-  border-radius: .95rem;
-  background: radial-gradient(ellipse at top, var(--seat-panel), #122332 78%);
+  gap: .25rem;
+  padding: .65rem .3rem;
+  border: 2px solid #dbab6d;
+  border-radius: .9rem;
+  background: radial-gradient(ellipse at top, var(--seat-panel), #252340 85%);
   text-align: center;
 }
-.online-seat[data-side="R"] { --seat-ink: #ffccba; --seat-panel: #6b3a3e; }
-.online-seat img { width: clamp(64px, 14vw, 105px); height: clamp(64px, 14vw, 105px); object-fit: contain; }
-.online-seat p, .online-seat h4 { margin: 0; overflow-wrap: anywhere; max-width: 100%; }
-.online-seat h4 { color: var(--seat-ink); font-size: .95rem; }
-.online-seat p { font-size: .85rem; color: var(--lobby-muted); }
-.online-seat strong { overflow-wrap: anywhere; max-width: 100%; }
-#online-loadout {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
-  align-items: end;
-  gap: .6rem;
+.online-seat[data-side="R"] { --seat-ink: #ffdbbc; --seat-panel: #9c4939; }
+.online-seat img { width: clamp(55px, 16vw, 110px); height: clamp(55px, 16vw, 110px); object-fit: contain; }
+.online-seat :is(p, h4, strong) { margin: 0; overflow-wrap: anywhere; max-width: 100%; }
+.online-seat h4 { color: var(--seat-ink); font-size: .88rem; }
+.online-seat p { font-size: .8rem; color: var(--lobby-muted); }
+.online-seat[data-ready="true"] p {
+  padding: .2rem .6rem;
+  border-radius: 1rem;
+  background: #335e32;
+  color: #efffd6;
+  font-weight: 800;
 }
-#online-loadout select { margin-top: .3rem; }
-#online-leave { margin-top: .8rem; }
-@media (max-width: 680px) {
-  .online-directory { grid-template-columns: minmax(0, 1fr); gap: .85rem; }
-  .online-desk { grid-row: 1; }
+.online-arena-preview {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  margin: 0 0 .55rem;
+  color: var(--lobby-ink);
+  font: 700 .88rem Georgia, serif;
 }
-@media (max-width: 480px) {
-  #online-loadout { grid-template-columns: minmax(0, 1fr); }
-  .online-room-header { align-items: start; }
-  #online-invite { max-width: 8.4rem; white-space: normal; }
+.online-arena-preview img { width: 72px; height: 42px; object-fit: cover; border-radius: .45rem; }
+#online-loadout { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .45rem; }
+#online-loadout select { margin-top: .28rem; }
+#online-ready { grid-column: 1 / -1; }
+#online-leave { margin-top: .65rem; }
+@media (min-width: 580px) {
+  .online-dock { gap: .4rem; }
 }

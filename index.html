@@ -8,15 +8,15 @@
   <title>Reales Ideales · v0.52</title>
   <link rel="stylesheet" href="styles.css?v=050-tablero">
   <link rel="stylesheet" href="tutorial.css?v=052-progreso">
-  <link rel="stylesheet" href="online.css?v=053">
+  <link rel="stylesheet" href="online.css?v=054">
   <script defer src="game.js?v=053"></script>
   <script defer src="ai.js?v=046-poderes"></script>
   <script defer src="assets/escenario/campo-andino-casillas.js?v=021-escenario27"></script>
   <script defer src="combat-fx.js?v=049-carga"></script>
   <script defer src="fx.js?v=051-musica"></script>
   <script defer src="tutorial.js?v=052.1"></script>
-  <script defer src="online.js?v=053"></script>
-  <script defer src="app.js?v=053"></script>
+  <script defer src="online.js?v=054"></script>
+  <script defer src="app.js?v=054"></script>
 </head>
 <body>
   <section id="inicio" class="cover" aria-labelledby="cover-title">
@@ -218,48 +218,108 @@
   <dialog id="online-lobby" aria-labelledby="online-title">
     <div class="online-shell">
       <header class="online-header">
-        <div class="online-heading">
-          <img src="assets/logo.webp" alt="Reales Ideales" width="96" height="50">
-          <h2 id="online-title">Multijugador</h2>
+        <h2 id="online-title" class="online-sr">Reales Ideales</h2>
+        <img class="online-banner" src="assets/lobby/cabecera.webp" alt="" width="941" height="227">
+        <button id="online-menu" type="button" aria-label="Menú del lobby" aria-expanded="false" aria-controls="online-menu-items">
+          <span aria-hidden="true"></span>
+        </button>
+        <div id="online-menu-items" class="online-menu-items" hidden>
+          <button id="online-settings" type="button">Opciones</button>
+          <button data-online-panel="profile" type="button">Mi perfil</button>
+          <button type="button" disabled>Power User</button>
+          <button data-online-panel="code" type="button">Entrar con código</button>
+          <button id="play-local" type="button">Jugar en este dispositivo</button>
         </div>
-        <button id="online-close" type="button" class="online-quiet" autofocus>‹ Volver</button>
       </header>
-      <p id="online-status" class="online-status" role="status"></p>
+      <p id="online-status" class="online-status" role="status" hidden></p>
       <div id="online-directory" class="online-directory">
         <section class="online-rooms" aria-labelledby="online-rooms-title">
           <div class="online-rooms-heading">
-            <h3 id="online-rooms-title">Salas de duelo</h3>
+            <h3 id="online-rooms-title">Salas</h3>
             <span id="online-room-count"></span>
           </div>
-          <div id="online-rooms" class="online-room-grid"></div>
+          <div class="online-filters" role="group" aria-label="Filtrar salas">
+            <button type="button" data-online-filter="all" aria-pressed="true">Todas</button>
+            <button type="button" data-online-filter="open" aria-pressed="false">Disponibles</button>
+          </div>
+          <div id="online-rooms" class="online-room-grid">
+            <p class="online-empty">Cargando salas…</p>
+          </div>
+          <div class="online-main-actions">
+            <button type="button" class="online-red" data-online-panel="create">Crear sala</button>
+            <button id="online-join-selected" type="button" class="online-blue" disabled>Entrar a la sala</button>
+          </div>
         </section>
-        <aside class="online-desk">
-          <label for="online-name">Tu nombre</label>
-          <input id="online-name" maxlength="20" placeholder="Nombre de jugador" required autocomplete="nickname">
-          <form id="online-create-form">
-            <label for="online-room-name">Nombre de la sala</label>
-            <input id="online-room-name" maxlength="32" placeholder="Opcional">
-            <button class="primary" type="submit">Crear sala</button>
-          </form>
-          <form id="online-join-form">
-            <label for="online-code">Código de invitación</label>
-            <div class="online-join-line">
-              <input id="online-code" maxlength="5" pattern="[a-zA-Z2-9]{5}" placeholder="Código" required autocapitalize="characters" autocomplete="off" spellcheck="false">
-              <button class="secondary" type="submit">Unirse</button>
-            </div>
-          </form>
-          <button id="play-local" class="online-quiet" type="button">Jugar en este dispositivo</button>
-        </aside>
+        <div class="online-social">
+          <section class="online-chat" aria-labelledby="online-chat-title">
+            <h3 id="online-chat-title">Chat del lobby</h3>
+            <ul id="online-chat-log" class="online-chat-log" aria-label="Mensajes del lobby"></ul>
+            <form id="online-chat-form">
+              <input id="online-chat-message" aria-label="Mensaje" maxlength="140" placeholder="Mensaje" required>
+              <button type="submit" class="online-blue">Enviar</button>
+            </form>
+          </section>
+          <section class="online-players" aria-labelledby="online-players-title">
+            <h3 id="online-players-title">Jugadores conectados</h3>
+            <ul id="online-players-list" aria-label="Jugadores conectados"></ul>
+          </section>
+        </div>
+        <nav class="online-dock" aria-label="Accesos del lobby">
+          <button id="online-close" type="button"><img src="assets/lobby/conejo-salir.webp" alt="">Salir</button>
+          <button type="button" disabled title="Disponible en una próxima actualización"><img src="assets/lobby/conejo-amigos.webp" alt="">Amigos</button>
+          <button type="button" disabled title="Disponible en una próxima actualización"><img src="assets/lobby/conejo-reportar.webp" alt="">Reportar</button>
+          <button type="button" disabled title="Disponible en una próxima actualización"><img src="assets/lobby/conejo-logros.webp" alt="">Logros</button>
+          <button data-online-panel="profile" type="button"><img src="assets/lobby/conejo-avatar.webp" alt="">Avatar</button>
+          <button type="button" disabled title="Disponible en una próxima actualización"><img src="assets/lobby/conejo-clasificacion.webp" alt="">Clasificación</button>
+        </nav>
       </div>
+      <section id="online-setup" class="online-setup" aria-labelledby="online-setup-title" hidden>
+        <div class="online-room-header">
+          <h3 id="online-setup-title"></h3>
+          <button id="online-setup-back" type="button" class="online-quiet">Volver</button>
+        </div>
+        <label for="online-name">Tu nombre</label>
+        <input id="online-name" maxlength="20" placeholder="Nombre de jugador" required autocomplete="nickname">
+        <form id="online-create-form">
+          <label for="online-room-name">Nombre de la sala</label>
+          <input id="online-room-name" maxlength="32" placeholder="Opcional">
+          <label for="online-arena">Escenario</label>
+          <select id="online-arena">
+            <option value="condor">Plaza del Cóndor</option>
+            <option value="estandartes">Patio de los Estandartes</option>
+            <option value="llama-valle">Valle de la Llama</option>
+            <option value="terrazas">Terrazas del Sol</option>
+          </select>
+          <button class="online-red" type="submit">Crear sala</button>
+        </form>
+        <form id="online-join-form">
+          <label for="online-code">Código de invitación</label>
+          <input id="online-code" maxlength="5" pattern="[a-zA-Z2-9]{5}" placeholder="Código" required autocapitalize="characters" autocomplete="off" spellcheck="false">
+          <button class="online-blue" type="submit">Entrar a la sala</button>
+        </form>
+        <button id="online-join-confirm" class="online-blue" type="button" hidden>Entrar a la sala</button>
+        <label id="online-avatar-field" hidden>Avatar del lobby
+          <select id="online-avatar">
+            <option value="otorongo">Otorongo</option>
+            <option value="llama">Llama</option>
+          </select>
+        </label>
+        <button id="online-save-name" class="online-blue" type="button" hidden>Guardar perfil</button>
+      </section>
       <section id="online-room" class="online-room" aria-labelledby="online-room-title" hidden>
         <div class="online-room-header">
           <div>
-            <h3 id="online-room-title"></h3>
+            <p class="online-mode">Reto 1 vs 1</p>
+            <h3 id="online-room-title" tabindex="-1"></h3>
             <p class="online-room-code">Código de sala <strong id="online-room-code"></strong></p>
           </div>
-          <button id="online-invite" class="secondary" type="button">Copiar invitación</button>
+          <button id="online-invite" class="online-blue" type="button">Copiar invitación</button>
         </div>
         <div id="online-seats" class="online-seats"></div>
+        <figure id="online-arena-preview" class="online-arena-preview" hidden>
+          <img alt="" width="171" height="132">
+          <figcaption></figcaption>
+        </figure>
         <form id="online-loadout">
           <label>Tu personaje
             <select id="online-character">
@@ -276,7 +336,7 @@
               <option value="random">Aleatoria</option>
             </select>
           </label>
-          <button id="online-ready" class="primary" type="submit">Estoy listo</button>
+          <button id="online-ready" class="online-red" type="submit">Estoy listo</button>
         </form>
         <button id="online-leave" type="button" class="online-quiet">Salir de la sala</button>
       </section>
