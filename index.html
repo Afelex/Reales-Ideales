@@ -4,16 +4,19 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="description" content="Reales Ideales, juego táctico para dos personas o contra la IA.">
+  <meta name="multiplayer-api" content="https://reales-ideales-production.up.railway.app">
   <title>Reales Ideales · v0.52</title>
   <link rel="stylesheet" href="styles.css?v=050-tablero">
   <link rel="stylesheet" href="tutorial.css?v=052-progreso">
-  <script defer src="game.js?v=046-poderes"></script>
+  <link rel="stylesheet" href="online.css?v=053">
+  <script defer src="game.js?v=053"></script>
   <script defer src="ai.js?v=046-poderes"></script>
   <script defer src="assets/escenario/campo-andino-casillas.js?v=021-escenario27"></script>
   <script defer src="combat-fx.js?v=049-carga"></script>
   <script defer src="fx.js?v=051-musica"></script>
   <script defer src="tutorial.js?v=052.1"></script>
-  <script defer src="app.js?v=052-progreso"></script>
+  <script defer src="online.js?v=053"></script>
+  <script defer src="app.js?v=053"></script>
 </head>
 <body>
   <section id="inicio" class="cover" aria-labelledby="cover-title">
@@ -28,7 +31,7 @@
       <button id="play-menu" type="button" class="primary menu-play" aria-controls="play-options" aria-expanded="false" disabled>¡Jugar!</button>
       <nav id="play-options" class="play-options" aria-label="Opciones de juego" hidden>
         <button id="help-button" type="button" class="secondary menu-play" aria-haspopup="dialog">Tutorial</button>
-        <button id="play-local" type="button" class="secondary menu-play" aria-haspopup="dialog">Multijugador</button>
+        <button id="play-online" type="button" class="secondary menu-play" aria-haspopup="dialog">Multijugador</button>
         <button id="play-ai" type="button" class="secondary menu-play" aria-haspopup="dialog">Vs IA</button>
         <button id="settings-button" type="button" class="secondary menu-play" aria-haspopup="dialog">Opciones</button>
       </nav>
@@ -211,6 +214,73 @@
       <button id="match-menu" class="secondary" type="button">Menú principal</button>
     </div>
     <form method="dialog" class="dialog-actions"><button class="primary" autofocus>Volver a la partida</button></form>
+  </dialog>
+  <dialog id="online-lobby" aria-labelledby="online-title">
+    <div class="online-shell">
+      <header class="online-header">
+        <div class="online-heading">
+          <img src="assets/logo.webp" alt="Reales Ideales" width="96" height="50">
+          <h2 id="online-title">Multijugador</h2>
+        </div>
+        <button id="online-close" type="button" class="online-quiet" autofocus>‹ Volver</button>
+      </header>
+      <p id="online-status" class="online-status" role="status"></p>
+      <div id="online-directory" class="online-directory">
+        <section class="online-rooms" aria-labelledby="online-rooms-title">
+          <div class="online-rooms-heading">
+            <h3 id="online-rooms-title">Salas de duelo</h3>
+            <span id="online-room-count"></span>
+          </div>
+          <div id="online-rooms" class="online-room-grid"></div>
+        </section>
+        <aside class="online-desk">
+          <label for="online-name">Tu nombre</label>
+          <input id="online-name" maxlength="20" placeholder="Nombre de jugador" required autocomplete="nickname">
+          <form id="online-create-form">
+            <label for="online-room-name">Nombre de la sala</label>
+            <input id="online-room-name" maxlength="32" placeholder="Opcional">
+            <button class="primary" type="submit">Crear sala</button>
+          </form>
+          <form id="online-join-form">
+            <label for="online-code">Código de invitación</label>
+            <div class="online-join-line">
+              <input id="online-code" maxlength="5" pattern="[a-zA-Z2-9]{5}" placeholder="Código" required autocapitalize="characters" autocomplete="off" spellcheck="false">
+              <button class="secondary" type="submit">Unirse</button>
+            </div>
+          </form>
+          <button id="play-local" class="online-quiet" type="button">Jugar en este dispositivo</button>
+        </aside>
+      </div>
+      <section id="online-room" class="online-room" aria-labelledby="online-room-title" hidden>
+        <div class="online-room-header">
+          <div>
+            <h3 id="online-room-title"></h3>
+            <p class="online-room-code">Código de sala <strong id="online-room-code"></strong></p>
+          </div>
+          <button id="online-invite" class="secondary" type="button">Copiar invitación</button>
+        </div>
+        <div id="online-seats" class="online-seats"></div>
+        <form id="online-loadout">
+          <label>Tu personaje
+            <select id="online-character">
+              <option value="mono">Mono</option>
+              <option value="tigrillo">Tigrillo</option>
+              <option value="cuy">Cuy</option>
+            </select>
+          </label>
+          <label>Tu bandera
+            <select id="online-power">
+              <option value="fire">Fuego Victorioso</option>
+              <option value="electric">Asalto Eléctrico</option>
+              <option value="frost">Escarcha Especial</option>
+              <option value="random">Aleatoria</option>
+            </select>
+          </label>
+          <button id="online-ready" class="primary" type="submit">Estoy listo</button>
+        </form>
+        <button id="online-leave" type="button" class="online-quiet">Salir de la sala</button>
+      </section>
+    </div>
   </dialog>
   <dialog id="tutorial-dialog" aria-labelledby="tutorial-title">
     <h2 id="tutorial-title">Tutorial</h2>

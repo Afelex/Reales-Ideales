@@ -1,0 +1,11 @@
+{
+  "name": "reales-ideales",
+  "private": true,
+  "scripts": {
+    "start": "node server/multiplayer.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": "22.x"
+  }
+}

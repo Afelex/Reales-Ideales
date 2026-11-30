@@ -30,6 +30,11 @@ const newAsset = filename => 'assets/v014/' + filename;
 
 let game = null;
 let mode = null;
+let onlineSide = null;
+let onlineVersion = -1;
+let onlineDecisionDeadline = 0;
+let onlineActionPending = null;
+let queuedOnlineSnapshot = null;
 let tutorial = null;
 let progressTimer = null;
 let selection = null;
@@ -150,6 +155,10 @@ function releaseEffects() {
   finishCombatIntro();
   renderHudStatus();
   renderTutorial();
+  if (queuedOnlineSnapshot) {
+    applyOnlineSnapshot();
+    return;
+  }
   scheduleProgress();
 }
 function finishCombatIntro() {
@@ -160,7 +169,7 @@ function finishCombatIntro() {
 }
 // La partida espera mientras se muestran efectos o una opción del menú.
 function busy() {
-  return introTimer !== null || fxBusy || matchDialogs.some(node => node.open);
+  return introTimer !== null || fxBusy || Boolean(onlineActionPending) || matchDialogs.some(node => node.open);
 }
 
 // === Efectos visuales y sonoros ===
@@ -1210,6 +1219,22 @@ sceneResize.observe(byId('active-side').closest('.field-heading'));
 function isAITurn() {
   return mode === 'ai' && ai.decisionSide(game, rules) === 'R';
 }
+function opponentActs() {
+  return isAITurn() || (mode === 'online' && ai.decisionSide(game, rules) !== onlineSide);
+}
+function submitOnlineAction(action) {
+  if (mode !== 'online') return false;
+  if (!busy() && !opponentActs()) {
+    const request = online.act(action, onlineVersion);
+    onlineActionPending = request;
+    request.finally(() => {
+      if (onlineActionPending !== request) return;
+      onlineActionPending = null;
+      if (!fxBusy) scheduleProgress();
+    });
+  }
+  return true;
+}
 function selectable(id) {
   return rules.moves(game, id).length > 0 || rules.attacks(game, id).length > 0 || rules.specialOptions(game, id).length > 0;
 }
@@ -1233,10 +1258,11 @@ function clearSpecial() {
   specialAt = null;
 }
 function startSpecial(attacker, defender, at) {
+  if (submitOnlineAction({ type: 'special', piece: attacker.id, target: defender.id, at })) return;
   if (!rules.specialAttack(game, attacker.id, defender.id, at)) return;
   presentCombat(attacker, defender);
 }
-function presentCombat(attacker, defender, intro = true) {
+function prepareCombat(attacker, defender, intro) {
   combatIntro = intro;
   document.body.classList.toggle('combat-intro', intro);
   battleResult = null;
@@ -1248,13 +1274,17 @@ function presentCombat(attacker, defender, intro = true) {
   duelHold = false;
   selection = null;
   clearSpecial();
+}
+function presentCombat(attacker, defender, intro = true) {
+  prepareCombat(attacker, defender, intro);
   render();
 }
 function proposeDestination(id, cell) {
-  if (!game || isAITurn() || busy() || dialog.open || searchDialog.open) return false;
+  if (!game || opponentActs() || busy() || dialog.open || searchDialog.open) return false;
   if (tutorial && !tutorialStep().cells?.includes(cell)) return false;
   const actor = rules.piece(game, id);
   if (rules.moves(game, id).includes(cell)) {
+    if (submitOnlineAction({ type: 'move', piece: id, cell })) return true;
     if (!rules.move(game, id, cell)) return false;
     selection = null;
     clearSpecial();
@@ -1269,16 +1299,18 @@ function proposeDestination(id, cell) {
   return false;
 }
 function startAttack(attacker, defender) {
+  if (submitOnlineAction({ type: 'attack', piece: attacker.id, target: defender.id })) return;
   if (!rules.attack(game, attacker.id, defender.id)) return;
   presentCombat(attacker, defender);
 }
 function clickCell(cell) {
-  if (!game || isAITurn() || busy() || dialog.open || searchDialog.open) return;
+  if (!game || opponentActs() || busy() || dialog.open || searchDialog.open) return;
   if (tutorial && !tutorialStep().cells?.includes(cell)) return;
   const piece = rules.occupant(game, cell);
   if (game.phase === 'combo' && piece && rules.comboTargets(game).includes(piece.id)) {
     const title = game.battle.combo.kind === 'double' ? '¡Doble Impacto!' : '¡Combo decisivo!';
     confirmAction(title, '¿Eliminar también a ' + pieceName(piece) + '?', 'Eliminar', () => {
+      if (submitOnlineAction({ type: 'combo', target: piece.id })) return;
       rules.comboEliminate(game, piece.id);
       render();
     });
@@ -1304,6 +1336,7 @@ function clickCell(cell) {
     return;
   }
   if (game.phase === 'rescue' && selection && !piece) {
+    if (rules.rescueTargets(game).includes(cell) && submitOnlineAction({ type: 'rescue', piece: selection, cell })) return;
     if (rules.rescue(game, selection, cell)) selection = null;
   } else if (game.phase === 'turn' || game.phase === 'bonus') {
     if (selection && proposeDestination(selection, cell)) return;
@@ -1314,7 +1347,7 @@ function clickCell(cell) {
   render();
 }
 function specialReadyPieces() {
-  if (game.phase !== 'turn' || isAITurn() || specialMode || game.attacked || game.actions >= 2) return new Set();
+  if (game.phase !== 'turn' || opponentActs() || specialMode || game.attacked || game.actions >= 2) return new Set();
   if (game.players[game.turn].charge < rules.powerFor(game, game.turn).charges) return new Set();
   return new Set(game.pieces.filter(p => p.side === game.turn && p.cell && rules.specialOptions(game, p.id).length).map(p => p.id));
 }
@@ -1378,7 +1411,7 @@ function dragCellAt(event, ignorePiece = null) {
 }
 board.addEventListener('pointerdown', event => {
   suppressClick = false;
-  if (!game || isAITurn() || specialMode || dialog.open || searchDialog.open || busy() || !event.isPrimary || event.button !== 0) return;
+  if (!game || opponentActs() || specialMode || dialog.open || searchDialog.open || busy() || !event.isPrimary || event.button !== 0) return;
   if (tutorial && (tutorial.chapter.id !== 'move' || tutorialStep().done)) return;
   const cell = dragCellAt(event);
   const piece = cell && rules.occupant(game, cell);
@@ -1420,6 +1453,7 @@ board.addEventListener('lostpointercapture', event => {
 board.addEventListener('pointerleave', () => { if (drag && !drag.ghost) drag = null; });
 
 function play(index = null, searchTarget = null) {
+  if (submitOnlineAction({ type: 'reveal', index, searchTarget })) return;
   if (!rules.reveal(game, index, searchTarget)) return;
   if (game.phase !== 'reveal') battleResult = game.events.findLast(event => event.type === 'battle');
   render();
@@ -1455,7 +1489,7 @@ function renderSpecialFire() {
   const hudSide = handSide() ?? side;
   const powerId = game.players[hudSide].power;
   const power = rules.powerFor(game, hudSide);
-  const show = game.phase === 'turn' && !isAITurn() && !game.attacked && game.actions < 2
+  const show = game.phase === 'turn' && !opponentActs() && !game.attacked && game.actions < 2
     && game.players[side].charge >= power.charges
     && game.pieces.some(p => p.side === side && rules.specialOptions(game, p.id).length);
   const charge = game.players[hudSide].charge;
@@ -1485,7 +1519,7 @@ function renderSpecialFire() {
   hint.dataset.step = specialMode ? 'target' : armed ? 'press' : 'piece';
   hint.textContent = specialMode
     ? (powerId === 'electric' && !specialAt ? 'Elige una casilla verde' :
-      specialView()?.destinations.length && !specialAt ? 'Elige una casilla verde o un objetivo rojo' : 'Toca el objetivo rojo')
+      specialView()?.destinations.length && !specialAt ? 'Elige una casilla verde o un objetivo enemigo' : 'Toca el objetivo enemigo')
     : armed ? 'Activa ' + power.name : 'Elige una ficha con poder';
   specialFire.dataset.side = side;
   specialFire.classList.toggle('armed', armed);
@@ -1495,7 +1529,7 @@ function renderSpecialFire() {
     : armed ? 'Activar ' + power.name : power.name + ' listo');
 }
 specialFire.addEventListener('click', () => {
-  if (!game || busy() || isAITurn()) return;
+  if (!game || busy() || opponentActs()) return;
   const options = selection ? rules.specialOptions(game, selection) : [];
   if (!options.length) {
     fx.play('pass');
@@ -1539,10 +1573,11 @@ function openCardMenu(side, slot, card) {
   cardPreviewArt.classList.toggle('frozen-card', frozen);
   byId('card-preview-text').textContent = frozen ? 'Congelada durante este combate. ' + rules.CARDS[card].description : rules.CARDS[card].description;
   byId('tutorial-card-tip').hidden = !tutorial;
-  cardPreviewPlay.disabled = game.phase !== 'reveal' || isAITurn() || !rules.playable(game, side, card, slot);
+  cardPreviewPlay.disabled = game.phase !== 'reveal' || opponentActs() || !rules.playable(game, side, card, slot);
   cardMenuNode.showModal();
 }
 function handSide() {
+  if (mode === 'online') return onlineSide;
   return mode === 'ai' || tutorial ? 'I' : ai.decisionSide(game, rules);
 }
 function renderHands() {
@@ -1579,6 +1614,7 @@ function renderHands() {
   }
 }
 function nextTurn() {
+  if (submitOnlineAction({ type: 'nextTurn' })) return;
   selection = null;
   clearSpecial();
   closeCardMenu();
@@ -1593,6 +1629,10 @@ function renderControls() {
     say('Juega la IA', game.phase === 'reveal' ? 'Los realistas eligen una carta o pasan.' : 'Los realistas preparan su jugada.');
     return;
   }
+  if (mode === 'online' && game.phase !== 'end' && opponentActs()) {
+    say('Turno del rival', game.phase === 'reveal' ? 'Tu rival elige una carta o pasa.' : 'Espera la jugada de tu rival.');
+    return;
+  }
   switch (game.phase) {
     case 'turn':
       say('Turno de ' + rules.SIDE[game.turn], shouldAutoEndTurn() ? 'Cambia el turno automáticamente.'
@@ -1602,7 +1642,7 @@ function renderControls() {
               : game.attacked ? 'Ataque resuelto. Puedes mover una ficha.'
                 : 'Un movimiento y un ataque por turno.');
       const end = button(actions, '', () => {
-        if (!busy() && !dialog.open && !searchDialog.open && !isAITurn() && game.phase === 'turn') nextTurn();
+        if (!busy() && !dialog.open && !searchDialog.open && !opponentActs() && game.phase === 'turn') nextTurn();
       }, 'secondary end-turn');
       end.title = 'Fin de turno';
       end.setAttribute('aria-label', 'Fin de turno');
@@ -1627,13 +1667,19 @@ function renderControls() {
       if (game.battle.combo.kind === 'double') say('¡Doble Impacto!', 'Selecciona una ficha enemiga vecina para eliminarla.');
       else say('¡Combo decisivo!', 'Selecciona en el tablero otra ficha enemiga para eliminarla.');
       button(actions, 'Omitir segunda eliminación', () => {
+        if (submitOnlineAction({ type: 'combo', target: null })) return;
         rules.comboEliminate(game, null);
         render();
       }, 'secondary');
       break;
     case 'bonus':
       say('Avance de ' + rules.SIDE[game.battle.winner], 'Mueve una ficha propia a una casilla libre vecina.');
-      button(actions, 'Omitir avance', () => { selection = null; rules.skipBonus(game); render(); }, 'secondary');
+      button(actions, 'Omitir avance', () => {
+        if (submitOnlineAction({ type: 'skipBonus' })) return;
+        selection = null;
+        rules.skipBonus(game);
+        render();
+      }, 'secondary');
       break;
     case 'rescue':
       say('Rescate', selection ? 'Toca una casilla libre marcada.' : 'Elige una ficha perdida.');
@@ -1642,20 +1688,22 @@ function renderControls() {
     case 'end':
       say(game.winner ? 'Ganan los ' + rules.SIDE[game.winner].toLowerCase() : 'Empate',
         game.timeResult ? 'Se cumplieron los 10 minutos.'
-          : game.reason === 'eliminación' ? 'Partida decidida por las últimas fichas.' : 'Se completaron las 12 rondas.');
+          : game.reason === 'eliminación' ? 'Partida decidida por las últimas fichas.'
+            : game.reason === 'abandono' ? 'Un jugador salió de la partida.' : 'Se completaron las 12 rondas.');
       break;
   }
 }
 // Rescate: selección visual, después colocación en el tablero.
 function saveRescueChoice() {
-  if (!game || game.phase !== 'rescue' || isAITurn()) return;
+  if (!game || game.phase !== 'rescue' || opponentActs()) return;
+  if (submitOnlineAction({ type: 'rescue', piece: null })) return;
   if (!rules.rescue(game, null)) return;
   selection = null;
   if (rescueDialog.open) rescueDialog.close();
   render();
 }
 function showRescuePicker() {
-  if (!game || game.phase !== 'rescue' || selection || isAITurn() || busy() ||
+  if (!game || game.phase !== 'rescue' || selection || opponentActs() || busy() ||
       dialog.open || searchDialog.open || rescueDialog.open) return;
   const list = byId('rescue-pieces');
   list.replaceChildren();
@@ -1675,7 +1723,8 @@ function showRescuePicker() {
 byId('rescue-save').addEventListener('click',saveRescueChoice);
 rescueDialog.addEventListener('cancel',event => { event.preventDefault(); saveRescueChoice(); });
 byId('saved-rescue-button').addEventListener('click',() => {
-  if (!game || busy() || isAITurn() || dialog.open || searchDialog.open || !rules.startSavedRescue(game)) return;
+  if (!game || busy() || opponentActs() || dialog.open || searchDialog.open) return;
+  if (submitOnlineAction({ type: 'savedRescue' }) || !rules.startSavedRescue(game)) return;
   selection = null;
   clearSpecial();
   render();
@@ -1684,7 +1733,7 @@ function renderSavedRescue() {
   const button = byId('saved-rescue-button');
   const side = game.turn;
   const count = rules.availableSavedRescues(game,side);
-  const ready = rules.canUseSavedRescue(game,side) && !isAITurn();
+  const ready = rules.canUseSavedRescue(game,side) && !opponentActs();
   button.hidden = !ready;
   byId('saved-rescue-count').textContent = count;
   button.setAttribute('aria-label','Usar estrella guardada: ' + count + ' disponibles');
@@ -1831,9 +1880,10 @@ let timerKey = null;
 let timerLeft = 0;
 let timerLast = 0;
 let timerTick = -1;
-const timerScale = () => settings.timer === 'relaxed' ? 2 : 1;
+const timerScale = () => mode !== 'online' && settings.timer === 'relaxed' ? 2 : 1;
 function timerContext() {
-  if (!game || tutorial || settings.timer === 'off' || !(game.phase in TIMER_SECONDS) || isAITurn()) return null;
+  if (!game || tutorial || (mode !== 'online' && settings.timer === 'off')
+    || !(game.phase in TIMER_SECONDS) || (mode !== 'online' && isAITurn())) return null;
   const slot = game.phase === 'reveal' ? game.battle.slot : '';
   return [game.phase, game.turn, game.round, slot].join('|');
 }
@@ -1856,6 +1906,7 @@ function syncTimer() {
     timerLast = performance.now();
     timerTick = -1;
   }
+  if (mode === 'online') timerLeft = Math.max(0, (onlineDecisionDeadline - Date.now()) / 1000);
   node.classList.remove('no-decision');
   drawTimer();
 }
@@ -1906,6 +1957,7 @@ function updateMatchClock() {
   if (!game || game.phase === 'end' || !matchDeadline) return false;
   const seconds = Math.max(0, Math.ceil((matchDeadline - Date.now()) / 1000));
   drawMatchClock(seconds);
+  if (mode === 'online') return false;
   if (seconds > 0 || fxBusy || combatIntro) return false;
   if (!rules.finishOnTime(game)) return false;
   visibleCoins = { I: game.players.I.coins, R: game.players.R.coins };
@@ -1941,6 +1993,11 @@ setInterval(() => {
   const elapsed = (now - timerLast) / 1000;
   timerLast = now;
   if (!game || !timerKey || timerKey !== timerContext()) return;
+  if (mode === 'online') {
+    timerLeft = Math.max(0, (onlineDecisionDeadline - Date.now()) / 1000);
+    drawTimer();
+    return;
+  }
   if (busy() || document.hidden) {
     drawTimer();
     return;
@@ -1976,11 +2033,15 @@ function maybeShowEnd() {
   const winner = game.winner;
   let kind, title;
   if (!winner) { kind = 'draw'; title = 'EMPATE'; }
-  else if (mode === 'ai') { kind = winner === 'I' ? 'win' : 'lose'; title = winner === 'I' ? '¡VICTORIA!' : 'DERROTA'; }
+  else if (mode === 'ai' || mode === 'online') {
+    kind = winner === (onlineSide ?? 'I') ? 'win' : 'lose';
+    title = kind === 'win' ? '¡VICTORIA!' : 'DERROTA';
+  }
   else { kind = 'win'; title = '¡VICTORIA!'; }
   let text = game.reason === 'eliminación'
     ? 'La partida se decidió por eliminación en la ronda ' + game.round + '.'
-    : 'Se completaron las 12 rondas: ' + rules.remaining(game, 'I') + ' fichas idealistas contra ' + rules.remaining(game, 'R') + ' realistas.';
+    : game.reason === 'abandono' ? 'La partida terminó porque un jugador abandonó el duelo.'
+      : 'Se completaron las 12 rondas: ' + rules.remaining(game, 'I') + ' fichas idealistas contra ' + rules.remaining(game, 'R') + ' realistas.';
   if (game.timeResult) {
     const { scores, criterion } = game.timeResult;
     const explanations = { pieces: 'fichas vivas', cards: 'cartas activadas', powerful: 'cartas poderosas activadas' };
@@ -2085,6 +2146,7 @@ function showStats() {
     return row;
   }));
   byId('stats-screen').hidden = false;
+  byId('stats-again').textContent = mode === 'online' ? 'Volver a salas' : 'Jugar otra vez';
   byId('stats-again').focus();
 }
 function hideEndScreens() {
@@ -2095,13 +2157,19 @@ byId('end-ok').addEventListener('click', () => {
   if (tutorial) leaveTutorialVictory();
   else showStats();
 });
-byId('stats-again').addEventListener('click', () => chooseCharacters(mode));
+byId('stats-again').addEventListener('click', () => {
+  if (mode !== 'online') chooseCharacters(mode);
+  else {
+    returnToMenu(true);
+    online.open();
+  }
+});
 byId('stats-menu').addEventListener('click', () => returnToMenu());
 byId('stats-export').addEventListener('click', () => byId('export').click());
 
 function renderCoins() {
   for (const side of ['R','I']) byId('coins-' + side).textContent = String(visibleCoins[side]);
-  const side = mode === 'local' && game ? (ai.decisionSide(game,rules) ?? game.turn) : 'I';
+  const side = onlineSide ?? (mode === 'local' && game ? (ai.decisionSide(game,rules) ?? game.turn) : 'I');
   const current = byId('coin-current');
   current.textContent = String(visibleCoins[side]);
   current.dataset.side = side;
@@ -2119,7 +2187,7 @@ function renderHudStatus() {
   const showResult = Boolean(!message && battleResult && !fxBusy && game.phase === 'turn' && !selection && !hasHint);
   result.hidden = !showResult;
   instructions.hidden = Boolean(message) || hasHint || showResult;
-  if (!instructions.hidden && game.phase === 'turn' && !selection && !isAITurn() && !shouldAutoEndTurn()) {
+  if (!instructions.hidden && game.phase === 'turn' && !selection && !opponentActs() && !shouldAutoEndTurn()) {
     instructions.textContent = game.moved.length ? 'Puedes atacar.' : game.attacked ? 'Puedes mover.' : 'Elige una ficha.';
   }
 }
@@ -2144,13 +2212,14 @@ function render() {
   byId('partida').dataset.phase = game.phase;
   byId('round-value').textContent = game.round;
   const actor = ai.decisionSide(game, rules);
+  const personalSide = onlineSide ?? (mode === 'ai' ? 'I' : null);
   const turnLabel = byId('active-side');
   const turnText = actor === null ? 'PARTIDA TERMINADA'
-    : mode === 'ai' ? (actor === 'I' ? 'TU TURNO' : 'TURNO DEL RIVAL')
+    : personalSide ? (actor === personalSide ? 'TU TURNO' : 'TURNO DEL RIVAL')
     : 'TURNO ' + rules.SIDE[actor].toUpperCase();
   if (turnLabel.textContent !== turnText) turnLabel.textContent = turnText;
   turnLabel.dataset.side = actor ?? '';
-  turnLabel.dataset.mine = String(mode === 'ai' && actor === 'I');
+  turnLabel.dataset.mine = String(Boolean(personalSide && actor === personalSide));
   document.body.dataset.turnSide = actor ?? '';
   for (const [side, color] of [['I', 'blue'], ['R', 'red']]) {
     const { rescues, deck, charge } = game.players[side];
@@ -2205,7 +2274,10 @@ function render() {
   if (introTimer === null) announceNewEvents(newEvents);
   renderHudStatus();
   // Los contadores de fichas cambian después de la explosión, no antes.
-  if (!fxBusy) syncCounters();
+  if (!fxBusy) {
+    syncCounters();
+    maybeShowEnd();
+  }
   renderTutorial();
   scheduleProgress();
 }
@@ -2264,7 +2336,8 @@ function scheduleProgress() {
     if (tutorialRules.shouldPass(rules, tutorial)) progressTimer = setTimeout(() => play(), 280);
     return;
   }
-  if (game.phase === 'rescue' && !isAITurn()) { showRescuePicker(); return; }
+  if (game.phase === 'rescue' && !opponentActs()) { showRescuePicker(); return; }
+  if (mode === 'online') return;
   if (!shouldAutoEndTurn() && !isAITurn()) return;
   progressTimer = setTimeout(() => {
     progressTimer = null;
@@ -2464,7 +2537,64 @@ for (const chapter of tutorialRules.chapters) {
   span(check, 'tutorial-check-icon', '✓').setAttribute('aria-hidden', 'true');
 }
 byId('tutorial-chapters').addEventListener('click', openTutorialChapters);
-function startGame(nextMode, characters, powers, practice = null) {
+function updateOnlineClock(snapshot) {
+  onlineVersion = snapshot.version;
+  const offset = snapshot.receivedAt - snapshot.serverTime;
+  started = snapshot.startedAt + offset;
+  matchDeadline = snapshot.deadline + offset;
+  onlineDecisionDeadline = snapshot.decisionDeadline ? snapshot.decisionDeadline + offset : 0;
+}
+function restoreOnlineDuel() {
+  const battle = game.battle;
+  if (game.phase !== 'reveal' || !battle) return;
+  prepareCombat({ ...rules.piece(game, battle.a), cannon: battle.attackerCannon }, rules.piece(game, battle.d), false);
+  duelSlots = { I: [], R: [] };
+  const start = game.events.findLastIndex(event => event.type === 'attack');
+  for (const event of game.events.slice(start + 1)) {
+    if (event.type === 'reveal') {
+      duelPlayed[event.side].push(event.card);
+      duelSlots[event.side].push(event.card);
+    } else if (event.type === 'pass') duelSlots[event.side].push(null);
+  }
+}
+function receiveOnlineMatch(snapshot) {
+  snapshot.receivedAt = Date.now();
+  if (mode !== 'online') {
+    startGame('online', snapshot.game.characters, {}, null, snapshot);
+    return;
+  }
+  queuedOnlineSnapshot = snapshot;
+  applyOnlineSnapshot();
+}
+function applyOnlineSnapshot() {
+  if (!queuedOnlineSnapshot || fxBusy) return;
+  const snapshot = queuedOnlineSnapshot;
+  queuedOnlineSnapshot = null;
+  const events = snapshot.game.events.slice(announcedEvents);
+  const attack = events.findLast(event => event.type === 'attack');
+  const previousGame = game;
+  game = snapshot.game;
+  updateOnlineClock(snapshot);
+  selection = null;
+  clearSpecial();
+  pending = null;
+  for (const node of [dialog, searchDialog, rescueDialog]) if (node.open) node.close();
+  if (game.phase === 'end') for (const node of matchDialogs) if (node.open) node.close();
+  if (attack && game.battle) {
+    const attacker = rules.piece(game, attack.piece);
+    prepareCombat({ ...attacker, cannon: game.battle.attackerCannon }, rules.piece(game, attack.target), true);
+    duelSlots = { I: [], R: [] };
+  } else if (attack) {
+    duel = [{ ...rules.piece(previousGame, attack.piece) }, { ...rules.piece(previousGame, attack.target) }];
+    duelPlayed = { I: [], R: [] };
+    duelSlots = { I: [], R: [] };
+    duelSpecial = attack.special;
+  } else if (events.some(event => event.type === 'turn')) duel = null;
+  if (events.some(event => event.type === 'battle')) battleResult = events.findLast(event => event.type === 'battle');
+  updateMatchClock();
+  render();
+}
+function startGame(nextMode, characters, powers, practice = null, session = null) {
   resetPresentation();
   setTutorial(practice);
   boardVideoOverride = false;
@@ -2475,12 +2605,14 @@ function startGame(nextMode, characters, powers, practice = null) {
   cfx.setSpeed(settings.speed);
   fx.music('battle');
   mode = nextMode;
-  game = practice?.game ?? rules.makeGame({}, powers);
+  onlineSide = session?.side ?? null;
+  game = session?.game ?? practice?.game ?? rules.makeGame({}, powers);
   game.characters = characters;
   for (const [side, animal] of Object.entries(game.characters)) {
     const avatar = byId('avatar-' + side);
     avatar.src = characterArt(side, animal);
     avatar.alt = animals[animal] + ' ' + SIDE_ADJECTIVE[side];
+    avatar.title = session?.room.players.find(player => player.side === side)?.name ?? '';
   }
   handOwner = 'I';
   byId('match-clock').hidden = Boolean(practice);
@@ -2494,10 +2626,19 @@ function startGame(nextMode, characters, powers, practice = null) {
     syncBoardVideo();
   } else applyBoardTheme();
   gameMenuButton.hidden = Boolean(practice);
+  byId('restart').hidden = mode === 'online';
+  byId('match-menu').textContent = mode === 'online' ? 'Abandonar partida' : 'Menú principal';
   byId('red-ai').hidden = mode !== 'ai';
   if (practice?.chapter.id === 'cards') {
     announcedEvents = game.events.length;
     presentCombat(rules.piece(game, 'I1'), rules.piece(game, 'R1'), false);
+  } else if (session) {
+    updateOnlineClock(session);
+    announcedEvents = game.events.length;
+    visibleCoins = { I: game.players.I.coins, R: game.players.R.coins };
+    restoreOnlineDuel();
+    updateMatchClock();
+    render();
   } else {
     if (!practice) showMatchIntro();
     render();
@@ -2506,6 +2647,12 @@ function startGame(nextMode, characters, powers, practice = null) {
   window.scrollTo(0, 0);
 }
 function returnToMenu(showOptions = false) {
+  if (mode === 'online') online.leave();
+  onlineSide = null;
+  onlineVersion = -1;
+  onlineDecisionDeadline = 0;
+  onlineActionPending = null;
+  queuedOnlineSnapshot = null;
   resetPresentation();
   setTutorial(null);
   fx.music('menu');
@@ -2651,10 +2798,24 @@ characterDialog.addEventListener('close', () => {
   matchSetup = null;
   if (game && !busy() && game.phase !== 'end') gameMenuButton.focus({ preventScroll: true });
 });
-byId('play-local').addEventListener('click', () => chooseCharacters('local'));
+const online = window.RealesIdealesOnline({
+  characterArt, sides: rules.SIDE,
+  onMatch: receiveOnlineMatch,
+  onNotice: showHudNotice,
+  onLost: () => returnToMenu(true),
+  onLocal: () => chooseCharacters('local'),
+});
+byId('play-online').addEventListener('click', () => online.open());
 byId('play-ai').addEventListener('click', () => chooseCharacters('ai'));
 byId('match-menu').addEventListener('click', () => {
   gameMenu.close();
+  if (mode === 'online') {
+    confirmAction('¿Abandonar la partida?', 'Tu rival ganará si sales ahora.', 'Abandonar', () => {
+      returnToMenu(true);
+      online.open();
+    });
+    return;
+  }
   confirmRestart('¿Volver al menú?', 'Volver al menú', returnToMenu);
 });
 byId('restart').addEventListener('click', () => {
@@ -2730,7 +2891,7 @@ function fitPanel(panel) {
   }
 }
 function fitOpenPanels() {
-  for (const panel of document.querySelectorAll('dialog[open]:not(#character-dialog), #stats-screen:not([hidden]) .stats-card, #end-screen:not([hidden]) .end-card')) fitPanel(panel);
+  for (const panel of document.querySelectorAll('dialog[open]:not(#character-dialog, #online-lobby), #stats-screen:not([hidden]) .stats-card, #end-screen:not([hidden]) .end-card')) fitPanel(panel);
 }
 const fitObserver = new MutationObserver(fitOpenPanels);
 for (const panel of document.querySelectorAll('dialog, #stats-screen, #end-screen')) {
@@ -2738,3 +2899,4 @@ for (const panel of document.querySelectorAll('dialog, #stats-screen, #end-scree
 }
 window.addEventListener('resize',fitOpenPanels);
 window.visualViewport?.addEventListener('resize',fitOpenPanels);
+online.resume();
