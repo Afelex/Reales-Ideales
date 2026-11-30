@@ -3,7 +3,7 @@
 const rules = window.RealesIdeales;
 const tutorialRules = window.RealesIdealesTutorial;
 const hudArt = name => 'assets/ui/hud/' + name + '.png';
-const searchArt = hudArt('lupa') + '?v=041';
+const searchHudIcon = hudArt('lupa') + '?v=041';
 const powerArt = id => 'assets/poderes/' + id + '.webp?v=' + (id === 'electric' ? '048' : '047');
 const ai = window.RealesIdealesAI;
 const byId = id => document.getElementById(id);
@@ -852,13 +852,6 @@ function renderCardFace(parent, card, preview = false) {
   const title = span(parent, 'card-title', rules.CARDS[card].name);
   const art = span(parent, 'card-art', '');
   art.setAttribute('aria-hidden', 'true');
-  if (card === 'search') {
-    const icon = document.createElement('img');
-    icon.src = searchArt;
-    icon.alt = '';
-    art.append(icon);
-    span(art, 'search-card-label', title.textContent);
-  }
   span(parent, 'card-type', cardTypes[card]);
   if (preview) {
     parent.setAttribute('aria-label', rules.CARDS[card].name + ': ' + rules.CARDS[card].description);
@@ -1608,7 +1601,7 @@ function renderHands() {
     node.setAttribute('aria-label', node.title);
     if (!card) continue;
     const icon = document.createElement('img');
-    icon.src = card === 'search' ? searchArt : 'assets/clay/emblemas/' + card + '.webp';
+    icon.src = card === 'search' ? searchHudIcon : 'assets/clay/emblemas/' + card + '.webp';
     icon.alt = '';
     node.append(icon);
   }

@@ -2705,31 +2705,8 @@ body.playing .battle-dock .ss-ring circle.charged { stroke: #ffd34e; }
 body.playing .controls .hud-status-line .hud-notice { color: #ffe2a4; }
 
 .illustrated[data-card="search"] .card-art {
-  display: grid;
-  grid-template-rows: minmax(0,1fr) auto;
-  place-items: center;
-  padding: 7% 5%;
-  border: 2px solid #e6bc68;
-  border-radius: .45rem;
-  background: radial-gradient(ellipse at 48% 35%, #3d7d8d, #173d58 74%);
+  background: url('assets/v014/exploracion.webp') center / contain no-repeat;
 }
-.illustrated[data-card="search"] .card-art img {
-  position: static;
-  width: 76%;
-  height: 100%;
-  min-height: 0;
-  object-fit: contain;
-  object-position: center;
-}
-.search-card-label {
-  max-width: 100%;
-  overflow: hidden;
-  color: #fff0c1;
-  font: 800 clamp(.47rem, 2vw, .85rem)/1.1 system-ui,sans-serif;
-  white-space: nowrap;
-}
-.played-card-face[data-card="search"] .search-card-label,
-.fx-thrown-card[data-card="search"] .search-card-label { font-size: clamp(.37rem, 1.5vw, .58rem); }
 
 /* Remate decisivo en el tablero real. */
 .fx-decisive-focus {
