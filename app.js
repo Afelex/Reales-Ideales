@@ -1610,6 +1610,7 @@ function renderHands() {
     node.title = card ? rules.CARDS[card].name + (frozen ? ' · Congelada' : '') : 'Casilla vacía';
     node.setAttribute('aria-label', node.title);
     if (!card) continue;
+    span(node, 'card-cue-arrow', '').setAttribute('aria-hidden', 'true');
     const icon = document.createElement('img');
     icon.src = card === 'search' ? searchHudIcon : 'assets/clay/emblemas/' + card + '.webp';
     icon.alt = '';
@@ -1664,7 +1665,7 @@ function renderControls() {
       const side = rules.actor(game);
       const role = side === game.battle.defender ? 'Defensa' : 'Ataque';
       say(role + ' · ' + rules.SIDE[side], tutorial ? 'Elige una carta o pasa.' : battleStep);
-      button(actions, 'Pasar', () => { if (!busy()) play(); }, 'secondary');
+      button(actions, 'Pasar', () => { if (!busy()) play(); }, 'secondary battle-pass');
       break;
     }
     case 'combo':
@@ -1679,6 +1680,7 @@ function renderControls() {
     case 'bonus':
       say('Avance de ' + rules.SIDE[game.battle.winner], 'Mueve una ficha propia a una casilla libre vecina.');
       button(actions, 'Omitir avance', () => {
+        if (busy()) return;
         if (submitOnlineAction({ type: 'skipBonus' })) return;
         selection = null;
         rules.skipBonus(game);
@@ -1881,12 +1883,14 @@ function renderDuel(fresh = null) {
 const battleCue = byId('battle-cue');
 const battleCueLabel = byId('battle-cue-label');
 const battleClocks = document.querySelectorAll('[data-battle-clock]');
+const hudHand = byId('hud-hand');
 
 function renderBattleCue() {
   battleCue.hidden = game?.phase !== 'reveal' || Boolean(tutorial);
   if (battleCue.hidden) return;
   let state = 'idle';
   let label;
+  let choiceSide = null;
   if (opponentActs()) {
     state = 'waiting';
     label = 'El rival está pensando';
@@ -1897,9 +1901,15 @@ function renderBattleCue() {
   } else {
     const side = rules.actor(game);
     const handoff = mode === 'local' && handOwner !== side;
-    const canPlay = game.players[side].hand.some((card, slot) => rules.playable(game, side, card, slot));
-    state = handoff || canPlay ? 'choose' : 'idle';
+    if (!handoff) choiceSide = side;
+    const canPlay = !handoff && game.players[side].hand.some((card, slot) => rules.playable(game, side, card, slot));
+    if (canPlay) state = 'choose';
     label = handoff ? 'Revela tu mano' : canPlay ? 'Elige una carta' : 'Pulsa Pasar';
+  }
+  for (const button of hudHand.querySelectorAll('.hud-card')) {
+    const slot = Number(button.dataset.slot);
+    button.toggleAttribute('data-playable', Boolean(choiceSide &&
+      rules.playable(game, choiceSide, game.players[choiceSide].hand[slot], slot)));
   }
   battleCue.dataset.state = state;
   if (battleCueLabel.textContent !== label) battleCueLabel.textContent = label;
@@ -1953,6 +1963,7 @@ function drawTimer() {
   node.classList.toggle('warning', seconds <= 5);
   node.classList.toggle('paused', decisionTimerPaused());
   node.setAttribute('aria-label', 'Quedan ' + seconds + ' segundos');
+  if (mode === 'online' && seconds === 0 && game.phase === 'bonus') renderHudStatus();
   if (game.phase !== 'reveal') return;
   for (const clock of battleClocks) {
     if (clock.firstElementChild.textContent === String(seconds)) continue;
@@ -1972,7 +1983,8 @@ function timeOut() {
   if (rescueDialog.open) rescueDialog.close();
   closeCardMenu();
   fx.play('pass');
-  showHudNotice('Tiempo agotado');
+  showHudNotice(game.phase === 'bonus' && rules.winningCannon(game)
+    ? 'Tiempo del avance extra agotado.' : 'Tiempo agotado');
   switch (game.phase) {
     case 'turn': nextTurn(); return;
     case 'reveal': play(); return;
@@ -2226,10 +2238,24 @@ function renderHudStatus() {
   notice.hidden = !message;
   if (notice.textContent !== message) notice.textContent = message;
   const hasHint = !hint.hidden;
-  const showResult = Boolean(!message && battleResult && !fxBusy && game.phase === 'turn' && !selection && !hasHint);
+  const cannon = game.phase === 'bonus' ? rules.winningCannon(game) : null;
+  const bonusEnded = game.phase === 'turn' && game.events.at(-1)?.type === 'cannon-advance-end';
+  const showResult = Boolean(!message && battleResult && !fxBusy && game.phase === 'turn' && !selection && !hasHint && !bonusEnded);
   result.hidden = !showResult;
   instructions.hidden = Boolean(message) || hasHint || showResult;
-  if (!instructions.hidden && game.phase === 'turn' && !selection && !opponentActs() && !shouldAutoEndTurn()) {
+  if (instructions.hidden || fxBusy) return;
+  if (cannon && !opponentActs()) {
+    const canMoveCannon = rules.moves(game, cannon).length > 0;
+    instructions.textContent = mode === 'online' && Date.now() >= onlineDecisionDeadline
+      ? 'Tiempo del avance extra agotado.'
+      : canMoveCannon ? (game.moved.length ? 'Avance extra del cañón. Elige una casilla marcada.'
+        : 'Avance extra del cañón. Después puedes volver a mover.')
+        : byId('move-bonus').hidden ? 'Sin casillas libres. Omite el avance extra.'
+          : 'Cañón bloqueado. Mueve otra ficha u omite el avance.';
+  } else if (bonusEnded) {
+    const canMove = !opponentActs() && rules.turnActions(game).move === 'ready';
+    instructions.textContent = canMove ? 'Avance extra terminado. Te queda un movimiento.' : 'Avance extra terminado.';
+  } else if (game.phase === 'turn' && !selection && !opponentActs() && !shouldAutoEndTurn()) {
     instructions.textContent = game.moved.length ? 'Puedes atacar.' : game.attacked ? 'Puedes mover.' : 'Elige una ficha.';
   }
 }
@@ -2243,6 +2269,15 @@ function showHudNotice(message) {
 }
 function render() {
   const newEvents = game.events.slice(announcedEvents);
+  const cannon = rules.winningCannon(game);
+  const lastEvent = newEvents.at(-1);
+  if (game.phase === 'bonus' && cannon && !opponentActs() &&
+      newEvents.some(event => event.type === 'battle' || event.type === 'combo' || event.type === 'combo-skip')) {
+    if (rules.moves(game, cannon).length) selection = cannon;
+  } else if (lastEvent?.type === 'cannon-advance-end' && lastEvent.moved && !opponentActs() &&
+      rules.moves(game, lastEvent.piece).length) {
+    selection = lastEvent.piece;
+  }
   // El motor aplica el resultado de inmediato. El tablero conserva la escena
   // anterior hasta que cada evento de movimiento, invocación o derrota se presenta.
   if (previousPieces && newEvents.some(event => boardEffectTypes.has(event.type))) {
@@ -2357,12 +2392,17 @@ function renderActionStatus() {
   const group = byId('action-status');
   group.hidden = false;
   const state = rules.turnActions(game);
+  const cannon = game.phase === 'bonus' ? rules.winningCannon(game) : null;
+  const bonusReady = cannon && !opponentActs() && game.pieces.some(piece => rules.moves(game, piece.id).length);
+  const moveBadge = byId('move-bonus');
+  moveBadge.hidden = !bonusReady;
   for (const [action, label] of [['move', 'Mover'], ['attack', 'Atacar']]) {
     const node = byId(action + '-status');
-    const status = game.phase === 'turn' ? state[action] : 'waiting';
+    const extra = action === 'move' && bonusReady;
+    const status = extra ? 'ready' : state[action];
     const descriptions = { ready: 'disponible', waiting: 'no disponible', spent: 'ya usado en este turno' };
     node.dataset.state = status;
-    node.title = label + ': ' + descriptions[status];
+    node.title = extra ? 'Movimiento extra por la victoria del cañón' : label + ': ' + descriptions[status];
     node.setAttribute('aria-label', node.title);
   }
 }
@@ -2680,6 +2720,8 @@ function startGame(nextMode, characters, powers, practice = null, session = null
     announcedEvents = game.events.length;
     visibleCoins = { I: game.players.I.coins, R: game.players.R.coins };
     restoreOnlineDuel();
+    const cannon = game.phase === 'bonus' ? rules.winningCannon(game) : null;
+    if (cannon && !opponentActs() && rules.moves(game, cannon).length) selection = cannon;
     updateMatchClock();
     render();
   } else {

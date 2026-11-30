@@ -150,7 +150,9 @@
   function move(s, id, cell) {
     if (!moves(s, id).includes(cell)) return false;
     const bonus = s.phase === 'bonus';
-    if (!bonus) {
+    if (bonus) {
+      s.battle.bonusMoved = id;
+    } else {
       s.actions++;
       s.moved.push(id);
     }
@@ -329,8 +331,12 @@
     return Math.max(0, own.reduce((sum, id) => sum + (CARDS[id].own ?? 0), base)
       + rival.reduce((sum, id) => sum + (CARDS[id].rival ?? 0), 0));
   }
+  function winningCannon(s) {
+    const b = s.battle;
+    return b?.attackerCannon && b.winner === b.attacker ? b.a : null;
+  }
   function continueBattle(s, winner, cleared, nearby) {
-    if (winner && nearby) entry(s, winner, cleared, 'battle', 'advance');
+    if (winner && nearby && !winningCannon(s)) entry(s, winner, cleared, 'battle', 'advance');
     else if (winner) s.phase = 'bonus';
     else replenish(s);
   }
@@ -423,6 +429,9 @@
       const count = draw(player);
       if (count) record(s, 'draw', { side, count, text: SIDE[side] + ' roban ' + count + ' carta' + (count === 1 ? '' : 's') + '.' });
     }
+    const cannon = winningCannon(s);
+    if (cannon) record(s, 'cannon-advance-end', { side: s.battle.winner, piece: cannon,
+      moved: s.battle.bonusMoved === cannon, text: 'Terminó el avance extra del cañón.' });
     s.battle = null;
     s.phase = 'turn';
   }
@@ -475,7 +484,7 @@
 
   const game = { SIDE, HAND_SIZE, ROSTER, FIRE_POWER, SPECIALS, POWERS, powerFor, frozen, CHARGE_MAX, COIN_REWARDS, CELLS, CARDS, ZONES, STARS, makeGame, adjacent, distance,
     piece, occupant, remaining, moves, attacks, turnActions, move, attack, specialOptions, specialAttack, actor, cardLimit, playable,
-    searchOptions, reveal, projected, comboTargets, comboEliminate, rescue, rescueTargets, availableSavedRescues, canUseSavedRescue, startSavedRescue, skipBonus, nextTurn, finishOnTime, forfeit };
+    searchOptions, reveal, projected, comboTargets, comboEliminate, rescue, rescueTargets, availableSavedRescues, canUseSavedRescue, startSavedRescue, winningCannon, skipBonus, nextTurn, finishOnTime, forfeit };
   if (typeof module === 'object') module.exports = game;
   else window.RealesIdeales = game;
 })();

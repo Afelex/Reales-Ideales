@@ -2696,6 +2696,30 @@ body.playing .battle-dock .actions button:not(.end-turn), .battle-dock .hand-han
   background: #183752;
   box-shadow: 0 2px 3px #141a22b0;
 }
+body.playing .battle-dock .actions button.battle-pass {
+  min-height: 44px;
+  padding-inline: .65rem;
+  border-color: #ffc17d;
+  background: linear-gradient(#bb302e, #821c25);
+  color: #fff8e8;
+  font-weight: 800;
+}
+body.playing .hud-toolbar #move-status:has(.move-bonus:not([hidden])) {
+  position: relative;
+  box-shadow: 0 0 0 2px #ffd166, 0 0 9px #ffd166aa;
+}
+.move-bonus {
+  position: absolute;
+  top: -.3rem;
+  right: -.25rem;
+  padding: .11rem .23rem;
+  border: 1px solid #ffe2a6;
+  border-radius: .35rem;
+  background: #246143;
+  color: #fff5d3;
+  font: 900 .74rem/1 system-ui, sans-serif;
+}
+body.fx-busy .move-bonus { visibility: hidden; }
 body.playing .battle-dock .special-fire {
   display: grid;
   place-items: center;
@@ -2733,31 +2757,37 @@ body.playing .controls .hud-status-line .hud-notice { color: #ffe2a4; }
   text-align: center;
 }
 .battle-cue[data-state="choose"] {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  min-height: 65px;
+  align-items: flex-start;
+  padding-top: .2rem;
 }
-.battle-cue[data-state="choose"] #battle-cue-label { justify-self: end; text-align: end; }
-.battle-cue[data-state="choose"] .battle-remaining { justify-self: start; }
 .battle-cue-icon { display: none; }
-.battle-cue[data-state="choose"] .battle-cue-icon {
+.hud-card[data-playable] { position: relative; }
+.card-cue-arrow { display: none; }
+.hud-card[data-playable] .card-cue-arrow {
   --arrow-shape: polygon(30% 0, 70% 0, 70% 47%, 100% 47%, 50% 100%, 0 47%, 30% 47%);
-  position: relative;
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  translate: -50% 0;
+  z-index: 1;
   display: block;
-  width: clamp(47px, 13vw, 62px);
-  height: clamp(38px, 10vw, 51px);
+  width: clamp(32px, 9vw, 45px);
+  height: 26px;
+  pointer-events: none;
   filter: drop-shadow(0 3px 2px #170e0c);
-  animation: battle-arrow-nudge .8s ease-in-out 2;
+  animation: battle-arrow-nudge .85s ease-in-out infinite alternate;
 }
-.battle-cue[data-state="choose"] .battle-cue-icon::before,
-.battle-cue[data-state="choose"] .battle-cue-icon::after {
+.card-cue-arrow::before,
+.card-cue-arrow::after {
   content: '';
   position: absolute;
   inset: 0;
   clip-path: var(--arrow-shape);
   background: #ffe2b1;
 }
-.battle-cue[data-state="choose"] .battle-cue-icon::after {
-  inset: 3px 5px 4px;
+.card-cue-arrow::after {
+  inset: 2px 3px 3px;
   background: linear-gradient(#ff6046, #d91c20 65%, #a6081b);
 }
 .battle-cue[data-state="waiting"] {
@@ -2793,12 +2823,12 @@ body.playing .controls .hud-status-line .hud-notice { color: #ffe2a4; }
 .card-menu-copy .battle-remaining { justify-self: center; }
 #search-choice .battle-remaining { margin-block: .25rem; }
 body:is(.combat-intro, .fx-busy) .battle-cue[data-state="choose"] > :not(.battle-remaining) { visibility: hidden; }
+body:is(.combat-intro, .fx-busy, :has(dialog[open])) .card-cue-arrow { visibility: hidden; }
 @keyframes battle-arrow-nudge {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-4px); }
+  to { transform: translateY(8px); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .battle-cue[data-state="choose"] .battle-cue-icon { animation: none; }
+  .hud-card[data-playable] .card-cue-arrow { animation: none; }
 }
 
 .illustrated[data-card="search"] .card-art {
