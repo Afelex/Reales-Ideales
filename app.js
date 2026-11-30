@@ -753,9 +753,15 @@ const boardVideoStatus = byId('board-video-status');
 const gameMenu = byId('game-menu');
 const helpDialog = byId('help-dialog');
 const tutorialDialog = byId('tutorial-dialog');
+const tutorialFinalDialog = byId('tutorial-final');
 const tutorialGuide = byId('tutorial-guide');
 const tutorialPointer = byId('tutorial-pointer');
+const TUTORIAL_PROGRESS_KEY = 'reales-ideales-tutorial';
+const TUTORIAL_VICTORY_MS = 4500;
+const completedTutorialChapters = new Set();
 let tutorialTarget = null;
+let tutorialVictoryTimer = null;
+let tutorialJustCompleted = false;
 const historyDialog = byId('history');
 const coinDialog = byId('coin-dialog');
 const cardMenuNode = byId('card-menu');
@@ -1951,33 +1957,44 @@ setInterval(() => {
 
 // === Pantallas de victoria o derrota y estadísticas ===
 let endShown = false;
+function showEndScreen({ kind, side, title, kicker, text, buttonLabel = 'OK' }) {
+  endShown = true;
+  const screen = byId('end-screen');
+  screen.dataset.kind = kind;
+  screen.dataset.side = side ?? '';
+  byId('end-kicker').textContent = kicker;
+  byId('end-title').textContent = title;
+  byId('end-text').textContent = text;
+  byId('end-ok').textContent = buttonLabel;
+  screen.hidden = false;
+  fx.duck(.3);
+  fx.play(kind === 'lose' ? 'defeat' : 'victory');
+  byId('end-ok').focus();
+}
 function maybeShowEnd() {
   if (!game || tutorial || game.phase !== 'end' || endShown || fxBusy) return;
-  endShown = true;
   const winner = game.winner;
-  const screen = byId('end-screen');
   let kind, title;
   if (!winner) { kind = 'draw'; title = 'EMPATE'; }
   else if (mode === 'ai') { kind = winner === 'I' ? 'win' : 'lose'; title = winner === 'I' ? '¡VICTORIA!' : 'DERROTA'; }
   else { kind = 'win'; title = '¡VICTORIA!'; }
-  screen.dataset.kind = kind;
-  screen.dataset.side = winner ?? '';
-  byId('end-kicker').textContent = winner ? 'Ganan los ' + rules.SIDE[winner] : 'Nadie gana';
-  byId('end-title').textContent = game.timeResult ? 'FIN DEL JUEGO' : title;
-  byId('end-text').textContent = game.reason === 'eliminación'
+  let text = game.reason === 'eliminación'
     ? 'La partida se decidió por eliminación en la ronda ' + game.round + '.'
     : 'Se completaron las 12 rondas: ' + rules.remaining(game, 'I') + ' fichas idealistas contra ' + rules.remaining(game, 'R') + ' realistas.';
   if (game.timeResult) {
     const { scores, criterion } = game.timeResult;
     const explanations = { pieces: 'fichas vivas', cards: 'cartas activadas', powerful: 'cartas poderosas activadas' };
-    byId('end-text').textContent = 'Se cumplieron los 10 minutos. ' + (criterion
+    text = 'Se cumplieron los 10 minutos. ' + (criterion
       ? 'Deciden las ' + explanations[criterion] + ': ' + scores.I[criterion] + ' Idealistas, ' + scores.R[criterion] + ' Realistas.'
       : 'Ambos bandos empataron en los tres criterios.');
   }
-  screen.hidden = false;
-  fx.duck(.3);
-  fx.play(kind === 'lose' ? 'defeat' : 'victory');
-  byId('end-ok').focus();
+  showEndScreen({
+    kind,
+    side: winner,
+    title: game.timeResult ? 'FIN DEL JUEGO' : title,
+    kicker: winner ? 'Ganan los ' + rules.SIDE[winner] : 'Nadie gana',
+    text,
+  });
 }
 function gameStats() {
   const stats = {};
@@ -2074,7 +2091,10 @@ function hideEndScreens() {
   byId('end-screen').hidden = true;
   byId('stats-screen').hidden = true;
 }
-byId('end-ok').addEventListener('click', showStats);
+byId('end-ok').addEventListener('click', () => {
+  if (tutorial) leaveTutorialVictory();
+  else showStats();
+});
 byId('stats-again').addEventListener('click', () => chooseCharacters(mode));
 byId('stats-menu').addEventListener('click', () => returnToMenu());
 byId('stats-export').addEventListener('click', () => byId('export').click());
@@ -2277,6 +2297,9 @@ function scheduleProgress() {
 }
 function resetPresentation() {
   clearMatchIntro();
+  clearTimeout(tutorialVictoryTimer);
+  tutorialVictoryTimer = null;
+  tutorialJustCompleted = false;
   visibleCoins = { I: 0, R: 0 };
   clearTimeout(progressTimer);
   announcedEvents = 0;
@@ -2363,7 +2386,7 @@ function renderTutorial() {
   const message = fxBusy ? 'Mira lo que ocurre en el tablero…' : step.text;
   if (instruction.textContent !== message) instruction.textContent = message;
   tutorialGuide.dataset.control = step.control ?? '';
-  byId('tutorial-completion').hidden = fxBusy || !step.done;
+  byId('tutorial-chapters').disabled = Boolean(step.done);
   for (const [cell, hex] of hexButtons) hex.disabled = fxBusy || !step.cells?.includes(cell);
   for (const card of byId('hud-hand').querySelectorAll('.hud-card')) {
     card.disabled = fxBusy || step.target !== 'card' || !game.players.I.hand[Number(card.dataset.slot)];
@@ -2371,6 +2394,7 @@ function renderTutorial() {
   if (step.control === 'power') specialFire.disabled = fxBusy || !selection;
   tutorialTarget = fxBusy ? null : (step.target ?? step.cell);
   layoutScene();
+  if (step.done && !fxBusy && !endShown) showTutorialVictory(step.text);
 }
 function setTutorial(practice) {
   tutorial = practice;
@@ -2388,10 +2412,40 @@ function setTutorial(practice) {
   }
   document.body.dataset.tutorial = practice.chapter.id;
   byId('tutorial-guide-title').textContent = practice.chapter.title;
-  byId('tutorial-next').textContent = practice.chapter.id === 'win' ? 'Terminar' : 'Siguiente capítulo';
+}
+function loadTutorialProgress() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(TUTORIAL_PROGRESS_KEY) || '[]');
+    if (!Array.isArray(saved)) return;
+    for (const { id } of tutorialRules.chapters) {
+      if (saved.includes(id)) completedTutorialChapters.add(id);
+    }
+  } catch { /* sin almacenamiento */ }
+}
+function showTutorialVictory(text) {
+  loadTutorialProgress();
+  const { chapter } = tutorial;
+  const alreadyCompleted = completedTutorialChapters.has(chapter.id);
+  completedTutorialChapters.add(chapter.id);
+  tutorialJustCompleted = !alreadyCompleted && completedTutorialChapters.size === tutorialRules.chapters.length;
+  try {
+    localStorage.setItem(TUTORIAL_PROGRESS_KEY, JSON.stringify([...completedTutorialChapters]));
+  } catch { /* sin almacenamiento */ }
+  byId('partida').inert = true;
+  showEndScreen({ kind: 'win', side: 'I', title: '¡VICTORIA!', kicker: chapter.title, text, buttonLabel: 'Ver capítulos' });
+  tutorialVictoryTimer = setTimeout(leaveTutorialVictory, TUTORIAL_VICTORY_MS);
+}
+function leaveTutorialVictory() {
+  const showCongratulations = tutorialJustCompleted;
+  openTutorialChapters();
+  if (showCongratulations) tutorialFinalDialog.showModal();
 }
 function openTutorialChapters() {
   if (tutorial) returnToMenu(true);
+  loadTutorialProgress();
+  for (const { id } of tutorialRules.chapters) {
+    byId('tutorial-check-' + id).hidden = !completedTutorialChapters.has(id);
+  }
   tutorialDialog.showModal();
 }
 function startTutorialChapter(chapter) {
@@ -2401,15 +2455,15 @@ function startTutorialChapter(chapter) {
   byId('tutorial-guide-title').focus({ preventScroll: true });
 }
 for (const chapter of tutorialRules.chapters) {
-  button(byId('tutorial-lessons'), chapter.title, () => startTutorialChapter(chapter), 'secondary');
+  const lesson = button(byId('tutorial-lessons'), '', () => startTutorialChapter(chapter), 'secondary');
+  span(lesson, 'tutorial-lesson-title', chapter.title);
+  const check = span(lesson, 'tutorial-lesson-check', '');
+  check.id = 'tutorial-check-' + chapter.id;
+  check.hidden = true;
+  span(check, 'sr-only', 'Completado');
+  span(check, 'tutorial-check-icon', '✓').setAttribute('aria-hidden', 'true');
 }
 byId('tutorial-chapters').addEventListener('click', openTutorialChapters);
-byId('tutorial-replay').addEventListener('click', () => startTutorialChapter(tutorial.chapter));
-byId('tutorial-next').addEventListener('click', () => {
-  const next = tutorialRules.chapters[tutorialRules.chapters.indexOf(tutorial.chapter) + 1];
-  if (next) startTutorialChapter(next);
-  else returnToMenu(true);
-});
 function startGame(nextMode, characters, powers, practice = null) {
   resetPresentation();
   setTutorial(practice);
@@ -2654,10 +2708,12 @@ function fitPanel(panel) {
   if (!panel || !panel.getClientRects().length || panel.hidden || (panel.tagName === 'DIALOG' && !panel.open)) return;
   let inner = panel.querySelector(':scope > .fit-content');
   if (!inner) {
+    const focused = panel.contains(document.activeElement) ? document.activeElement : null;
     inner = document.createElement('div');
     inner.className = 'fit-content';
     inner.append(...panel.childNodes);
     panel.append(inner);
+    focused?.focus({ preventScroll: true });
   }
   inner.style.zoom = '1';
   const viewport = window.visualViewport?.height ?? window.innerHeight;
