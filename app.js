@@ -789,6 +789,11 @@ function showPlayOptions(show) {
 }
 playMenu.addEventListener('click', () => {
   fx.music('menu');
+  if (document.fullscreenEnabled && !document.fullscreenElement) {
+    document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => {
+      // El menú sigue disponible si el navegador rechaza la solicitud.
+    });
+  }
   showPlayOptions(true);
   byId('help-button').focus({ preventScroll: true });
 });
