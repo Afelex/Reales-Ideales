@@ -5,11 +5,37 @@
   margin-block: 1rem;
 }
 .tutorial-lessons button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .6rem;
   min-height: 48px;
   text-align: left;
   white-space: normal;
   padding: .6rem .9rem;
   color: #38210f;
+}
+.tutorial-check-icon {
+  display: grid;
+  place-items: center;
+  width: 1.45rem;
+  height: 1.45rem;
+  border-radius: 50%;
+  background: #256647;
+  color: #fff9e4;
+  font: 800 1rem/1 system-ui, sans-serif;
+}
+#tutorial-final {
+  background: radial-gradient(ellipse at top, #3c6278, #172b3c 72%);
+}
+#tutorial-final-title {
+  font: 900 clamp(1.65rem, 7vw, 2.35rem)/1.08 Georgia, serif;
+}
+#tutorial-final-message {
+  max-width: 31ch;
+  margin: .7rem auto 1.15rem;
+  line-height: 1.45;
+  text-wrap: pretty;
 }
 
 body.playing.tutorial-playing .controls:has(.hud-toolbar) {
@@ -79,14 +105,6 @@ body.tutorial-playing #tutorial-guide[data-control] ~ .battle-dock {
   background: #132a32;
   color: #ffeac0;
 }
-.tutorial-completion {
-  display: flex;
-  justify-content: flex-end;
-  flex-wrap: wrap;
-  gap: .4rem;
-  margin-top: .55rem;
-}
-.tutorial-completion button { color: #38210f; }
 .tutorial-guide :focus-visible, .tutorial-lessons :focus-visible {
   outline: 2px solid #fff2b7;
   outline-offset: 2px;
