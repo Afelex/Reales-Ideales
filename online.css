@@ -1,0 +1,183 @@
+#online-lobby {
+  --lobby-ink: #f8eed7;
+  --lobby-muted: #cecab8;
+  --lobby-gold: #f5cc79;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  border: none;
+  border-radius: 0;
+  padding: 0;
+  background: #101d28;
+  color: var(--lobby-ink);
+  text-align: left;
+  box-shadow: none;
+}
+.online-shell {
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right))
+    max(1.2rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+  background: linear-gradient(180deg, #102231c4 0%, #142534f0 66%, #0e1924 100%),
+    url("assets/escenario/campo-andino-fondo.webp") center / cover fixed;
+}
+.online-shell > * { max-width: 68rem; margin-inline: auto; }
+.online-header, .online-heading, .online-rooms-heading, .online-room-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .8rem;
+}
+.online-header { padding-block-end: .9rem; border-bottom: 1px solid #f5cc7955; }
+.online-heading { justify-content: start; }
+.online-heading img { width: clamp(56px, 13vw, 96px); height: auto; flex: none; }
+#online-title {
+  margin: 0;
+  text-align: left;
+  color: var(--lobby-gold);
+  font: 900 clamp(1.3rem, 5vw, 2.65rem)/1 Georgia, serif;
+}
+.online-status {
+  min-height: 1.3em;
+  margin-block: .8rem 1rem;
+  color: var(--lobby-muted);
+  font-size: .9rem;
+}
+.online-status[data-error="true"] { color: #ffc9ae; }
+.online-directory {
+  display: grid;
+  gap: 1.2rem;
+  grid-template-columns: minmax(0, 1fr) minmax(16rem, 21rem);
+  align-items: start;
+}
+.online-rooms-heading { margin-block-end: .7rem; }
+.online-rooms h3, .online-room h3 {
+  margin: 0;
+  color: var(--lobby-gold);
+  font: 800 clamp(1.2rem, 5vw, 1.7rem)/1.05 Georgia, serif;
+  overflow-wrap: anywhere;
+}
+#online-room-count { color: var(--lobby-muted); white-space: nowrap; font-size: .86rem; }
+.online-room-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14.5rem), 1fr));
+  gap: .8rem;
+}
+.online-room-tile {
+  position: relative;
+  min-height: 8.6rem;
+  display: grid;
+  align-content: end;
+  padding: .8rem;
+  border-radius: 1rem;
+  border: 1px solid #c49b606f;
+  background: linear-gradient(180deg, #1022312b, #101f29f7 83%),
+    url("assets/escenario/campo-andino-poster.webp") center 39% / cover;
+}
+.online-room-tile h4 { margin: 0; font-size: 1.06rem; overflow-wrap: anywhere; }
+.online-tile-info {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: .5rem;
+}
+.online-room-tile p { margin: .3rem 0; font-size: .85rem; color: var(--lobby-muted); }
+.online-room-tile[data-open="true"] p { color: #c7ebbb; }
+.online-room-tile p span { color: var(--lobby-ink); font-weight: 750; }
+.online-empty {
+  min-height: 9rem;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  margin: 0;
+  border: 1px dashed #f5cc7966;
+  border-radius: 1rem;
+  text-align: center;
+  color: var(--lobby-muted);
+  background: #0d192478;
+}
+.online-desk, #online-loadout {
+  border: 1px solid #f5cc7955;
+  border-radius: 1rem;
+  padding: 1rem;
+  background: #172a39;
+}
+.online-desk, .online-desk form { display: grid; gap: .46rem; }
+.online-desk form { padding-top: .75rem; border-top: 1px solid #f5cc7938; margin-top: .4rem; }
+.online-desk label, #online-loadout label { font-weight: 700; font-size: .9rem; }
+.online-desk input, #online-loadout select {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  color: var(--lobby-ink);
+  color-scheme: dark;
+  font: 550 1rem system-ui, sans-serif;
+  border: 1px solid #88765b;
+  border-radius: .55rem;
+  background: #0d1d28;
+  padding: .5rem .68rem;
+}
+.online-desk input::placeholder { color: #b7b7aa; }
+.online-join-line { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .4rem; }
+#online-code { text-transform: uppercase; }
+#online-lobby button { min-height: 44px; font-size: .9rem; }
+#online-lobby button:is(.primary, .secondary) { color: #2c1a12; font-weight: 800; }
+#online-lobby :focus-visible { outline: 2px solid #ffe0a0; outline-offset: 3px; }
+#online-lobby .online-quiet {
+  padding: .4rem .65rem;
+  border: 1px solid #f5cc7970;
+  border-radius: .55rem;
+  background: #11202c;
+  box-shadow: none;
+  color: var(--lobby-ink);
+}
+#play-local { margin-top: .45rem; }
+.online-room { width: min(100%, 48rem); }
+.online-room-code { margin: .38rem 0 0; color: var(--lobby-muted); }
+.online-room-code strong { color: var(--lobby-gold); letter-spacing: .12em; }
+.online-seats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .75rem;
+  margin-block: .9rem;
+}
+.online-seat {
+  --seat-ink: #bde8ff;
+  --seat-panel: #193b52;
+  min-width: 0;
+  min-height: 9.6rem;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: .28rem;
+  padding: .76rem .35rem;
+  border: 1px solid color-mix(in srgb, var(--seat-ink) 55%, transparent);
+  border-radius: .95rem;
+  background: radial-gradient(ellipse at top, var(--seat-panel), #122332 78%);
+  text-align: center;
+}
+.online-seat[data-side="R"] { --seat-ink: #ffccba; --seat-panel: #6b3a3e; }
+.online-seat img { width: clamp(64px, 14vw, 105px); height: clamp(64px, 14vw, 105px); object-fit: contain; }
+.online-seat p, .online-seat h4 { margin: 0; overflow-wrap: anywhere; max-width: 100%; }
+.online-seat h4 { color: var(--seat-ink); font-size: .95rem; }
+.online-seat p { font-size: .85rem; color: var(--lobby-muted); }
+.online-seat strong { overflow-wrap: anywhere; max-width: 100%; }
+#online-loadout {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
+  align-items: end;
+  gap: .6rem;
+}
+#online-loadout select { margin-top: .3rem; }
+#online-leave { margin-top: .8rem; }
+@media (max-width: 680px) {
+  .online-directory { grid-template-columns: minmax(0, 1fr); gap: .85rem; }
+  .online-desk { grid-row: 1; }
+}
+@media (max-width: 480px) {
+  #online-loadout { grid-template-columns: minmax(0, 1fr); }
+  .online-room-header { align-items: start; }
+  #online-invite { max-width: 8.4rem; white-space: normal; }
+}

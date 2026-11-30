@@ -450,6 +450,11 @@
     finish(s, winner, 'límite de tiempo');
     return true;
   }
+  function forfeit(s, side) {
+    if (s.phase === 'end' || !Object.hasOwn(SIDE, side)) return false;
+    finish(s, opponent(side), 'abandono');
+    return true;
+  }
   function nextTurn(s) {
     if (s.phase !== 'turn') return false;
     if (s.turn === 'R' && s.round === 12) {
@@ -470,7 +475,7 @@
 
   const game = { SIDE, HAND_SIZE, ROSTER, FIRE_POWER, SPECIALS, POWERS, powerFor, frozen, CHARGE_MAX, COIN_REWARDS, CELLS, CARDS, ZONES, STARS, makeGame, adjacent, distance,
     piece, occupant, remaining, moves, attacks, turnActions, move, attack, specialOptions, specialAttack, actor, cardLimit, playable,
-    searchOptions, reveal, projected, comboTargets, comboEliminate, rescue, rescueTargets, availableSavedRescues, canUseSavedRescue, startSavedRescue, skipBonus, nextTurn, finishOnTime };
+    searchOptions, reveal, projected, comboTargets, comboEliminate, rescue, rescueTargets, availableSavedRescues, canUseSavedRescue, startSavedRescue, skipBonus, nextTurn, finishOnTime, forfeit };
   if (typeof module === 'object') module.exports = game;
   else window.RealesIdeales = game;
 })();

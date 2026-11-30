@@ -1,14 +1,22 @@
 # Reales Ideales
 
-Juego táctico de mesa para dos personas, con demo web para un dispositivo o contra la IA. Reglas vigentes: **tres poderes especiales** (ver abajo). Edad objetivo: 8 años en adelante. Duración: hasta 10 minutos por partida, pendiente de validar en mesa.
+Juego táctico de mesa para dos personas, con demo web para jugar en línea, compartir un dispositivo o enfrentarse a la IA. Reglas vigentes: **tres poderes especiales** (ver abajo). Edad objetivo: 8 años en adelante. Duración: hasta 10 minutos por partida, pendiente de validar en mesa.
 
 ## Abrir la demostración
 
-Abre `index.html` en un navegador o la versión publicada en https://afelex.github.io/Reales-Ideales/. En vertical, el menú reproduce en bucle el video del gato y la llama. La portada estática se usa en horizontal y cuando se desactiva el movimiento. Pulsa **¡Jugar!** para habilitar la música y abrir el menú. Los recursos de partida empiezan a prepararse al elegir un modo, mientras escoges personaje y bandera. Elige **Tutorial**, **Multijugador** para compartir el dispositivo, **Vs IA** para jugar contra los realistas u **Opciones**. Antes de cada partida, elige personaje y bandera. La bandera determina el poder del bando. En las opciones del menú se puede desactivar la animación de portada.
+Abre `index.html` en un navegador o la versión publicada en https://afelex.github.io/Reales-Ideales/. En vertical, el menú reproduce en bucle el video del gato y la llama. La portada estática se usa en horizontal y cuando se desactiva el movimiento. Pulsa **¡Jugar!** para habilitar la música y abrir el menú. Elige **Tutorial**, **Multijugador**, **Vs IA** u **Opciones**. Antes de cada partida, elige personaje y bandera. La bandera determina el poder del bando. En las opciones del menú se puede desactivar la animación de portada.
 
 Arrastra tu ficha a una casilla libre marcada para moverla o suéltala sobre una ficha enemiga marcada para atacar. También puedes tocar la ficha propia y luego su destino. El turno avanza solo cuando se agotan las jugadas legales y el botón de fin de turno permite pasar antes. Al terminar, la pantalla de victoria o derrota lleva a las estadísticas, desde donde se puede **exportar JSON** con las jugadas.
 
-`game.js` contiene las reglas, `ai.js` decide las jugadas de la IA, `app.js` conecta las reglas con la interfaz y `fx.js` genera sonidos y música. Ejecuta `node --test` para comprobar el motor. La demo usa HTML, CSS y JavaScript sin dependencias y se publica como sitio estático en GitHub Pages.
+`game.js` contiene las reglas, `ai.js` decide las jugadas de la IA, `app.js` conecta las reglas con la interfaz y `fx.js` genera sonidos y música. La web se publica en GitHub Pages. Ejecuta `npm test` para comprobar el motor y las salas.
+
+## Multijugador en línea
+
+Escribe tu nombre, crea una sala y comparte la invitación. Tu rival también puede entrar desde la lista de salas o con el código. El duelo empieza cuando ambas personas eligen su equipo y pulsan **Estoy listo**. El botón **Jugar en este dispositivo** abre el modo local.
+
+Railway ejecuta `server/multiplayer.js`, que valida los turnos, sincroniza el tablero y envía a cada jugador su propia reserva. Las salas se guardan en memoria de una sola instancia. Una recarga de la pestaña permite volver a la partida durante el período de reconexión de 75 segundos. Un reinicio o un nuevo despliegue del servidor cierra las salas activas.
+
+Para probar el modo en local, ejecuta `npm start` en la raíz y sirve esta misma carpeta con `python3 -m http.server 8000` en otra terminal. Abre `http://localhost:8000` en dos sesiones de navegador independientes. Railway usa el puerto asignado en `PORT` y comprueba `/api/health`.
 
 ## Interfaz de partida
 
