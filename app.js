@@ -168,8 +168,9 @@ function finishCombatIntro() {
   if (game?.phase === 'reveal') { renderDuel(); syncTimer(); layoutScene(); }
 }
 // La partida espera mientras se muestran efectos o una opción del menú.
-function busy() {
-  return introTimer !== null || fxBusy || Boolean(onlineActionPending) || matchDialogs.some(node => node.open);
+function busy(ignoredDialog = null) {
+  return introTimer !== null || fxBusy || Boolean(onlineActionPending)
+    || matchDialogs.some(node => node !== ignoredDialog && node.open);
 }
 
 // === Efectos visuales y sonoros ===
@@ -1220,9 +1221,11 @@ function submitOnlineAction(action) {
   if (!busy() && !opponentActs()) {
     const request = online.act(action, onlineVersion);
     onlineActionPending = request;
+    renderBattleCue();
     request.finally(() => {
       if (onlineActionPending !== request) return;
       onlineActionPending = null;
+      renderBattleCue();
       if (!fxBusy) scheduleProgress();
     });
   }
@@ -1584,6 +1587,7 @@ function renderHands() {
       if (busy()) return;
       handOwner = side;
       renderHands();
+      renderBattleCue();
       if (document.body.classList.contains('scene-full')) layoutScene();
     }, 'secondary hand-handoff');
     return;
@@ -1618,12 +1622,13 @@ function nextTurn() {
 }
 function renderControls() {
   actions.replaceChildren();
+  const battleStep = game.phase === 'reveal' ? byId('turn-info').textContent : '';
   if (isAITurn()) {
-    say('Juega la IA', game.phase === 'reveal' ? 'Los realistas eligen una carta o pasan.' : 'Los realistas preparan su jugada.');
+    say('Juega la IA', battleStep || 'Los realistas preparan su jugada.');
     return;
   }
   if (mode === 'online' && game.phase !== 'end' && opponentActs()) {
-    say('Turno del rival', game.phase === 'reveal' ? 'Tu rival elige una carta o pasa.' : 'Espera la jugada de tu rival.');
+    say('Turno del rival', battleStep || 'Espera la jugada de tu rival.');
     return;
   }
   switch (game.phase) {
@@ -1652,7 +1657,7 @@ function renderControls() {
     case 'reveal': {
       const side = rules.actor(game);
       const role = side === game.battle.defender ? 'Defensa' : 'Ataque';
-      say(role + ' · ' + rules.SIDE[side], 'Elige una carta o pasa.');
+      say(role + ' · ' + rules.SIDE[side], tutorial ? 'Elige una carta o pasa.' : battleStep);
       button(actions, 'Pasar', () => { if (!busy()) play(); }, 'secondary');
       break;
     }
@@ -1867,7 +1872,33 @@ function renderDuel(fresh = null) {
   positionDuel();
 }
 // === Temporizador de decisión ===
-// Cuenta solo durante las decisiones humanas.
+const battleCue = byId('battle-cue');
+const battleCueLabel = byId('battle-cue-label');
+const battleClocks = document.querySelectorAll('[data-battle-clock]');
+
+function renderBattleCue() {
+  battleCue.hidden = game?.phase !== 'reveal' || Boolean(tutorial);
+  if (battleCue.hidden) return;
+  let state = 'idle';
+  let label;
+  if (opponentActs()) {
+    state = 'waiting';
+    label = 'El rival está pensando';
+  } else if (onlineActionPending) {
+    label = 'Enviando jugada…';
+  } else if (mode === 'online' && Date.now() >= onlineDecisionDeadline) {
+    label = 'Tiempo agotado';
+  } else {
+    const side = rules.actor(game);
+    const handoff = mode === 'local' && handOwner !== side;
+    const canPlay = game.players[side].hand.some((card, slot) => rules.playable(game, side, card, slot));
+    state = handoff || canPlay ? 'choose' : 'idle';
+    label = handoff ? 'Revela tu mano' : canPlay ? 'Elige una carta' : 'Pulsa Pasar';
+  }
+  battleCue.dataset.state = state;
+  if (battleCueLabel.textContent !== label) battleCueLabel.textContent = label;
+}
+
 const TIMER_SECONDS = { turn: 40, reveal: 20, bonus: 15, combo: 15, rescue: 20 };
 let timerKey = null;
 let timerLeft = 0;
@@ -1880,10 +1911,14 @@ function timerContext() {
   const slot = game.phase === 'reveal' ? game.battle.slot : '';
   return [game.phase, game.turn, game.round, slot].join('|');
 }
+function decisionTimerPaused() {
+  return mode !== 'online' && busy(game.phase === 'reveal' ? cardMenuNode : null);
+}
 function syncTimer() {
   const key = timerContext();
   const node = byId('turn-timer');
   node.hidden = !game || Boolean(tutorial) || game.phase === 'end';
+  for (const clock of battleClocks) clock.hidden = !key || game.phase !== 'reveal';
   if (!key) {
     timerKey = null;
     byId('turn-timer-value').textContent = '—';
@@ -1910,8 +1945,16 @@ function drawTimer() {
   byId('turn-timer-value').textContent = String(seconds);
   node.style.setProperty('--progress', String(Math.max(0, timerLeft / total)));
   node.classList.toggle('warning', seconds <= 5);
-  node.classList.toggle('paused', busy());
+  node.classList.toggle('paused', decisionTimerPaused());
   node.setAttribute('aria-label', 'Quedan ' + seconds + ' segundos');
+  if (game.phase !== 'reveal') return;
+  for (const clock of battleClocks) {
+    if (clock.firstElementChild.textContent === String(seconds)) continue;
+    clock.firstElementChild.textContent = String(seconds);
+    clock.classList.toggle('warning', seconds <= 5);
+    clock.setAttribute('aria-label', 'Quedan ' + seconds + ' segundos');
+  }
+  if (mode === 'online' && seconds === 0) renderBattleCue();
 }
 function timeOut() {
   timerKey = null;
@@ -1991,7 +2034,7 @@ setInterval(() => {
     drawTimer();
     return;
   }
-  if (busy() || document.hidden) {
+  if (decisionTimerPaused() || document.hidden) {
     drawTimer();
     return;
   }
@@ -2254,6 +2297,7 @@ function render() {
   renderHands();
   renderControls();
   renderSpecialFire();
+  renderBattleCue();
   syncTimer();
   layoutScene();
   byId('log').replaceChildren(...game.events.slice(-8).reverse().map(event => {

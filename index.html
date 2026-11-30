@@ -6,7 +6,7 @@
   <meta name="description" content="Reales Ideales, juego táctico para dos personas o contra la IA.">
   <meta name="multiplayer-api" content="https://reales-ideales-production.up.railway.app">
   <title>Reales Ideales · v0.52</title>
-  <link rel="stylesheet" href="styles.css?v=057-exploracion">
+  <link rel="stylesheet" href="styles.css?v=058-turno-cartas">
   <link rel="stylesheet" href="tutorial.css?v=052-progreso">
   <link rel="stylesheet" href="online.css?v=055">
   <script defer src="game.js?v=053"></script>
@@ -16,7 +16,7 @@
   <script defer src="fx.js?v=051-musica"></script>
   <script defer src="tutorial.js?v=052.1"></script>
   <script defer src="online.js?v=054"></script>
-  <script defer src="app.js?v=057-exploracion"></script>
+  <script defer src="app.js?v=058-turno-cartas"></script>
 </head>
 <body>
   <section id="inicio" class="cover" aria-labelledby="cover-title">
@@ -122,6 +122,11 @@
         <p id="tutorial-instruction" role="status" aria-atomic="true"></p>
       </section>
       <div class="battle-dock">
+        <div id="battle-cue" class="battle-cue" hidden>
+          <span id="battle-cue-label" role="status"></span>
+          <span class="battle-cue-icon" aria-hidden="true"></span>
+          <span class="battle-remaining" data-battle-clock role="timer" aria-live="off" hidden><b></b><span aria-hidden="true"> s</span></span>
+        </div>
         <button id="special-fire" type="button" class="special-fire" disabled aria-pressed="false">
           <img class="hud-icon special-emblem" src="assets/poderes/fire.webp?v=047" alt="" width="96" height="96">
           <svg class="ss-ring" viewBox="0 0 44 44" aria-hidden="true">
@@ -383,6 +388,7 @@
         <div class="card-menu-copy">
           <h2 id="card-preview-title"></h2>
           <p id="card-preview-text" class="card-menu-text"></p>
+          <span class="battle-remaining" data-battle-clock role="timer" aria-live="off" hidden><b></b><span aria-hidden="true"> s</span></span>
         </div>
       </div>
       <p id="tutorial-card-tip" class="tutorial-card-tip" hidden>Para usar la carta, pulsa <strong>Activar</strong>.</p>
@@ -417,6 +423,7 @@
   <dialog id="search-choice" aria-labelledby="search-title" aria-describedby="search-info">
     <h2 id="search-title">Elige una carta de tu mazo</h2>
     <p id="search-info">La carta seleccionada ocupará el espacio de Exploración después del combate, no durante él.</p>
+    <span class="battle-remaining" data-battle-clock role="timer" aria-live="off" hidden><b></b><span aria-hidden="true"> s</span></span>
     <div id="search-options" class="search-options"></div>
     <div class="dialog-actions"><button id="search-cancel" type="button" class="secondary">Cancelar</button></div>
   </dialog>
