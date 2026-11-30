@@ -6,17 +6,17 @@
   <meta name="description" content="Reales Ideales, juego táctico para dos personas o contra la IA.">
   <meta name="multiplayer-api" content="https://reales-ideales-production.up.railway.app">
   <title>Reales Ideales · v0.52</title>
-  <link rel="stylesheet" href="styles.css?v=064-hud-fijo">
+  <link rel="stylesheet" href="styles.css?v=065-preparacion">
   <link rel="stylesheet" href="tutorial.css?v=052-progreso">
-  <link rel="stylesheet" href="online.css?v=063-facciones">
+  <link rel="stylesheet" href="online.css?v=065-preparacion">
   <script defer src="game.js?v=061-combate"></script>
   <script defer src="ai.js?v=046-poderes"></script>
   <script defer src="assets/escenario/campo-andino-casillas.js?v=021-escenario27"></script>
   <script defer src="combat-fx.js?v=049-carga"></script>
   <script defer src="fx.js?v=051-musica"></script>
   <script defer src="tutorial.js?v=052.1"></script>
-  <script defer src="online.js?v=063-facciones"></script>
-  <script defer src="app.js?v=063-facciones"></script>
+  <script defer src="online.js?v=065-preparacion"></script>
+  <script defer src="app.js?v=065-preparacion"></script>
 </head>
 <body>
   <section id="inicio" class="cover" aria-labelledby="cover-title">
@@ -169,36 +169,20 @@
       </div>
     </div>
   </section>
-  <dialog id="character-dialog" aria-labelledby="character-title" aria-describedby="character-side">
-    <div class="character-screen">
-      <header class="character-header">
-        <button id="character-cancel" class="character-back" type="button"><span aria-hidden="true">‹</span> Volver</button>
-        <h2 id="character-title">Elige a tu personaje</h2>
-        <p id="character-side" class="character-side" aria-live="polite"></p>
-      </header>
-      <div id="match-factions" class="faction-picker" hidden>
-        <button class="faction-choice" type="button" data-faction="R"><img src="assets/clay/emblemas/realista.webp" alt="" width="80" height="80">Realista</button>
-        <button class="faction-choice" type="button" data-faction="I"><img src="assets/clay/emblemas/idealista.webp" alt="" width="80" height="80">Idealista</button>
-        <button class="faction-choice faction-coin" type="button" data-faction="coin"><img src="assets/ui/hud/moneda.png" alt="" width="52" height="52">Lanzar moneda</button>
+  <template id="loadout-template">
+    <fieldset class="loadout-factions">
+      <legend>Bando</legend>
+      <div class="loadout-faction-grid">
+        <button type="button" data-faction="R" aria-pressed="false"><img src="assets/clay/emblemas/realista.webp" alt="" width="22" height="22">Realista</button>
+        <button type="button" data-faction="I" aria-pressed="false"><img src="assets/clay/emblemas/idealista.webp" alt="" width="22" height="22">Idealista</button>
+        <button type="button" data-faction="coin" aria-pressed="false"><img src="assets/ui/hud/moneda.png" alt="" width="22" height="22">Moneda</button>
       </div>
-      <form id="character-form" hidden>
-        <div class="character-feature">
-          <div class="character-feature-art"><div id="power-standard" class="power-standard"><img id="character-preview" alt="" width="206" height="215"></div></div>
-          <p id="character-name" class="character-name" aria-hidden="true"></p>
-          <p id="power-detail" class="power-detail" aria-live="polite" hidden></p>
-        </div>
-        <fieldset id="character-options" class="character-choices">
-          <legend class="sr-only">Personajes</legend>
-        </fieldset>
-        <fieldset id="power-options" class="character-choices" disabled hidden>
-          <legend class="sr-only">Poderes especiales</legend>
-        </fieldset>
-        <div class="dialog-actions">
-          <button id="character-confirm" type="submit" class="primary">Empezar</button>
-        </div>
-      </form>
+    </fieldset>
+    <div class="loadout-options">
+      <fieldset class="loadout-characters"><legend>Personaje</legend><div class="loadout-grid"></div></fieldset>
+      <fieldset class="loadout-powers"><legend>Poder</legend><div class="loadout-grid"></div><p class="loadout-power-detail" aria-live="polite"></p></fieldset>
     </div>
-  </dialog>
+  </template>
   <dialog id="coin-dialog" aria-labelledby="coin-title">
     <h2 id="coin-title">Monedas de esta partida</h2>
     <div class="coin-breakdown">
@@ -283,11 +267,11 @@
       </div>
       <section id="online-setup" class="online-setup" aria-labelledby="online-setup-title" hidden>
         <div class="online-room-header">
-          <h3 id="online-setup-title"></h3>
+          <h3 id="online-setup-title" tabindex="-1"></h3>
           <button id="online-setup-back" type="button" class="online-quiet">Volver</button>
         </div>
         <div id="online-mode-choices" class="online-mode-choices" hidden>
-          <button id="online-mode-ai" class="online-red" type="button" aria-haspopup="dialog">Contra la IA</button>
+          <button id="online-mode-ai" class="online-red" type="button">Contra la IA</button>
           <button id="online-mode-player" class="online-blue" type="button">Contra otro jugador</button>
           <figure class="online-arena-preview">
             <img src="assets/escenario/campo-andino-poster.webp" alt="" width="72" height="42" loading="lazy">
@@ -299,7 +283,18 @@
         <form id="online-create-form">
           <label for="online-room-name">Nombre de la sala</label>
           <input id="online-room-name" maxlength="32" placeholder="Opcional">
-          <button class="online-red" type="submit">Crear sala</button>
+          <div id="create-loadout" class="lobby-loadout"></div>
+          <button class="loadout-confirm" type="submit">Crear sala</button>
+        </form>
+        <form id="offline-match-form" hidden>
+          <p id="offline-faction-note" class="loadout-faction-note" aria-live="polite" hidden></p>
+          <h4 id="offline-first-player" hidden>Jugador 1</h4>
+          <div id="offline-loadout" class="lobby-loadout"></div>
+          <section id="offline-second-player" aria-label="Jugador 2" hidden>
+            <h4>Jugador 2</h4>
+            <div id="offline-rival-loadout" class="lobby-loadout"></div>
+          </section>
+          <button class="loadout-confirm" type="submit">Empezar</button>
         </form>
         <form id="online-join-form">
           <label for="online-code">Código de invitación</label>
@@ -329,15 +324,10 @@
           <img src="assets/escenario/campo-andino-poster.webp" alt="" width="72" height="42" loading="lazy">
           <figcaption>Montañas del Duelo</figcaption>
         </figure>
-        <fieldset id="online-factions" class="online-factions" hidden>
-          <legend>Elige tu bando</legend>
-          <div>
-            <button class="online-red" type="button" data-faction="R">Realista</button>
-            <button class="online-blue" type="button" data-faction="I">Idealista</button>
-            <button class="online-quiet" type="button" data-faction="coin">Lanzar moneda</button>
-          </div>
-        </fieldset>
-        <button id="online-ready" class="online-red" type="button" hidden>Elegir poder y personaje</button>
+        <form id="room-match-form">
+          <div id="room-loadout" class="lobby-loadout"></div>
+          <button id="online-ready" class="loadout-confirm" type="submit">Estoy listo</button>
+        </form>
         <button id="online-leave" type="button" class="online-quiet">Salir de la sala</button>
       </section>
     </div>
