@@ -114,7 +114,7 @@ window.RealesIdealesOnline = function createOnline({ characterArt, characterName
   }
   function syncOfflinePowerRule() {
     const rule = offlinePowerRule.value;
-    offlinePowerOptions.hidden = rule !== 'free';
+    offlinePowerOptions.hidden = setupMode === 'ai' && rule !== 'free';
     offlinePowerNote.textContent = rule === 'random'
       ? 'Ambos bandos recibirán un poder aleatorio al comenzar.'
       : rule === 'fire'
