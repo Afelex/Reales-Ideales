@@ -137,6 +137,12 @@ window.RealesIdealesSala = function createSala({
     goButton.hidden = !view.allReady;
     root.querySelector('#wr-vs').hidden = view.allReady;
     goButton.disabled = !view.canStart || view.pending;
+    goButton.replaceChildren('¡¡¡Vamos!!!');
+    if (!view.canStart) {
+      const hint = document.createElement('small');
+      hint.textContent = 'Lo inicia el anfitrión';
+      goButton.append(hint);
+    }
     goButton.classList.toggle('waiting', !view.canStart);
     goButton.setAttribute('aria-label', view.canStart ? '¡¡¡Vamos!!! Iniciar combate'
       : 'Ambos están listos. Solo el anfitrión puede iniciar');
@@ -146,8 +152,7 @@ window.RealesIdealesSala = function createSala({
   function updateGoNote() {
     if (!view) return;
     let text = view.notice ?? '';
-    if (view.allReady && !view.canStart) text = 'Ambos están listos. Esperando al anfitrión.';
-    else if (view.allReady) text = '';
+    if (view.allReady) text = '';
     if (view.autoStartAt) {
       const seconds = Math.max(0, Math.ceil((view.autoStartAt - Date.now()) / 1000));
       const clock = Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
@@ -183,6 +188,27 @@ window.RealesIdealesSala = function createSala({
     fillXpBar(byId('wr-footer-bar'), rank);
   }
 
+  // Ajuste de proporciones: los paneles de personaje se quedan con el alto libre de la pantalla,
+  // como en el diseño aprobado; en pantallas bajas conservan su tamaño mínimo y la sala se desplaza.
+  const HERO_MIN = 72;
+  let fitFrame = 0;
+  function fit() {
+    cancelAnimationFrame(fitFrame);
+    fitFrame = requestAnimationFrame(() => {
+      if (root.hidden) return;
+      const shell = root.closest('.online-shell');
+      root.style.setProperty('--wr-hero-h', HERO_MIN + 'px');
+      root.style.minHeight = '0';
+      const slack = shell.clientHeight - root.offsetHeight;
+      root.style.minHeight = '';
+      const cap = Math.min(160, shell.clientHeight * .16);
+      const hero = Math.max(HERO_MIN, Math.min(cap, HERO_MIN + Math.floor(slack / 2)));
+      root.style.setProperty('--wr-hero-h', hero + 'px');
+    });
+  }
+  window.addEventListener('resize', fit);
+  window.visualViewport?.addEventListener('resize', fit);
+
   function render(next) {
     view = next;
     root.dataset.kind = view.kind;
@@ -199,6 +225,7 @@ window.RealesIdealesSala = function createSala({
     clearInterval(countdown);
     if (view.autoStartAt) countdown = setInterval(updateGoNote, 500);
     if (characterDialog.open) renderCharacterGrid();
+    fit();
   }
 
   function closePop() {
@@ -318,6 +345,7 @@ window.RealesIdealesSala = function createSala({
       root.hidden = false;
       root.closest('dialog')?.setAttribute('data-view', 'sala');
       byId('wr-title').focus({ preventScroll: true });
+      fit();
       root.closest('.online-shell').scrollTop = 0;
     },
     hide() {
