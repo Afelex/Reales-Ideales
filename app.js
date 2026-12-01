@@ -1381,11 +1381,13 @@ function renderBoard() {
   const special = specialView();
   const moves = special ? special.destinations : selection ? rules.moves(game, selection) : [];
   const targets = special ? special.targets : selection ? rules.attacks(game, selection) : [];
+  const rescueDestinations = selection ? rules.rescueTargets(game) : [];
   for (const [cell, hex] of hexButtons) {
     const piece = positions ? positions.get(cell) : rules.occupant(game, cell);
     const star = rescueCells.has(cell);
     let target = moves.includes(cell) ? 'move' : targets.includes(piece?.id) ? 'target' : '';
-    if (game.phase === 'rescue' && selection && !piece && rules.rescueTargets(game).includes(cell)) target = 'move';
+    const canRescueHere = rescueDestinations.includes(cell) && !piece;
+    if (canRescueHere) target = 'move';
     if (special && cell === special.at && specialAt) target = 'origin';
     if (special && piece?.id === selection) hex.dataset.power = 'true';
     else delete hex.dataset.power;
@@ -1394,7 +1396,7 @@ function renderBoard() {
     hex.setAttribute('aria-pressed', String(Boolean(piece && piece.id === selection)));
     hex.setAttribute('aria-label', [cell, star ? 'estrella de rescate' : '', piece
       ? rules.SIDE[piece.side] + ' · ' + pieceName(piece) : 'libre',
-      target === 'target' ? 'objetivo de ataque' : target === 'move' ? 'movimiento disponible' : ''].filter(Boolean).join(', '));
+      canRescueHere ? 'casilla de rescate' : target === 'target' ? 'objetivo de ataque' : target === 'move' ? 'movimiento disponible' : ''].filter(Boolean).join(', '));
     if (piece) {
       const token = makeToken(piece);
       token.dataset.tokenCell = cell;
@@ -1709,8 +1711,8 @@ function renderControls() {
       }, 'secondary');
       break;
     case 'rescue':
-      say('Rescate', selection ? 'Toca una casilla libre marcada.' : 'Elige una ficha perdida.');
-      if (selection) button(actions, 'Guardar', saveRescueChoice, 'secondary');
+      say('Rescate', selection ? rescuePlacementHint() : 'Elige una ficha perdida.');
+      if (selection) button(actions, rescueReturnLabel(), saveRescueChoice, 'secondary');
       break;
     case 'end':
       say(game.winner ? 'Ganan los ' + rules.SIDE[game.winner].toLowerCase() : 'Empate',
@@ -1721,6 +1723,12 @@ function renderControls() {
   }
 }
 // Rescate: selección visual, después colocación en el tablero.
+function rescuePlacementHint() {
+  return game.rescue.side === 'I' ? 'Coloca tu ficha en una casilla azul libre.' : 'Coloca tu ficha en una casilla roja libre.';
+}
+function rescueReturnLabel() {
+  return game.rescue.source === 'star' ? 'Guardar estrella' : 'Volver';
+}
 function saveRescueChoice() {
   if (!game || game.phase !== 'rescue' || opponentActs()) return;
   if (submitOnlineAction({ type: 'rescue', piece: null })) return;
@@ -1733,6 +1741,8 @@ function showRescuePicker() {
   if (!game || game.phase !== 'rescue' || selection || opponentActs() || busy() ||
       dialog.open || searchDialog.open || rescueDialog.open) return;
   const list = byId('rescue-pieces');
+  byId('rescue-hint').textContent = rescuePlacementHint();
+  byId('rescue-save').textContent = rescueReturnLabel();
   list.replaceChildren();
   for (const p of game.pieces.filter(p => p.side === game.rescue.side && !p.cell)) {
     const choice = button(list, '', () => {
@@ -2439,11 +2449,15 @@ function scheduleProgress() {
   clearTimeout(progressTimer);
   progressTimer = null;
   if (!game || dialog.open || searchDialog.open || rescueDialog.open || busy()) return;
+  if (game.phase === 'rescue' && !opponentActs()) { showRescuePicker(); return; }
   if (tutorial) {
-    if (tutorialRules.shouldPass(rules, tutorial)) progressTimer = setTimeout(() => play(), 280);
+    const action = tutorialRules.scriptedAction(rules, tutorial);
+    if (action) progressTimer = setTimeout(() => {
+      if (action.type === 'nextTurn') nextTurn();
+      else play(action.index);
+    }, action.type === 'nextTurn' ? 700 : 280);
     return;
   }
-  if (game.phase === 'rescue' && !opponentActs()) { showRescuePicker(); return; }
   if (mode === 'online') return;
   const autoEnd = shouldAutoEndTurn();
   if (!autoEnd && !isAITurn()) return;
@@ -2547,6 +2561,7 @@ function positionTutorialPointer() {
   let target = null;
   if (tutorialTarget === 'power') target = specialFire;
   else if (tutorialTarget === 'card') target = byId('hud-hand').querySelector('.hud-card:not(:disabled)');
+  else if (tutorialTarget === 'savedRescue') target = byId('saved-rescue-button');
   else if (tutorialTarget) {
     target = tokenLayer.querySelector('[data-token-cell="' + tutorialTarget + '"]') ?? hexButtons.get(tutorialTarget);
   }
@@ -2571,7 +2586,8 @@ function renderTutorial() {
   byId('tutorial-chapters').disabled = Boolean(step.done);
   for (const [cell, hex] of hexButtons) hex.disabled = fxBusy || !step.cells?.includes(cell);
   for (const card of byId('hud-hand').querySelectorAll('.hud-card')) {
-    card.disabled = fxBusy || step.target !== 'card' || !game.players.I.hand[Number(card.dataset.slot)];
+    const inSlot = game.players.I.hand[Number(card.dataset.slot)];
+    card.disabled = fxBusy || step.target !== 'card' || inSlot !== step.card;
   }
   if (step.control === 'power') specialFire.disabled = fxBusy || !selection;
   tutorialTarget = fxBusy ? null : (step.target ?? step.cell);
@@ -2740,7 +2756,7 @@ function startGame(nextMode, characters, powers, practice = null, session = null
   byId('match-menu').textContent = mode === 'online' ? 'Abandonar partida' : 'Menú principal';
   byId('red-ai').hidden = mode !== 'ai' || humanSide !== 'I';
   byId('blue-ai').hidden = mode !== 'ai' || humanSide !== 'R';
-  if (practice?.chapter.id === 'cards') {
+  if (practice && game.phase === 'reveal') {
     announcedEvents = game.events.length;
     presentCombat(rules.piece(game, 'I1'), rules.piece(game, 'R1'), false);
   } else if (session) {

@@ -14,7 +14,7 @@ Lee [el reglamento y la guía de ejecución](README.md) antes de editar. Este re
 - Fuerza base 0 para todas las fichas; el cañón suma +2 al atacar. No hay vanguardia. El empate elimina a ambas fichas.
 - **Poderes especiales** (`POWERS` en `game.js`): se eligen con la bandera de cada bando. Cada turno propio suma una carga. Fuego Victorioso mantiene el +3 y la aproximación de una casilla. Asalto Eléctrico requiere dos cargas y permite salto más ataque a distancia con +1. Escarcha Especial suma +1 y congela dos cartas rivales durante ese combate. Ningún cañón puede usar un poder.
 - Tres cartas en reserva por facción; dos activaciones por jugador en cada batalla. Invocar cañón transforma al instante la ficha que combate y suma +2. Combo de dos cartas idénticas: +1. Dos Golpes decisivos vencedores abren la fase `combo` para eliminar otra ficha (o pasar).
-- Rescates: inmediatos al llegar a una estrella rival, o guardados para usarlos desde el siguiente turno propio en cualquier casilla libre.
+- Rescates: inmediatos al llegar a una estrella rival o guardados para usarlos desde el siguiente turno propio. La ficha recuperada se coloca en una casilla libre de su propio color.
 - Fin: eliminación total, 12 rondas o 10 minutos (desempate por fichas, cartas activadas y cartas potentes). Las monedas (`COIN_REWARDS`) son solo marcador: no deciden la victoria.
 - Cualquier cambio de reglas va en una propuesta aparte, con pruebas en `game.test.js` y simulación IA contra IA.
 

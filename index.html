@@ -10,16 +10,16 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="assets/pwa/icon-192.png">
   <link rel="stylesheet" href="styles.css?v=065-preparacion">
-  <link rel="stylesheet" href="tutorial.css?v=052-progreso">
+  <link rel="stylesheet" href="tutorial.css?v=073-misiones">
   <link rel="stylesheet" href="online.css?v=071-cabecera">
-  <script defer src="game.js?v=061-combate"></script>
+  <script defer src="game.js?v=073-rescates"></script>
   <script defer src="ai.js?v=046-poderes"></script>
   <script defer src="assets/escenario/campo-andino-casillas.js?v=021-escenario27"></script>
   <script defer src="combat-fx.js?v=049-carga"></script>
   <script defer src="fx.js?v=051-musica"></script>
-  <script defer src="tutorial.js?v=052.1"></script>
+  <script defer src="tutorial.js?v=073-misiones"></script>
   <script defer src="online.js?v=065-preparacion"></script>
-  <script defer src="app.js?v=072-pwa"></script>
+  <script defer src="app.js?v=073-misiones"></script>
   <script defer src="pwa.js?v=1"></script>
 </head>
 <body>
@@ -195,10 +195,11 @@
     </div>
     <form method="dialog" class="dialog-actions"><button class="primary">Listo</button></form>
   </dialog>
-  <dialog id="rescue-dialog" class="rescue-dialog" aria-labelledby="rescue-title">
+  <dialog id="rescue-dialog" class="rescue-dialog" aria-labelledby="rescue-title" aria-describedby="rescue-hint">
     <h2 id="rescue-title">Recupera una ficha</h2>
+    <p id="rescue-hint"></p>
     <div id="rescue-pieces" class="rescue-pieces" role="group" aria-label="Fichas perdidas"></div>
-    <button id="rescue-save" type="button" class="secondary">Guardar</button>
+    <button id="rescue-save" type="button" class="secondary">Guardar estrella</button>
   </dialog>
   <dialog id="game-menu" aria-labelledby="game-menu-title">
     <h2 id="game-menu-title">Opciones de partida</h2>
@@ -358,7 +359,7 @@
       <p><b>Cartas:</b> tienes tres en reserva y activas hasta dos por combate. Dos iguales dan COMBO +1. Tu reserva permanece visible; toca una carta para ver su ilustración y efecto. Sobre el tablero se muestran las dos oportunidades de carta por bando y su fuerza acumulada; un pase aparece como Sin carta. Nunca se muestra la reserva rival. En partidas locales, entrega el dispositivo antes de revelar la reserva del siguiente jugador.</p>
       <p><b>Poderes:</b> consigues una carga al empezar cada turno propio. Con el medidor lleno, elige una ficha normal y pulsa el emblema. Fuego Victorioso (3 cargas) suma +3 de fuerza. Escarcha Especial (3 cargas) suma +1 y congela hasta dos cartas rivales durante el combate. Ambos permiten dar un paso para atacar a un enemigo a dos casillas. Asalto Eléctrico (2 cargas) suma +1. Elige una casilla libre a una o dos de distancia y luego un enemigo a una o dos casillas del destino. Desplazarte con un poder consume el movimiento del turno.</p>
       <p><b>Cañón:</b> Invocar cañón convierte tu ficha en cañón y suma +2. Si el cañón dispara y gana, puedes moverlo a una casilla libre vecina o usar el avance extra con otra ficha. Si todavía tienes el movimiento normal, puedes mover el cañón de nuevo ese turno.</p>
-      <p><b>Rescate:</b> Llega a una estrella enemiga para rescatar una ficha perdida en tu zona inicial o guarda la oportunidad. En un turno propio posterior, toca la estrella guardada y recupera una ficha en cualquier hexágono libre, sin gastar movimiento ni ataque.</p>
+      <p><b>Rescate:</b> Llega a una estrella del extremo rival para recuperar una ficha perdida o guarda la oportunidad para tu siguiente turno propio. En ambos casos, coloca la ficha en una casilla libre de tu color. Los Idealistas rescatan en las azules y los Realistas en las rojas. Usar la estrella guardada no gasta movimiento ni ataque.</p>
       <p><b>Monedas:</b> 10 por combate potente (fuerza final de 3 o más, poder especial o Golpe decisivo) y 20 por cada baja causada al ganar. No cambian el resultado de la partida.</p>
       <p><b>Victoria:</b> elimina todas las fichas rivales o conserva más al final de la ronda 12.</p>
       <p class="tutorial-demo"><a href="muestra.html">Ver ejemplos de combate</a></p>

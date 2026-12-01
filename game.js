@@ -138,7 +138,7 @@
     p.cell = cell;
     record(s, type, { side: p.side, piece: p.id, from, to: cell, text: p.id + ' avanza de ' + from + ' a ' + cell + '.' });
     if (STARS[p.side].includes(cell) && s.players[p.side].rescues &&
-        s.pieces.some(q => q.side === p.side && !q.cell) && ZONES[p.side].some(c => !occupant(s, c))) {
+        s.pieces.some(q => q.side === p.side && !q.cell) && freeRescueCells(s, p.side).length) {
       s.phase = 'rescue';
       s.rescue = { side: p.side, after, source: 'star' };
     } else continueAfterEntry(s, after);
@@ -163,10 +163,13 @@
   function availableSavedRescues(s, side) {
     return s.players[side].savedRescues.filter(availableAt => availableAt <= s.players[side].ownTurns).length;
   }
+  function freeRescueCells(s, side) {
+    return ZONES[side].filter(cell => !occupant(s, cell));
+  }
   function canUseSavedRescue(s, side = s.turn) {
     return s.phase === 'turn' && s.turn === side && availableSavedRescues(s, side) > 0 &&
       s.pieces.some(p => p.side === side && !p.cell) &&
-      Object.keys(CELLS).some(cell => !occupant(s, cell));
+      freeRescueCells(s, side).length > 0;
   }
   function startSavedRescue(s) {
     if (!canUseSavedRescue(s)) return false;
@@ -176,8 +179,7 @@
   }
   function rescueTargets(s) {
     if (s.phase !== 'rescue' || !s.rescue) return [];
-    const { side, source } = s.rescue;
-    return (source === 'saved' ? Object.keys(CELLS) : ZONES[side]).filter(cell => !occupant(s, cell));
+    return freeRescueCells(s, s.rescue.side);
   }
   function rescue(s, id, cell) {
     if (s.phase !== 'rescue') return false;
