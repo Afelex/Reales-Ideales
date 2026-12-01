@@ -480,26 +480,45 @@ function frostImpact(cell) {
     }, { height: ground.size * (.54 - edge * .12) + 'px', tilt: i * 13 + 'deg', delay: edge * 42 + 'ms' }, 990);
   }
 }
+// Carga previa de los poderes elementales (como la del Fuego): foco, ficha destacada y energía.
+const ELEMENT_CHARGE_MS = 1000;
 function elementalStrike(event) {
   const { color, glow } = powerStyles[event.powerId];
   spawn('fx-element-seal', cellPoint(event.powerId === 'electric' ? event.from : event.at), { color, glow }, 580);
   if (event.powerId === 'electric') {
-    later(75, () => electricArc(elementalContact(event.from), elementalContact(event.at)));
+    fx.play('zap');
+    later(75, () => {
+      electricArc(elementalContact(event.from), elementalContact(event.at));
+      cfx.electricJump(elementalContact(event.from), elementalContact(event.at));
+    });
     later(390, () => {
       const piece = displayedPiece(event.piece);
       if (piece) displayedPieces?.set(piece.id, { ...piece, cell: event.at });
       renderBoard();
       spawn('fx-element-seal', cellPoint(event.at), { color, glow }, 480);
       electricArc(elementalContact(event.at), elementalContact(event.targetCell));
+      const from = elementalContact(event.at), to = elementalContact(event.targetCell);
+      cfx.bolt(from, to, { color: 0x9fe8ff, width: 1.2 * Math.max(.6, (from?.size ?? 90) / 90), life: 320, forks: 3, jag: .16 });
     });
   } else {
-    later(150, () => frostShot(elementalContact(event.at), elementalContact(event.targetCell)));
+    fx.play('iceShot');
+    later(150, () => {
+      frostShot(elementalContact(event.at), elementalContact(event.targetCell));
+      cfx.frostTrail(elementalContact(event.at), elementalContact(event.targetCell), 540);
+    });
   }
   later(690, () => {
-    if (event.powerId === 'electric') electricImpact(event.targetCell);
-    else frostImpact(event.targetCell);
+    if (event.powerId === 'electric') {
+      electricImpact(event.targetCell);
+      cfx.electricImpact(elementalContact(event.targetCell));
+      fx.play('thunder');
+    } else {
+      frostImpact(event.targetCell);
+      cfx.frostImpact(elementalContact(event.targetCell));
+      fx.play('iceShatter');
+    }
+    shake(true);
     if (event.frozenCount) showHudNotice(event.frozenCount === 1 ? '1 carta congelada' : event.frozenCount + ' cartas congeladas');
-    shake();
   });
 }
 function specialCall(event) {
@@ -507,19 +526,24 @@ function specialCall(event) {
   const piece = displayedPiece(event.piece);
   const power = rules.POWERS[event.powerId];
   const style = powerStyles[event.powerId];
-  fx.play('special');
-  if (event.powerId !== 'fire') elementalStrike(event);
-  if (point && event.powerId === 'fire') {
-    spawn('fx-spotlight', { x: 0, y: 0, size: 0 }, { x: point.x + 'px', y: point.y + 'px', r: point.size * .7 + 'px' }, SPECIAL_MS);
-    spawn('fx-power-aura side-' + event.side, point, { color: style.color, glow: style.glow }, SPECIAL_MS);
-    if (piece) tokenClone(piece, tokenFrame(piece.cell), 'fx-hero', SPECIAL_MS);
+  const fire = event.powerId === 'fire';
+  // En los poderes elementales el foco y la ficha destacada duran solo la carga: luego llega el golpe.
+  const focusMs = fire ? SPECIAL_MS : ELEMENT_CHARGE_MS + 120;
+  fx.play(fire ? 'special' : event.powerId === 'electric' ? 'electricCharge' : 'frostCharge');
+  if (!fire) later(ELEMENT_CHARGE_MS, () => elementalStrike(event));
+  if (event.powerId === 'electric') cfx.electricCharge(point, ELEMENT_CHARGE_MS);
+  if (event.powerId === 'frost') cfx.frostCharge(point, ELEMENT_CHARGE_MS);
+  if (point) {
+    spawn('fx-spotlight', { x: 0, y: 0, size: 0 }, { x: point.x + 'px', y: point.y + 'px', r: point.size * .7 + 'px' }, focusMs);
+    spawn('fx-power-aura side-' + event.side, point, { color: style.color, glow: style.glow }, focusMs);
+    if (piece) tokenClone(piece, tokenFrame(event.powerId === 'electric' ? event.from : piece.cell), 'fx-hero', focusMs);
     if (!reducedMotion()) for (let i = 0; i < 26; i++) {
       const angle = Math.random() * Math.PI * 2;
       const reach = point.size * (1.2 + Math.random() * 1.6);
       spawn('fx-particle shape-' + style.shape, point, {
         dx: Math.cos(angle) * reach + 'px', dy: Math.sin(angle) * reach + 'px',
-        delay: Math.round(Math.random() * 700) + 'ms', color: style.color, glow: style.glow,
-      }, SPECIAL_MS);
+        delay: Math.round(Math.random() * (fire ? 700 : 400)) + 'ms', color: style.color, glow: style.glow,
+      }, focusMs);
     }
   }
   if (event.powerId === 'fire') {
@@ -804,7 +828,8 @@ function playEffects(events) {
     else effectFor(event);
     delay += event.type === 'battle'
       ? knockoutDuration(event) + (event.decisiveWin ? decisiveLead() : 0) + 60
-      : (fxDurations[event.type] ?? 0);
+      : event.type === 'special' && event.powerId !== 'fire' ? ELEMENT_CHARGE_MS + 1500
+        : (fxDurations[event.type] ?? 0);
   }
   return delay;
 }

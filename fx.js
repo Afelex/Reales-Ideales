@@ -246,6 +246,42 @@
       notes('triangle', [523, 784, 1047, 1568], 0.06, 0.7, 0.3, 0.2);
       tone('sine', 80, 40, 0.7, 0.4, 0.7);
     },
+    // Asalto Eléctrico: zumbido que sube con chispazos, salto y trueno.
+    electricCharge() {
+      tone('sawtooth', 60, 240, 0, 0.95, 0.08, 0.1);
+      tone('square', 120, 480, 0, 0.95, 0.035, 0.1);
+      for (let i = 0; i < 9; i++) noise(i * 0.1 + Math.random() * 0.04, 0.035, { peak: 0.22, filter: 'highpass', from: 3500, to: 6000, q: 0.7, attack: 0.002 });
+      noise(0.78, 0.3, { peak: 0.45, filter: 'bandpass', from: 900, to: 5000, q: 0.9, attack: 0.002 });
+      tone('sine', 90, 40, 0.8, 0.3, 0.6);
+    },
+    zap() {
+      noise(0, 0.18, { peak: 0.4, filter: 'bandpass', from: 5000, to: 1200, q: 1.2, attack: 0.002 });
+      tone('square', 1400, 300, 0, 0.16, 0.06, 0.002);
+    },
+    thunder() {
+      noise(0, 0.05, { peak: 0.6, filter: 'highpass', from: 4000, to: 2500, attack: 0.001 });
+      noise(0.02, 1.3, { peak: 0.75, filter: 'lowpass', from: 1800, to: 60, attack: 0.01 });
+      noise(0.25, 0.9, { peak: 0.35, filter: 'lowpass', from: 400, to: 50, attack: 0.1 });
+      tone('sine', 70, 30, 0, 0.9, 0.8);
+      for (let i = 0; i < 6; i++) noise(0.1 + i * 0.07, 0.03, { peak: 0.18, filter: 'highpass', from: 3000, to: 5000, attack: 0.002 });
+    },
+    // Escarcha Especial: viento helado con campanillas, disparo cristalino y estallido de hielo.
+    frostCharge() {
+      noise(0, 1, { peak: 0.22, filter: 'bandpass', from: 600, to: 2600, q: 2.5, attack: 0.4 });
+      notes('sine', [1568, 2093, 1760, 2349, 2637, 3136], 0.13, 0.05, 0.4, 0.09);
+      notes('triangle', [784, 1047], 0.3, 0.6, 0.5, 0.08);
+      tone('sine', 220, 110, 0.75, 0.4, 0.25);
+    },
+    iceShot() {
+      noise(0, 0.45, { peak: 0.3, filter: 'bandpass', from: 2500, to: 700, q: 2, attack: 0.05 });
+      notes('sine', [2637, 3136], 0.06, 0, 0.18, 0.08);
+    },
+    iceShatter() {
+      noise(0, 0.05, { peak: 0.55, filter: 'highpass', from: 5000, to: 3000, attack: 0.001 });
+      tone('sine', 110, 45, 0, 0.5, 0.6);
+      for (let i = 0; i < 12; i++) tone('triangle', 2000 + Math.random() * 2600, 1400 + Math.random() * 800, 0.02 + i * 0.03, 0.14, 0.07, 0.002);
+      noise(0.05, 0.9, { peak: 0.25, filter: 'bandpass', from: 3000, to: 900, q: 1.5, attack: 0.02 });
+    },
     // Ambos caen: dos explosiones encadenadas.
     draw() { sounds.explosion(); setTimeout(() => sounds.explosion(), 170); },
     move() {
