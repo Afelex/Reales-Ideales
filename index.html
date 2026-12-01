@@ -6,12 +6,12 @@
   <meta name="description" content="Reales Ideales, juego táctico para dos personas o contra la IA.">
   <meta name="theme-color" content="#172c46">
   <meta name="multiplayer-api" content="https://reales-ideales-production.up.railway.app">
-  <title>Reales Ideales · v0.54</title>
+  <title>Reales Ideales · v0.55</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="assets/pwa/icon-192.png">
   <link rel="stylesheet" href="styles.css?v=077-rangos">
   <link rel="stylesheet" href="tutorial.css?v=073-misiones">
-  <link rel="stylesheet" href="online.css?v=072-rangos">
+  <link rel="stylesheet" href="online.css?v=073-vs-ia-room">
   <script defer src="game.js?v=073-rescates"></script>
   <script defer src="ai.js?v=046-poderes"></script>
   <script defer src="assets/escenario/campo-andino-casillas.js?v=021-escenario27"></script>
@@ -19,7 +19,7 @@
   <script defer src="fx.js?v=076-elementos"></script>
   <script defer src="tutorial.js?v=073-misiones"></script>
   <script defer src="progression.js?v=001-rangos"></script>
-  <script defer src="online.js?v=066-rangos"></script>
+  <script defer src="online.js?v=067-vs-ia-room"></script>
   <script defer src="app.js?v=078-jugar-fix"></script>
   <script defer src="pwa.js?v=1"></script>
 </head>
@@ -296,6 +296,32 @@
           <form id="offline-match-form" hidden>
             <p id="offline-faction-note" class="loadout-faction-note" aria-live="polite" hidden></p>
             <div id="offline-rank-card" class="online-rank-display" hidden></div>
+            <div id="offline-ai-matchup" class="offline-ai-matchup" hidden>
+              <article id="offline-human-seat" class="online-seat" data-side="I" data-ready="false">
+                <img id="offline-human-avatar" src="assets/clay/fichas/idealista-mono.webp" alt="Kiki, mono idealista" width="96" height="96">
+                <h4>Tu equipo</h4>
+                <p id="offline-human-summary">Idealistas · Kiki</p>
+                <span class="offline-seat-state">Configura tu equipo</span>
+              </article>
+              <span class="offline-ai-versus" aria-hidden="true">VS</span>
+              <article id="offline-ai-seat" class="online-seat" data-side="R" data-ready="true">
+                <img id="offline-ai-avatar" src="assets/clay/fichas/realista-tigrillo.webp" alt="Tizón, tigrillo realista" width="96" height="96">
+                <h4>Rival · IA</h4>
+                <p id="offline-ai-summary">Realistas · Tizón</p>
+                <strong class="offline-ready-state" aria-label="La IA está siempre lista">¡LISTA!</strong>
+                <small id="offline-ai-power">Poder: Aleatorio</small>
+              </article>
+            </div>
+            <section id="offline-ai-rules" class="offline-ai-rules" hidden>
+              <label for="offline-power-rule">Modo de juego</label>
+              <select id="offline-power-rule" aria-describedby="offline-power-rule-note">
+                <option value="free">Elección libre</option>
+                <option value="random">Todos al azar</option>
+                <option value="fire">Solo Fuego Victorioso</option>
+              </select>
+              <p id="offline-power-rule-note" aria-live="polite">Elige tu poder; la IA recibirá uno al azar.</p>
+            </section>
+            <div id="offline-ai-loadout" class="lobby-loadout" hidden></div>
             <h4 id="offline-first-player" hidden>Jugador 1</h4>
             <div id="offline-loadout" class="lobby-loadout"></div>
             <section id="offline-second-player" aria-label="Jugador 2" hidden>
