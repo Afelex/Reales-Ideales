@@ -503,6 +503,9 @@
   gap: clamp(.28rem, 1.2vw, .55rem);
 }
 .loadout-faction-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.online-setup[data-mode="ai"] #offline-loadout .loadout-faction-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
 #online-lobby .loadout-faction-grid button {
   display: flex;
   align-items: center;
