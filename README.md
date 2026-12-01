@@ -10,6 +10,14 @@ Arrastra tu ficha a una casilla libre marcada para moverla o suéltala sobre una
 
 `game.js` contiene las reglas, `ai.js` decide las jugadas de la IA, `app.js` conecta las reglas con la interfaz y `fx.js` genera sonidos y música. La web se publica en GitHub Pages. Ejecuta `npm test` para comprobar el motor y las salas.
 
+## Instalar el juego
+
+En Chrome para Android, abre el enlace del juego y elige **Instalar aplicación** en el menú de Chrome o **Instalar juego** en las opciones del juego cuando Chrome ofrezca la instalación. Abre el juego desde su icono para iniciar en pantalla completa si el dispositivo admite el modo inmersivo. En una pestaña puedes activar **Pantalla completa** en las opciones del juego.
+
+Después de cargar el juego con conexión, puedes volver a abrirlo para jugar el tutorial, contra la IA o en el mismo dispositivo. En ese modo aparecen los fondos estáticos. Los vídeos, la música y el multijugador en línea usan la conexión.
+
+Al publicar cambios en los archivos del juego o en su arte, actualiza la versión de `cacheName` en `sw.js`. Si agregas recursos necesarios sin conexión, inclúyelos en `offlineFiles`. El navegador aplica el nuevo caché al cerrar las ventanas anteriores y volver a abrir el juego.
+
 ## Combate
 
 Pulsa **Combate → Crear partida** y elige cómo jugar en **Montañas del Duelo**.

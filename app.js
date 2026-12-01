@@ -789,11 +789,6 @@ function showPlayOptions(show) {
 }
 playMenu.addEventListener('click', () => {
   fx.music('menu');
-  if (document.fullscreenEnabled && !document.fullscreenElement) {
-    document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => {
-      // El menú sigue disponible si el navegador rechaza la solicitud.
-    });
-  }
   showPlayOptions(true);
   byId('help-button').focus({ preventScroll: true });
 });
@@ -801,19 +796,22 @@ const cover = byId('inicio');
 const coverVideo = byId('cover-video');
 const animatedCover = window.matchMedia('(orientation: portrait) and (prefers-reduced-motion: no-preference)');
 function syncCoverVideo() {
-  const enabled = settings.coverMotion === 'on' && animatedCover.matches && !saveData();
+  const enabled = settings.coverMotion === 'on' && animatedCover.matches && !saveData() && navigator.onLine;
   coverVideo.hidden = !enabled;
   if (!enabled || cover.hidden || document.hidden) {
     coverVideo.pause();
     return;
   }
   if (!coverVideo.hasAttribute('src')) coverVideo.src = coverVideo.dataset.src;
+  if (coverVideo.error) coverVideo.load();
   if (coverVideo.paused) coverVideo.play().catch(() => {});
 }
 coverVideo.addEventListener('playing', () => coverVideo.classList.add('ready'));
 coverVideo.addEventListener('error', () => coverVideo.classList.remove('ready'));
 animatedCover.addEventListener?.('change', syncCoverVideo);
 document.addEventListener('visibilitychange', syncCoverVideo);
+window.addEventListener('online', syncCoverVideo);
+window.addEventListener('offline', syncCoverVideo);
 const seats = [...document.querySelectorAll('.seat')];
 let handOwner = null;
 gameMenuButton.addEventListener('click', () => gameMenu.showModal());
@@ -1101,6 +1099,11 @@ function syncBoardVideo() {
     video.pause();
     return;
   }
+  if (!navigator.onLine) {
+    video.pause();
+    boardVideoHelp.hidden = true;
+    return;
+  }
   if (reducedMotion() && !boardVideoOverride) {
     video.pause();
     boardVideoStatus.textContent = 'Video en pausa por movimiento reducido.';
@@ -1108,11 +1111,12 @@ function syncBoardVideo() {
     return;
   }
   if (!video.hasAttribute('src')) video.src = video.dataset.src;
+  if (video.error) video.load();
   if (!video.paused) return;
   video.play().then(() => {
     if (video.isConnected) boardVideoHelp.hidden = true;
   }).catch(error => {
-    if (error.name === 'AbortError' || !video.isConnected || !game || document.hidden) return;
+    if (error.name === 'AbortError' || !video.isConnected || !game || document.hidden || !navigator.onLine) return;
     if (boardVideoHelp.hidden && !settingsDialog.open) showHudNotice('Video en pausa · Ajustes');
     boardVideoStatus.textContent = 'El video no pudo iniciarse.';
     boardVideoHelp.hidden = false;
@@ -1122,10 +1126,11 @@ byId('play-board-video').addEventListener('click', () => {
   const video = board.querySelector('.board-video');
   if (!game || !video) return;
   boardVideoOverride = true;
-  if (video.error) video.load();
   syncBoardVideo();
 });
 document.addEventListener('visibilitychange', syncBoardVideo);
+window.addEventListener('online', syncBoardVideo);
+window.addEventListener('offline', syncBoardVideo);
 motionPreference.addEventListener?.('change', () => {
   boardVideoOverride = false;
   syncBoardVideo();
