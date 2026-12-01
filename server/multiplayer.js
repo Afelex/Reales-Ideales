@@ -8,7 +8,10 @@ const progression = require('../progression');
 
 const SIDES = ['I', 'R'];
 const POWERS = Object.keys(rules.POWERS);
-const MATCH_MS = 10 * 60_000;
+const MODES = Object.keys(rules.MODES);
+const IDLE_START_MS = 120_000;
+const CONNECTED_MS = 15_000;
+const ROOM_CHAT = 40;
 const ABSENT_MS = 75_000;
 const DECISION_MS = { turn: 40_000, reveal: 20_000, bonus: 15_000, combo: 15_000, rescue: 15_000 };
 const MAX_ROOMS = 80;
@@ -20,8 +23,22 @@ const ROOM_CODE = /^[A-Z2-9]{5}$/;
 const FACTIONS = [...SIDES, 'coin'];
 const DEFAULT_ORIGINS = ['https://afelex.github.io', 'https://reales-ideales.afelx.chatgpt.site'];
 
-function removeWaitingPlayer(room, side) {
+function roomNote(room, text, time) {
+  room.messages.push({ system: true, text, sentAt: time });
+  if (room.messages.length > ROOM_CHAT) room.messages.shift();
+}
+
+function removeWaitingPlayer(room, side, time, reason = 'salió de la sala') {
+  const player = room.players[side];
+  if (player) roomNote(room, player.name + ' ' + reason + '.', time);
   delete room.players[side];
+  // Si sale el anfitrión, el jugador que queda hereda la sala.
+  const remainingPlayer = SIDES.map(key => room.players[key]).find(Boolean);
+  if (player?.host && remainingPlayer) {
+    remainingPlayer.host = true;
+    roomNote(room, remainingPlayer.name + ' es ahora el anfitrión.', time);
+  }
+  for (const other of Object.values(room.players)) other.ready = false;
   if (!room.factions) return;
   room.assignment = null;
   for (const player of Object.values(room.players)) Object.assign(player, { faction: null, ready: false });
@@ -48,21 +65,41 @@ function label(value, max) {
     : '';
 }
 
+function hostSide(room) {
+  return SIDES.find(side => room.players[side]?.host) ?? null;
+}
+
+function isConnected(player, now) {
+  return Boolean(player) && now - player.seenAt < CONNECTED_MS;
+}
+
+// Inicio automático: el anfitrión está listo y el invitado, conectado, no confirma durante 120 s.
+function autoStartAt(room, now) {
+  if (room.game) return null;
+  const host = room.players[hostSide(room)];
+  const guest = SIDES.map(side => room.players[side]).find(player => player && !player.host);
+  if (!host?.ready || !guest || guest.ready || !isConnected(guest, now) || !isConnected(host, now)) return null;
+  if (room.factions && !room.assignment) return null;
+  return Math.max(host.readyAt ?? 0, guest.activeAt ?? 0) + IDLE_START_MS;
+}
+
 function publicRoom(room, now) {
   return {
     code: room.code,
     name: room.name,
     arena: room.arena,
+    mode: room.mode,
     state: room.game ? (room.game.phase === 'end' ? 'finished' : 'playing') : 'waiting',
     players: SIDES.map(side => {
       const player = room.players[side];
       if (!player) return { side };
       const rank = progression.getProgress(player.xp);
       return {
-        side, name: player.name, ready: player.ready, character: player.character,
+        side, name: player.name, ready: player.ready, character: player.character, host: Boolean(player.host),
+        power: room.mode === 'no-specials' ? null : player.power,
         xp: rank.xp, level: rank.level, rank: rank.name, nextXp: rank.nextXp,
         remainingXp: rank.remaining, progressPercent: rank.progressPercent, isMax: rank.isMax,
-        connected: now - player.seenAt < 15_000,
+        connected: isConnected(player, now),
       };
     }),
   };
@@ -90,6 +127,9 @@ function snapshot(room, side, now, after = -1) {
     room: publicRoom(room, now), side, version: room.version, serverTime: now,
     choice: { character, power },
     ...(room.factions && { faction: { choice: room.players[side].faction, assignment: room.assignment } }),
+    host: Boolean(room.players[side].host),
+    autoStartAt: autoStartAt(room, now),
+    messages: room.messages.map(entry => ({ system: Boolean(entry.system), name: entry.name ?? null, text: entry.text })),
     startedAt: room.startedAt ?? null, deadline: room.deadline ?? null,
     decisionDeadline: room.decisionDeadline ?? null,
     game: room.game && room.version > after ? gameFor(room.game, side) : null,
@@ -108,21 +148,27 @@ function recordProgress(room, now, previousKey) {
     room.decisionDeadline = null;
     return;
   }
-  if (phaseKey(game) !== previousKey) room.decisionDeadline = now + DECISION_MS[game.phase];
+  const timed = rules.modeOf(game).decisionTimers;
+  if (!timed) room.decisionDeadline = null;
+  else if (phaseKey(game) !== previousKey) room.decisionDeadline = now + DECISION_MS[game.phase];
   const actions = rules.turnActions(game);
   room.advanceAt = game.phase === 'turn' && actions.move !== 'ready' && actions.attack !== 'ready'
     && !rules.canUseSavedRescue(game) ? now + 4_500 : null;
 }
 
-function begin(room, now) {
+function begin(room, now, automatic = false) {
+  if (room.game) return false;
   room.game = rules.makeGame({}, Object.fromEntries(SIDES.map(side => {
     const power = room.players[side].power;
     return [side, power === 'random' ? POWERS[randomInt(POWERS.length)] : power];
-  })));
+  })), room.mode);
   room.game.characters = Object.fromEntries(SIDES.map(side => [side, room.players[side].character]));
   room.startedAt = now;
-  room.deadline = now + MATCH_MS;
+  const { matchMs } = rules.modeOf(room.game);
+  room.deadline = matchMs == null ? null : now + matchMs;
+  roomNote(room, automatic ? 'El combate empezó automáticamente por inactividad del invitado.' : '¡¡¡Vamos!!! Empieza el combate.', now);
   recordProgress(room, now);
+  return true;
 }
 
 function applyAction(game, action) {
@@ -193,9 +239,15 @@ function createMultiplayerServer({ now = Date.now, origins = process.env.ALLOWED
     for (const [code, room] of rooms) {
       if (!room.game) {
         for (const side of SIDES) {
-          if (room.players[side] && time - room.players[side].seenAt >= ABSENT_MS) removeWaitingPlayer(room, side);
+          if (room.players[side] && time - room.players[side].seenAt >= ABSENT_MS) {
+            removeWaitingPlayer(room, side, time, 'perdió la conexión');
+          }
         }
         if (!SIDES.some(side => room.players[side])) rooms.delete(code);
+        else {
+          const startAt = autoStartAt(room, time);
+          if (startAt != null && time >= startAt) begin(room, time, true);
+        }
         continue;
       }
       if (room.finishedAt != null) {
@@ -208,9 +260,10 @@ function createMultiplayerServer({ now = Date.now, origins = process.env.ALLOWED
         continue;
       }
       const previousKey = phaseKey(room.game);
-      const changed = time >= room.deadline ? rules.finishOnTime(room.game)
+      const changed = room.deadline != null && time >= room.deadline ? rules.finishOnTime(room.game)
         : missing.length ? rules.forfeit(room.game, missing[0])
-          : (time >= room.decisionDeadline || (room.advanceAt != null && time >= room.advanceAt))
+          : ((room.decisionDeadline != null && time >= room.decisionDeadline)
+            || (room.advanceAt != null && time >= room.advanceAt))
             && skipDecision(room.game);
       if (changed) recordProgress(room, time, previousKey);
     }
@@ -222,8 +275,10 @@ function createMultiplayerServer({ now = Date.now, origins = process.env.ALLOWED
     room.players[side] = {
       name, token: randomBytes(24).toString('base64url'), ready: false, seenAt: time, faction: null,
       character: side === 'I' ? 'mono' : 'tigrillo', power: 'fire',
-      xp: progression.normalizeXp(body.xp),
+      xp: progression.normalizeXp(body.xp), host: !SIDES.some(key => room.players[key]),
+      joinedAt: time, activeAt: time, readyAt: null, lastMessage: null,
     };
+    roomNote(room, name + (room.players[side].host ? ' creó la sala.' : ' entró a la sala.'), time);
     return { ...snapshot(room, side, time), token: room.players[side].token };
   }
 
@@ -276,7 +331,8 @@ function createMultiplayerServer({ now = Date.now, origins = process.env.ALLOWED
         } while (rooms.has(code));
         const room = { code, name: label(data.name, 32) || 'Sala de ' + label(data.playerName, 20),
           arena: ARENAS.has(data.arena) ? data.arena : null, game: null, players: {}, version: 0,
-          factions: data.factions === true, assignment: null };
+          factions: data.factions === true, assignment: null, messages: [],
+          mode: MODES.includes(data.mode) ? data.mode : 'classic' };
         const result = addPlayer(room, 'I', data, time);
         rooms.set(code, room);
         return result;
@@ -302,7 +358,7 @@ function createMultiplayerServer({ now = Date.now, origins = process.env.ALLOWED
       return snapshot(room, side, time, url.searchParams.has('after') ? Number(url.searchParams.get('after')) : -1);
     }
     if (method === 'POST' && command === 'leave') {
-      if (!room.game) removeWaitingPlayer(room, side);
+      if (!room.game) removeWaitingPlayer(room, side, time);
       else if (rules.forfeit(room.game, side)) recordProgress(room, time);
       return { ok: true };
     }
@@ -310,6 +366,7 @@ function createMultiplayerServer({ now = Date.now, origins = process.env.ALLOWED
       if (!FACTIONS.includes(data.faction)) fail(400, 'Elige un bando válido.');
       if (!room.assignment) {
         player.faction = data.faction;
+        player.activeAt = time;
         assignFactions(room);
       }
       const assignedSide = SIDES.find(key => room.players[key] === player);
@@ -320,9 +377,53 @@ function createMultiplayerServer({ now = Date.now, origins = process.env.ALLOWED
         if (room.factions && !room.assignment) fail(409, 'Elige tu bando y espera a tu rival.');
         if (typeof data.ready !== 'boolean' || !rules.ROSTER[side].includes(data.character)
           || ![...POWERS, 'random'].includes(data.power)) fail(400, 'Elige un personaje y una bandera válidos.');
-        Object.assign(player, { ready: data.ready, character: data.character, power: data.power });
-        if (SIDES.every(key => room.players[key]?.ready)) begin(room, time);
+        Object.assign(player, { ready: data.ready, character: data.character, power: data.power,
+          activeAt: time, readyAt: data.ready ? time : null });
+        roomNote(room, player.name + (data.ready ? ' está ¡Listo!' : ' cambia su selección.'), time);
       }
+      return snapshot(room, side, time);
+    }
+    if (method === 'POST' && command === 'loadout') {
+      // Vista previa del personaje y del poder antes de confirmar; cuenta como actividad.
+      if (room.game) fail(409, 'La partida ya empezó.');
+      if (player.ready) fail(409, 'Cancela ¡Listo! para cambiar tu selección.');
+      if (!rules.ROSTER[side].includes(data.character) || ![...POWERS, 'random'].includes(data.power)) {
+        fail(400, 'Elige un personaje y una bandera válidos.');
+      }
+      Object.assign(player, { character: data.character, power: data.power, activeAt: time });
+      return snapshot(room, side, time);
+    }
+    if (method === 'POST' && command === 'mode') {
+      if (!player.host) fail(403, 'Solo el anfitrión puede cambiar el modo de juego.');
+      if (room.game) fail(409, 'La partida ya empezó.');
+      if (!MODES.includes(data.mode)) fail(400, 'Elige un modo de juego válido.');
+      if (room.mode !== data.mode) {
+        room.mode = data.mode;
+        const reset = SIDES.some(key => room.players[key]?.ready);
+        for (const key of SIDES) if (room.players[key]) Object.assign(room.players[key], { ready: false, readyAt: null });
+        roomNote(room, 'Modo de juego: ' + rules.MODES[data.mode].name + '.'
+          + (reset ? ' Confirmen de nuevo con ¡Listo!' : ''), time);
+      }
+      return snapshot(room, side, time);
+    }
+    if (method === 'POST' && command === 'start') {
+      if (!player.host) fail(403, 'Solo el anfitrión puede iniciar el combate.');
+      if (room.game) return snapshot(room, side, time);
+      if (!SIDES.every(key => room.players[key]?.ready)) fail(409, 'Ambos jugadores deben estar listos.');
+      if (!SIDES.every(key => isConnected(room.players[key], time))) fail(409, 'Tu rival está reconectando.');
+      begin(room, time);
+      return snapshot(room, side, time);
+    }
+    if (method === 'POST' && command === 'chat') {
+      const text = label(data.text, 140);
+      if (!text) fail(400, 'Escribe un mensaje.');
+      if (player.lastMessage != null && time - player.lastMessage < 1200) {
+        fail(429, 'Espera un momento antes de enviar otro mensaje.');
+      }
+      player.lastMessage = time;
+      player.activeAt = time;
+      room.messages.push({ name: player.name, text, sentAt: time });
+      if (room.messages.length > ROOM_CHAT) room.messages.shift();
       return snapshot(room, side, time);
     }
     if (method === 'POST' && command === 'action') {
