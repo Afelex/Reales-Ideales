@@ -614,3 +614,6 @@
 .online-shell:has(.online-room:not([hidden])) .online-banner { display: none; }
 .online-shell:has(.online-room:not([hidden])) .online-header { min-height: 0; }
 .online-shell:has(.online-room:not([hidden])) .online-mode-choices { display: none !important; }
+.online-players li .online-player-insignia { display: grid; place-items: center; flex: none; width: 1.28rem; height: 1.28rem; }
+.online-player-insignia .rank-badge-svg { width: 100%; height: 100%; }
+.online-players li .online-player-level { color: #ffdf83; font: 850 .65rem/1 system-ui,sans-serif; white-space: nowrap; }
