@@ -490,7 +490,6 @@ function elementalStrike(event) {
   later(690, () => {
     if (event.powerId === 'electric') electricImpact(event.targetCell);
     else frostImpact(event.targetCell);
-    numberAt(elementalContact(event.at), signed(rules.POWERS[event.powerId].bonus), 'up');
     if (event.frozenCount) showHudNotice(event.frozenCount === 1 ? '1 carta congelada' : event.frozenCount + ' cartas congeladas');
     shake();
   });
@@ -523,7 +522,10 @@ function specialCall(event) {
   const title = point && spawn('fx-power-name fx-power-local side-' + event.side,
     { ...point, x: Math.max(75, Math.min(window.innerWidth - 75, point.x)), y: point.y - point.size * .65 },
     { color: style.color, glow: style.glow }, SPECIAL_MS);
-  if (title) span(title, 'fx-power-title', event.power);
+  if (title) {
+    span(title, 'fx-power-title', event.power);
+    if (event.powerId !== 'fire') span(title, 'fx-element-bonus', signed(power.bonus) + ' de fuerza');
+  }
   if (event.powerId === 'fire') later(SPECIAL_MS * .55, shake);
 }
 function attackSequence(event) {

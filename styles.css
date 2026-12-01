@@ -2050,6 +2050,12 @@ dialog .dialog-actions > button:disabled {
   box-shadow: inset 0 0 6px #e2fdff, 0 0 5px #76d7fb;
 }
 /* Los poderes elementales iluminan casillas y fichas, sin destellos de pantalla. */
+.fx-element-bonus {
+  padding: .15rem .45rem; margin-top: -.15rem;
+  border: 1px solid var(--color); border-radius: .65rem;
+  color: var(--color); background: #142838;
+  font: 800 .7rem/1 system-ui, sans-serif;
+}
 .fx-element-seal {
   border: 2px solid var(--color);
   box-shadow: 0 0 12px var(--glow), inset 0 0 16px var(--glow);
