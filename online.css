@@ -46,6 +46,14 @@
   white-space: nowrap;
 }
 .online-header { position: relative; flex: none; }
+.online-header::after {
+  content: '';
+  display: block;
+  height: clamp(10px, 2.9vw, 16px);
+  border-block: 1px solid #e8b568;
+  background: #7e3e2c url("assets/lobby/tejido.webp") repeat-x center / auto 100%;
+  box-shadow: 0 2px 4px #44211965;
+}
 .online-banner { display: block; width: 100%; height: auto; }
 #online-lobby button {
   min-width: 0;
@@ -178,44 +186,42 @@
 }
 #online-room-count:empty { display: none; }
 .online-filters, .online-main-actions {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: .4rem;
 }
-#online-lobby .online-main-actions button {
-  min-height: clamp(48px, 6.7dvh, 3.4rem);
-  padding-inline: 11%;
-  font-size: clamp(.8rem, 3.55vw, 1.05rem);
+#online-lobby :is(.online-main-actions, .online-filters, .online-chat) button {
+  --button-edge: 1.45rem;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  max-width: 100%;
+  padding: .35rem var(--button-edge);
+  border: 0 solid transparent;
+  border-image: var(--lobby-button) 52 106 fill / .85rem var(--button-edge) stretch;
+  background: none;
+  box-shadow: none;
+  filter: drop-shadow(0 2px 2px #32180c73);
+  text-align: center;
   text-wrap: balance;
+  text-shadow: 0 1px 2px #2a140d;
+}
+#online-lobby .online-main-actions button {
+  font-size: clamp(.8rem, 3.5vw, 1rem);
 }
 #online-lobby .online-main-actions button:disabled {
   opacity: 1;
-  filter: none;
-  border: 1px solid #af9da9;
-  border-radius: 1rem;
-  background: linear-gradient(#655e70e6, #474351f0),
-    #554d62 url("assets/ui/floral/textura-azul.webp") center / cover no-repeat;
-  box-shadow: inset 0 1px 1px #f1dde438;
-  color: #f0e2e7;
-  text-shadow: none;
-}
-.online-filters {
-  gap: .25rem;
-  padding: .2rem;
-  border: 1px solid #bb8559;
-  border-radius: .8rem;
-  background: #42251d;
+  filter: saturate(.27) brightness(.88) drop-shadow(0 2px 2px #32180c73);
 }
 #online-lobby .online-filters button {
-  border: 0;
-  border-radius: .55rem;
+  --lobby-button: url("assets/ui/floral/filtro-normal.webp");
   font-size: clamp(.8rem, 3.35vw, .96rem);
-  background: #60392c;
-  box-shadow: none;
 }
 #online-lobby .online-filters [aria-pressed="true"] {
-  background: #f3d3a1;
+  --lobby-button: url("assets/ui/floral/filtro-activo.webp");
   color: #3b2418;
+  text-shadow: none;
 }
 .online-room-grid {
   max-height: clamp(7.5rem, 24dvh, 15rem);
@@ -266,19 +272,17 @@
   gap: var(--directory-gap);
 }
 .online-chat, .online-players {
-  padding: clamp(.55rem, 2vw, .88rem);
+  padding: clamp(.64rem, 2.1vw, .92rem);
   min-width: 0;
   display: flex;
   flex-direction: column;
-  border: 1px solid #e6ac68;
-  border-radius: .9rem;
-  box-shadow: inset 0 1px 1px #ffe3aa65, 0 3px 6px #49281870;
+  border: 0 solid transparent;
 }
 .online-chat {
-  background: linear-gradient(#4c24154d, #4c241590), var(--lobby-brown);
+  border-image: url("assets/ui/floral/sala-terracota.webp") 70 fill / 16px stretch;
 }
 .online-players {
-  background: var(--lobby-blue);
+  border-image: url("assets/ui/floral/sala-azul.webp") 62 110 82 fill / 15px 22px 21px stretch;
 }
 #online-lobby .online-social h3 {
   padding: .08rem .12rem .4rem;
@@ -301,16 +305,19 @@
 .online-players li img { width: 26px; height: 26px; border-radius: 50%; }
 .online-players li:has(img)::after { content: ''; width: .46rem; height: .46rem; border-radius: 100%; background: #9bd75f; margin-left: auto; flex: none; }
 #online-chat-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .25rem; }
-#online-lobby #online-chat-form button {
-  padding-inline: .49rem;
-  border: 1px solid #abd0b8;
-  border-radius: .55rem;
-  background: linear-gradient(#267969, #17534b);
-  filter: none;
+#online-lobby .online-chat .online-send {
+  --button-edge: 1.12rem;
   font-size: .74rem;
-  text-shadow: none;
 }
 #online-lobby #online-chat-message { padding-inline: .38rem; font-size: .86rem; }
+@media (max-width: 345px) {
+  #online-chat-form { grid-template-columns: minmax(0, 1fr); }
+  #online-chat-form button { justify-self: end; }
+}
+@media (max-width: 345px) and (max-height: 620px) {
+  .online-directory { --directory-gap: .42rem; }
+  .online-social { --chat-log-height: 2.65rem; }
+}
 .online-dock {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr)) minmax(0, 1.35fr);
