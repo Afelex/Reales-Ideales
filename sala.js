@@ -62,12 +62,11 @@ window.RealesIdealesSala = function createSala({
     }
     node.querySelector('.wr-level').textContent = rank ? 'Nvl. ' + rank.level : '';
     node.querySelector('.wr-rank').textContent = player.ai ? 'Rival automático'
-      : player.empty ? 'Plaza libre' : rank?.name ?? '';
+      : player.empty ? 'Plaza libre' : (rank?.name ?? '') + (player.host && view.kind !== 'ai' ? ' · Anfitrión' : '');
     const bar = node.querySelector('.wr-xpbar');
     bar.hidden = !rank;
     fillXpBar(bar, rank);
     node.querySelector('.wr-name-text').textContent = player.empty ? 'Esperando rival…' : player.name;
-    node.querySelector('.wr-host-tag').hidden = !player.host || view.kind === 'ai';
 
     const hero = node.querySelector('.wr-hero');
     const art = node.querySelector('.wr-hero-art');

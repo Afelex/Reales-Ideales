@@ -2,12 +2,12 @@
 
 const scope = new URL(self.registration.scope);
 const cachePrefix = 'reales-ideales:' + scope.href + ':';
-const cacheName = cachePrefix + 'v8';
+const cacheName = cachePrefix + 'v9';
 const entry = new URL('./', scope).href;
 
 const shell = [
   './', 'manifest.webmanifest', 'pwa.js', 'app.js', 'game.js', 'ai.js', 'combat-fx.js',
-  'fx.js', 'tutorial.js', 'progression.js', 'online.js', 'styles.css', 'online.css', 'tutorial.css',
+  'fx.js', 'tutorial.js', 'progression.js', 'sala.js', 'online.js', 'styles.css', 'online.css', 'sala.css', 'tutorial.css',
 ];
 const art = (folder, names, extension = 'webp') => names.map(name => `assets/${folder}/${name}.${extension}`);
 const animals = ['cuy', 'gallo', 'gato', 'guacamayo', 'llama', 'mono', 'rana', 'tigrillo'];
@@ -22,6 +22,7 @@ const offlineFiles = new Set([
   ...art('escenario', ['campo-andino-fondo', 'campo-andino-poster']),
   ...art('lobby', ['cabecera-cielo', 'llama', 'otorongo', 'plaza-andina', 'tejido']),
   ...art('poderes', ['electric', 'fire', 'frost', 'random']),
+  ...art('sala', ['cordon-tejido', 'esquina-dorada', 'fondo-pastel', 'idealista-llama', 'realista-cuy']),
   ...art('ui', ['boton-dorado']),
   ...art('ui/floral', ['conejo-amigos', 'conejo-avatar', 'conejo-clasificacion', 'conejo-logros', 'conejo-reportar',
     'conejo-salir', 'filtro-activo', 'filtro-normal', 'flores-titulo', 'inicio-combate', 'inicio-opciones', 'inicio-tutorial',

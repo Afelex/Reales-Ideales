@@ -13,9 +13,11 @@ Arrastra tu ficha a una casilla libre marcada para moverla o suéltala sobre una
 
 ## Progresión militar
 
-El perfil del jugador progresa por 20 grados, desde **Recluta** hasta **Gran Mariscal**. Cada combate contra la IA o en línea concede 30 XP por victoria, 25 XP por empate y 20 XP por derrota. Abandonar no concede experiencia. El nivel, la insignia vectorial y la barra hacia el siguiente grado aparecen en la preparación y al finalizar el combate.
+El perfil del jugador progresa por 20 grados, desde **Recluta** hasta **Gran Mariscal** (`RANKS` en `progression.js`; para añadir grados basta con ampliar la lista y `badgeSvg`). Cada combate contra la IA o en línea concede 30 XP por victoria, 25 XP por empate y 20 XP por derrota. Abandonar, el tutorial y abrir o salir de una sala no conceden experiencia. Los grados no dan ventajas en combate.
 
-La experiencia se guarda en el navegador del jugador (localStorage, clave `reales-ideales-progresion-v1`). En las salas en línea el cliente comparte su nivel y experiencia para mostrarlos al rival. Esta versión no sincroniza perfiles entre dispositivos ni valida progresión mediante una cuenta central.
+La pantalla final muestra el resultado, tu personaje, la insignia, el nivel, la experiencia ganada y una barra animada desde el grado actual hasta el siguiente, con lo que falta para ascender. Al subir de nivel aparece **¡ASCENSO MILITAR!** con el paso de la insignia anterior a la nueva.
+
+La experiencia se guarda en el navegador del jugador (localStorage, clave `reales-ideales-progresion-v1`). En las salas en línea el cliente comparte su nivel y experiencia para mostrarlos al rival. Cada partida tiene un identificador (en línea, el código de sala y la hora de inicio) que se guarda en `processedMatches`, así una recarga o una reconexión no suma la experiencia dos veces. Las actualizaciones de la app no borran esa clave. Esta versión no sincroniza perfiles entre dispositivos ni valida la progresión con cuentas: el servidor solo limita el valor que se muestra al rival. La lectura y escritura del perfil está aislada en `readProgressProfile()`/`writeProgressProfile()` de `app.js` para sustituirla por una cuenta central más adelante.
 
 ## Instalar el juego
 
@@ -29,10 +31,18 @@ Al publicar cambios en los archivos del juego o en su arte, actualiza la versió
 
 ## Combate
 
-Pulsa **Combate → Crear partida** y elige cómo jugar en **Montañas del Duelo**.
+Pulsa **Combate → Crear partida** y elige **Contra la IA** o **Contra otro jugador**. Ambas opciones abren la misma **sala de espera** de Montañas del Duelo (`sala.js`, `sala.css`), diseñada en vertical:
 
-- **Contra la IA** abre la selección de personaje y bandera. Pulsa **Empezar** para enfrentarte a la IA en tu dispositivo.
-- **Contra otro jugador** te permite escribir tu nombre y crear una sala 1 vs 1. Tu rival puede seleccionar la tarjeta en **Salas** y pulsar **Entrar a la sala**, o usar la invitación. El duelo empieza cuando ambos eligen personaje y bandera y pulsan **Estoy listo**.
+- **Participantes:** placa con nombre, nivel, insignia, grado y barra de experiencia; personaje de cuerpo completo (llama idealista y cuy realista aprobados; el resto usa su retrato), bandera del bando, poder elegido y estado **Preparando** o **¡Listo!**. Al tocar tu personaje aparece **Cambiar**, que abre el selector de personaje y bando.
+- **Mapa:** Montañas del Duelo, el único escenario jugable.
+- **Modo de juego** (uno a la vez; solo lo elige el anfitrión): **Clásico** (poderes, 10 minutos y relojes de decisión), **No Especiales** (sin poderes para ningún bando, tampoco la IA), **No Tiempo** (sin reloj general ni relojes de decisión; se mantienen las 12 rondas de la mesa) y **Muerte súbita de 1 minuto** (60 s con reloj visible y el desempate habitual). Los modos viven en `MODES` de `game.js`.
+- **Botones:** Cambiar personaje, **Especial** (Fuego Victorioso, Asalto Eléctrico, Escarcha Especial o Aleatorio; desactivado en No Especiales) y **Empezar**, que pasa a **¡Listo!** en verde. Pulsar ¡Listo! cancela la confirmación.
+- **¡¡¡Vamos!!!** aparece en el centro cuando ambos están listos. Solo el anfitrión puede pulsarlo.
+- **Chat** con mensajes de los jugadores y avisos del sistema, y barra inferior con el próximo grado y el botón de salida.
+
+**Contra la IA:** el jugador es el anfitrión, elige bando, personaje, poder y modo; la IA ocupa el bando contrario, con su personaje aprobado y un poder al azar permitido, y siempre está ¡Lista! Funciona sin Railway.
+
+**Contra otro jugador:** con un nombre guardado la sala se crea al instante; si no, se pide el nombre. El rival entra desde **Salas** o con la invitación. Railway valida en el servidor que solo el anfitrión cambie el modo y pulse ¡¡¡Vamos!!!; si el modo cambia, ambos deben confirmar de nuevo. Si el anfitrión está listo y el invitado, conectado, no confirma en **120 segundos**, la partida empieza sola con valores válidos por defecto; la cuenta regresiva se muestra en la sala. Las consultas automáticas no cuentan como actividad, y no hay inicio automático con una plaza vacía ni con el invitado desconectado.
 
 En el menú de tres rayas puedes editar tu perfil, entrar con un código o jugar en el mismo dispositivo. El chat y la lista de conectados usan el nombre y el avatar del perfil.
 
@@ -56,7 +66,7 @@ En móvil vertical la partida ocupa **una sola pantalla, sin desplazamientos**: 
 - **Opciones.** Montañas del Duelo y Plaza están disponibles para la práctica y el juego local. El navegador guarda las preferencias de escenario, música, efectos, temporizador y velocidad de animación.
 - **Legibilidad:** ningún texto del HUD baja de unos 12 px en móvil; la línea de estado admite dos líneas.
 
-En escritorio y en horizontal, el escenario se muestra en una columna central con el HUD alrededor. Verificación recomendada: **360×640**, **390×844**, **412×915**, **850×384** y **1366×768**. Comprobar que las 27 casillas responden, que nada se desplaza ni tapa fichas, la privacidad de las cartas en modo local, el combate completo, los rescates, los poderes especiales, el fin por tiempo y la exportación JSON.
+En escritorio y en horizontal, el escenario se muestra en una columna central con el HUD alrededor. Verificación recomendada: **360×640**, **390×844**, **412×915**, **850×384** y **1366×768**. Comprobar que las 27 casillas responden, que nada se desplaza ni tapa fichas, la privacidad de las cartas en modo local, el combate completo, los rescates, los poderes especiales y el fin por tiempo. La exportación JSON es una herramienta de diagnóstico: aparece en el Registro solo al abrir el juego con `?diagnostico`.
 
 ## Identidad visual
 
@@ -128,7 +138,7 @@ Al entrar en una estrella del extremo rival, puedes gastar un marcador y colocar
 
 Si un bando se queda sin fichas, gana el otro de inmediato. Si ambos pierden su última ficha en el mismo combate, empatan. Un cañón cuenta como una ficha.
 
-La partida dura como máximo **10 minutos** (reloj «Faltan» junto a la llama) o **12 rondas**, lo que llegue antes.
+La partida dura como máximo **10 minutos** (reloj «Faltan» junto a la llama) o **12 rondas**, lo que llegue antes. En el juego digital, **No Tiempo** quita el límite de minutos y **Muerte súbita** lo reduce a 1 minuto.
 - **Al cumplirse los 10 minutos** suena el cañón y se decide, en este orden: más fichas en el tablero, más cartas activadas y más cartas potentes activadas (Refuerzo mayor, Golpe decisivo e Invocar cañón). Si todo coincide, es empate.
 - **Al acabar la ronda 12** gana quien tenga más fichas; con el mismo número, empate.
 

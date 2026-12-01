@@ -16,6 +16,7 @@ Lee [el reglamento y la guía de ejecución](README.md) antes de editar. Este re
 - Tres cartas en reserva por facción; dos activaciones por jugador en cada batalla. Invocar cañón transforma al instante la ficha que combate y suma +2. Combo de dos cartas idénticas: +1. Dos Golpes decisivos vencedores abren la fase `combo` para eliminar otra ficha (o pasar).
 - Rescates: inmediatos al llegar a una estrella rival o guardados para usarlos desde el siguiente turno propio. La ficha recuperada se coloca en una casilla libre de su propio color.
 - Fin: eliminación total, 12 rondas o 10 minutos (desempate por fichas, cartas activadas y cartas potentes). Las monedas (`COIN_REWARDS`) son solo marcador: no deciden la victoria.
+- **Modos de combate** (`MODES` en `game.js`, `state.mode`): Clásico, No Especiales (sin poderes ni cargas, también la IA), No Tiempo (sin reloj general ni relojes de decisión; se mantienen las 12 rondas) y Muerte súbita de 1 minuto. El servidor y `app.js` leen `matchMs` y `decisionTimers` del modo.
 - Cualquier cambio de reglas va en una propuesta aparte, con pruebas en `game.test.js` y simulación IA contra IA.
 
 ## Interfaz y GitHub Pages
@@ -28,6 +29,7 @@ Lee [el reglamento y la guía de ejecución](README.md) antes de editar. Este re
 - El ataque empieza al elegir un objetivo. Los avisos de turno, defensa y resultado viven en el HUD. `fxBusy` y `busy()` coordinan animaciones, velocidad y temporizador. Las partículas viven en `combat-fx.js` (PixiJS, `assets/vendor/`) y se llaman desde `effectFor()` con coordenadas de `cellPoint()`. Usar texturas generadas por código permite abrir `file://`. Las cartas se presentan con `cardThrow()` y los números aparecen junto a la ficha afectada.
 - La clase `body.playing` activa el layout `100dvh`; todo el scroll de historial/ayuda queda dentro de sus paneles y el de acciones dentro del dock.
 - Los cambios visuales no alteran `game.js`, `ai.js` ni sus pruebas; no confundir un cambio de interfaz con uno de mecánicas.
+- Sala de espera (`sala.js`, `sala.css`, `#war-room`): la misma para Contra la IA y en línea. Solo el anfitrión cambia el modo y pulsa ¡¡¡Vamos!!!; el servidor lo valida, igual que el inicio automático tras 120 s de inactividad del invitado. No reutilizar las clases `.blue`/`.red` del HUD (tienen `grid-area`).
 - Partir siempre de la última versión de `main`: este repositorio lo editan varios asistentes.
 - Subir el sufijo `?v=` de los archivos en `index.html` en cada entrega para que el navegador no use versiones guardadas.
 - Asegurar que la app siga compatible con publicación automática en `https://afelex.github.io/Reales-Ideales/`.

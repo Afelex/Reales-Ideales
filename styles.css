@@ -2882,3 +2882,17 @@ body.playing .controls > .saved-rescue-button:not([hidden]) {
   .rank-up-title, .rank-up-badges .new, .end-progress-hero .rank-insignia.promoted { animation: none; }
   .end-progress-bar > span { transition: none; }
 }
+
+/* Modos de combate en la partida. */
+.special-fire[data-banned="true"] { filter: grayscale(1) brightness(.85); }
+.special-fire[data-banned="true"]::after {
+  content: ''; position: absolute; inset: 8%;
+  border: 3px solid #e0302a; border-radius: 50%;
+  background: linear-gradient(45deg, transparent 45%, #e0302a 45% 55%, transparent 55%);
+  pointer-events: none;
+}
+.match-clock.sudden { border-color: #ff5a3c; box-shadow: 0 0 0 3px #ff5a3c66, 0 4px 10px #0006; }
+.match-clock.sudden .clock-label { color: #ffd0c4; }
+.match-clock.sudden .clock-value { color: #fff; font-size: 1.25em; animation: sudden-pulse 1s ease-in-out infinite; }
+@keyframes sudden-pulse { 50% { transform: scale(1.08); color: #ffd25a; } }
+@media (prefers-reduced-motion: reduce) { .match-clock.sudden .clock-value { animation: none; } }

@@ -1,6 +1,6 @@
 /* === Sala de espera de combate (Contra la IA y Contra otro jugador) ===
    Diseño vertical 9:16 de plastilina: participantes, mapa, modos, acciones, chat y grado. */
-#online-lobby[data-view="sala"] { background: #f6d8c2 url("assets/sala/fondo-pastel.webp") center / cover no-repeat; }
+#online-lobby[data-view="sala"] { background: #f6d8c2 url("assets/sala/fondo-pastel.webp") center top / cover no-repeat; }
 #online-lobby[data-view="sala"] .online-header,
 #online-lobby[data-view="sala"] .online-status { display: none; }
 #online-lobby[data-view="sala"] .online-plaza { background: none; }

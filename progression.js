@@ -128,9 +128,12 @@
     }).join(' ');
   }
 
+  // Cada insignia usa ids propios: si se repitieran, una copia oculta dejaría sin degradado a las demás.
+  let badgeCount = 0;
   function badgeSvg(level) {
     const rank = Math.max(1, Math.min(20, Math.floor(Number(level) || 1)));
-    const gold = 'url(#rank-gold-' + rank + ')';
+    const uid = rank + '-' + (++badgeCount).toString(36);
+    const gold = 'url(#rank-gold-' + uid + ')';
     let mark = '';
 
     if (rank <= 5) {
@@ -177,12 +180,12 @@
     }
 
     return '<svg class="rank-badge-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" aria-hidden="true">'
-      + '<defs><linearGradient id="rank-shield-' + rank + '" x1="0" y1="0" x2="1" y2="1">'
+      + '<defs><linearGradient id="rank-shield-' + uid + '" x1="0" y1="0" x2="1" y2="1">'
       + '<stop stop-color="#477db1"/><stop offset=".55" stop-color="#183d68"/><stop offset="1" stop-color="#10243f"/>'
-      + '</linearGradient><linearGradient id="rank-gold-' + rank + '" x1="0" y1="0" x2="0" y2="1">'
+      + '</linearGradient><linearGradient id="rank-gold-' + uid + '" x1="0" y1="0" x2="0" y2="1">'
       + '<stop stop-color="#fff1a8"/><stop offset=".45" stop-color="#f8c64d"/><stop offset="1" stop-color="#a85c13"/>'
       + '</linearGradient></defs>'
-      + '<path d="M32 3 L54 12 L52 37 Q49 51 32 61 Q15 51 12 37 L10 12 Z" fill="url(#rank-shield-' + rank
+      + '<path d="M32 3 L54 12 L52 37 Q49 51 32 61 Q15 51 12 37 L10 12 Z" fill="url(#rank-shield-' + uid
       + ')" stroke="' + gold + '" stroke-width="4" stroke-linejoin="round"/>'
       + '<path d="M32 8 L49 15 L47.5 36 Q45 47 32 55 Q19 47 16.5 36 L15 15 Z" fill="none" stroke="#fff3c4" stroke-opacity=".36" stroke-width="1.4"/>'
       + '<path d="M17 13 L32 7 L47 13" fill="none" stroke="#ffffff" stroke-opacity=".42" stroke-width="1.8" stroke-linecap="round"/>'
