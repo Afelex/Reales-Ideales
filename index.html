@@ -4,8 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="description" content="Reales Ideales, juego táctico para dos personas o contra la IA.">
+  <meta name="theme-color" content="#172c46">
   <meta name="multiplayer-api" content="https://reales-ideales-production.up.railway.app">
   <title>Reales Ideales · v0.52</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="assets/pwa/icon-192.png">
   <link rel="stylesheet" href="styles.css?v=065-preparacion">
   <link rel="stylesheet" href="tutorial.css?v=052-progreso">
   <link rel="stylesheet" href="online.css?v=071-cabecera">
@@ -16,7 +19,8 @@
   <script defer src="fx.js?v=051-musica"></script>
   <script defer src="tutorial.js?v=052.1"></script>
   <script defer src="online.js?v=065-preparacion"></script>
-  <script defer src="app.js?v=067-pantalla-completa"></script>
+  <script defer src="app.js?v=072-pwa"></script>
+  <script defer src="pwa.js?v=1"></script>
 </head>
 <body>
   <section id="inicio" class="cover" aria-labelledby="cover-title">
@@ -405,6 +409,10 @@
         <label><input type="radio" name="speed" value="1"> Normal</label><label><input type="radio" name="speed" value="1.8"> Rápida</label></fieldset>
       <fieldset id="cover-motion-setting"><legend>Animación de portada</legend>
         <label><input type="radio" name="coverMotion" value="on"> Sí</label><label><input type="radio" name="coverMotion" value="off"> No</label></fieldset>
+      <div id="app-actions" class="dialog-actions" hidden>
+        <button id="install-game" class="secondary" type="button" hidden>Instalar juego</button>
+        <button id="toggle-fullscreen" class="secondary" type="button" hidden>Pantalla completa</button>
+      </div>
       <div class="dialog-actions"><button class="primary" value="ok">Listo</button></div>
     </form>
   </dialog>
