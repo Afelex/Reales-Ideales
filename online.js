@@ -2,7 +2,8 @@
 
 const progression = window.RealesIdealesProgression;
 
-window.RealesIdealesOnline = function createOnline({ characterArt, characterName, sides, onMatch, onNotice, onLost, createLoadout, onOffline, onPrepare, onSettings, getProgressProfile }) {
+window.RealesIdealesOnline = function createOnline({ characterArt, heroArt, powerArt, characterName, sides, roster, powers, modes, defaultCharacter,
+  onMatch, onNotice, onLost, createLoadout, onOffline, onPrepare, onSettings, getProgressProfile }) {
   const byId = id => document.getElementById(id);
   const lobby = byId('online-lobby');
   const directory = byId('online-directory');
@@ -13,7 +14,6 @@ window.RealesIdealesOnline = function createOnline({ characterArt, characterName
   const arenaPoster = modeChoices.querySelector('img').getAttribute('src');
   const createForm = byId('online-create-form');
   const offlineForm = byId('offline-match-form');
-  const roomForm = byId('room-match-form');
   const setupTitle = byId('online-setup-title');
   const joinForm = byId('online-join-form');
   const joinConfirm = byId('online-join-confirm');
@@ -26,13 +26,11 @@ window.RealesIdealesOnline = function createOnline({ characterArt, characterName
   const chatLog = byId('online-chat-log');
   const playersList = byId('online-players-list');
   const lobbySession = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join('');
-  const roomPanel = byId('online-room');
+  const roomPanel = byId('war-room');
   const nameInput = byId('online-name');
   const codeInput = byId('online-code');
-  const ready = byId('online-ready');
   const status = byId('online-status');
   const roomsNode = byId('online-rooms');
-  const offlineRankCard = byId('offline-rank-card');
   const profileRankCard = byId('online-profile-rank');
   const api = /^https?:$/.test(location.protocol) && ['localhost', '127.0.0.1'].includes(location.hostname)
     ? 'http://' + location.hostname + ':8080'
@@ -54,13 +52,19 @@ window.RealesIdealesOnline = function createOnline({ characterArt, characterName
   let offlineReturn = '';
   let createFaction = 'I';
   let offlineSide = 'I';
+  let aiRoom = null;
+  let preview = null;
+  let previewTimer = null;
+  let serverOffset = 0;
+  let localNotice = '';
   let lobbyFocus = null;
   let socialSignature = '';
   let sendingChat = false;
   let directorySignature = '';
-  let seatsSignature = '';
   let disconnected = false;
   let rivalMissing = false;
+  let roomMessages = [];
+  let snapshotAutoStart = null;
 
   let savedName = '';
   let savedAvatar = 'otorongo';
@@ -71,71 +75,178 @@ window.RealesIdealesOnline = function createOnline({ characterArt, characterName
   nameInput.value = savedName;
   avatar.value = savedAvatar;
 
-  const createPicker = createLoadout(byId('create-loadout'), { onFaction: faction => {
-    createFaction = faction;
-    createPicker.render({ side: faction === 'R' ? 'R' : 'I', faction });
-  } });
-  const offlinePicker = createLoadout(byId('offline-loadout'), {
-    onFaction: selectOfflineFaction,
-    onChange: renderOfflineMatchup,
-  });
+  try { createFaction = localStorage.getItem(nameKey + '-bando') === 'R' ? 'R' : 'I'; } catch { /* sin almacenamiento */ }
+  const offlinePicker = createLoadout(byId('offline-loadout'), { onFaction: selectOfflineFaction });
   const offlineRivalPicker = createLoadout(byId('offline-rival-loadout'));
-  const offlineAiPicker = createLoadout(byId('offline-ai-loadout'));
-  const roomPicker = createLoadout(byId('room-loadout'), {
-    onFaction: faction => updateRoom('faction', { faction }),
-    onChange: loadout => { if (seat) rememberSeat({ ...seat, loadout }); },
-  });
   const offlineNote = byId('offline-faction-note');
-  const offlinePowerRule = byId('offline-power-rule');
-  const offlinePowerNote = byId('offline-power-rule-note');
-  const offlinePowerOptions = byId('offline-loadout').querySelector('.loadout-powers');
-  const offlineCoinButton = byId('offline-loadout').querySelector('[data-faction="coin"]');
   function opposite(side) { return side === 'I' ? 'R' : 'I'; }
-  function renderOfflineMatchup() {
-    if (setupMode !== 'ai') return;
-    const aiSide = opposite(offlineSide);
-    const player = offlinePicker.read();
-    const rival = offlineAiPicker.read();
-    const humanAvatar = byId('offline-human-avatar');
-    const aiAvatar = byId('offline-ai-avatar');
-    humanAvatar.src = characterArt(offlineSide, player.character);
-    humanAvatar.alt = (characterName?.(offlineSide, player.character) ?? player.character) + ', ' + sides[offlineSide];
-    byId('offline-human-seat').dataset.side = offlineSide;
-    byId('offline-human-summary').textContent =
-      sides[offlineSide] + ' · ' + (characterName?.(offlineSide, player.character) ?? player.character);
-    aiAvatar.src = characterArt(aiSide, rival.character);
-    aiAvatar.alt = (characterName?.(aiSide, rival.character) ?? rival.character) + ', ' + sides[aiSide];
-    byId('offline-ai-seat').dataset.side = aiSide;
-    byId('offline-ai-seat').dataset.ready = 'true';
-    byId('offline-ai-summary').textContent =
-      sides[aiSide] + ' · ' + (characterName?.(aiSide, rival.character) ?? rival.character);
-    byId('offline-ai-power').textContent =
-      'Poder: ' + (offlinePowerRule.value === 'fire' ? 'Fuego Victorioso' : 'Aleatorio');
-  }
-  function syncOfflinePowerRule() {
-    const rule = offlinePowerRule.value;
-    offlinePowerOptions.hidden = setupMode === 'ai' && rule !== 'free';
-    offlinePowerNote.textContent = rule === 'random'
-      ? 'Ambos bandos recibirán un poder aleatorio al comenzar.'
-      : rule === 'fire'
-        ? 'Ambos bandos usarán Fuego Victorioso durante esta partida.'
-        : 'Elige tu poder; la IA recibirá uno al azar.';
-    renderOfflineMatchup();
-  }
   function selectOfflineFaction(faction, reset = false) {
     offlineSide = faction === 'coin' ? (Math.random() < .5 ? 'R' : 'I') : faction;
     offlineNote.hidden = faction !== 'coin';
     offlineNote.textContent = faction === 'coin' ? 'La moneda te asignó ' + sides[offlineSide] + '.' : '';
     offlinePicker.render({ side: offlineSide, faction, value: reset ? {} : undefined });
-    if (setupMode === 'local') offlineRivalPicker.render({ side: opposite(offlineSide), value: reset ? {} : undefined });
-    if (setupMode === 'ai') {
-      const aiSide = opposite(offlineSide);
-      offlineAiPicker.render({
-        side: aiSide, faction: aiSide, disabled: true,
-        value: { character: aiSide === 'R' ? 'tigrillo' : 'mono', power: 'random' },
-      });
-      renderOfflineMatchup();
+    offlineRivalPicker.render({ side: opposite(offlineSide), value: reset ? {} : undefined });
+  }
+  function rememberFaction(side) {
+    createFaction = side;
+    try { localStorage.setItem(nameKey + '-bando', side); } catch { /* sin almacenamiento */ }
+  }
+
+  // === Sala de espera compartida ===
+  const sala = window.RealesIdealesSala({
+    characterName, heroArt, powerArt, sides, roster, powers, modes, progression: window.RealesIdealesProgression,
+    onCharacter: animal => changeLoadout({ character: animal }),
+    onPower: power => changeLoadout({ power }),
+    onFaction: chooseFaction,
+    onMode: chooseMode,
+    onReady: toggleReady,
+    onStart: startCombat,
+    onChat: sendRoomChat,
+    onLeave: () => back(),
+    onInvite: invite,
+  });
+  function systemNote(text) {
+    aiRoom.messages.push({ system: true, text });
+    if (aiRoom.messages.length > 30) aiRoom.messages.shift();
+  }
+  function aiView() {
+    const me = { name: savedName || 'Tú', xp: getProgressProfile().xp, side: aiRoom.side,
+      character: aiRoom.character, power: aiRoom.power, ready: aiRoom.ready, host: true };
+    const rivalSide = opposite(aiRoom.side);
+    const rival = { name: 'IA', ai: true, side: rivalSide, character: defaultCharacter(rivalSide),
+      power: 'random', ready: true, xp: null };
+    return {
+      kind: 'ai', mode: aiRoom.mode, me, rival, canEditMode: true, canReady: true,
+      allReady: aiRoom.ready, canStart: aiRoom.ready, pending: false,
+      factionChoices: ['I', 'R'], factionLocked: false, factionNote: '',
+      messages: aiRoom.messages, chat: false, notice: aiRoom.ready ? '' : 'La IA está lista. Pulsa Empezar.',
+    };
+  }
+  function openAiRoom() {
+    aiRoom = { side: createFaction, character: defaultCharacter(createFaction), power: 'fire',
+      ready: false, mode: aiRoom?.mode ?? 'classic', messages: [] };
+    systemNote('Sala contra la IA en Montañas del Duelo.');
+    systemNote('La IA (' + sides[opposite(aiRoom.side)] + ') está ¡Lista!');
+    showSala();
+    sala.render(aiView());
+  }
+  function showSala() {
+    directory.hidden = true;
+    setup.hidden = true;
+    setupMode = '';
+    lobby.dataset.view = 'sala';
+    message('');
+    if (!sala.visible) {
+      sala.show();
+      onPrepare();
     }
+  }
+  function hideSala() {
+    sala.hide();
+    delete lobby.dataset.view;
+    aiRoom = null;
+  }
+  function changeLoadout(change) {
+    if (aiRoom) {
+      if (aiRoom.ready) return;
+      Object.assign(aiRoom, change);
+      sala.render(aiView());
+      return;
+    }
+    if (!seat || !room) return;
+    const me = room.players.find(player => player.side === seat.side);
+    if (me?.ready) return;
+    preview = { ...currentLoadout(), ...change };
+    rememberSeat({ ...seat, loadout: preview });
+    renderRoom();
+    clearTimeout(previewTimer);
+    previewTimer = setTimeout(() => {
+      if (!seat || faction && !faction.assignment) return;
+      request('/' + seat.code + '/loadout', preview).then(accept).catch(error => message(error.message, true));
+    }, 250);
+  }
+  function chooseFaction(choice) {
+    if (aiRoom) {
+      if (aiRoom.ready || choice === aiRoom.side || !['I', 'R'].includes(choice)) return;
+      rememberFaction(choice);
+      Object.assign(aiRoom, { side: choice, character: defaultCharacter(choice) });
+      systemNote('Juegas con los ' + sides[choice] + '. La IA dirige a los ' + sides[opposite(choice)] + '.');
+      sala.render(aiView());
+      return;
+    }
+    if (['I', 'R'].includes(choice)) rememberFaction(choice);
+    preview = null;
+    updateRoom('faction', { faction: choice });
+  }
+  function chooseMode(next) {
+    if (!modes[next]) return;
+    if (aiRoom) {
+      if (aiRoom.mode === next) return;
+      const reconfirm = aiRoom.ready;
+      Object.assign(aiRoom, { mode: next, ready: false });
+      systemNote('Modo de juego: ' + modes[next].name + '.' + (reconfirm ? ' Confirma de nuevo con Empezar.' : ''));
+      sala.render(aiView());
+      return;
+    }
+    updateRoom('mode', { mode: next });
+  }
+  function toggleReady() {
+    if (aiRoom) {
+      aiRoom.ready = !aiRoom.ready;
+      systemNote(aiRoom.ready ? 'Estás ¡Listo! Pulsa ¡¡¡Vamos!!! para empezar.' : 'Cancelaste ¡Listo! para cambiar tu selección.');
+      sala.render(aiView());
+      return;
+    }
+    if (!seat || !room || pending || faction && !faction.assignment) return;
+    const me = room.players.find(player => player.side === seat.side);
+    clearTimeout(previewTimer);
+    updateRoom('ready', { ...currentLoadout(), ready: !me.ready });
+  }
+  function startCombat() {
+    if (aiRoom) {
+      if (!aiRoom.ready) return;
+      const aiSide = opposite(aiRoom.side);
+      const loadouts = {
+        [aiRoom.side]: { character: aiRoom.character, power: aiRoom.power },
+        [aiSide]: { character: defaultCharacter(aiSide), power: 'random' },
+      };
+      const { side, mode } = aiRoom;
+      closeLobby();
+      onOffline('ai', side, loadouts, mode);
+      return;
+    }
+    updateRoom('start', {});
+  }
+  async function sendRoomChat(text) {
+    if (!seat) return false;
+    try {
+      accept(await request('/' + seat.code + '/chat', { text }));
+      return true;
+    } catch (error) {
+      message(error.message, true);
+      return false;
+    }
+  }
+  async function invite() {
+    if (!seat) return;
+    const url = new URL(location.href);
+    url.searchParams.set('sala', seat.code);
+    try {
+      await navigator.clipboard.writeText(url.href);
+      localNotice = 'Invitación copiada. Envíala a tu rival.';
+    } catch {
+      localNotice = 'Comparte el código ' + seat.code + ' para que tu rival se una.';
+    }
+    renderRoom();
+    setTimeout(() => { localNotice = ''; if (seat && room?.state === 'waiting') renderRoom(); }, 4000);
+  }
+  function currentLoadout() {
+    const me = room?.players.find(player => player.side === seat?.side);
+    const base = { character: me?.character ?? defaultCharacter(seat?.side ?? 'I'), power: me?.power ?? 'fire' };
+    const merged = { ...base, ...(preview ?? {}) };
+    if (!roster[seat?.side]?.includes(merged.character)) merged.character = defaultCharacter(seat?.side ?? 'I');
+    if (!powers[merged.power]) merged.power = 'fire';
+    return merged;
   }
 
   function appendRankDisplay(host, xp, compact = false) {
@@ -281,11 +392,15 @@ window.RealesIdealesOnline = function createOnline({ characterArt, characterName
     menu.setAttribute('aria-expanded', String(open));
   }
   function showSetup(mode) {
+    if (mode === 'ai') {
+      openAiRoom();
+      return;
+    }
     if (!setupMode) lobbyFocus = document.activeElement;
     setupMode = mode;
     setup.dataset.mode = mode;
     toggleMenu(false);
-    directory.hidden = Boolean(mode || seat);
+    directory.hidden = Boolean(mode || seat || aiRoom);
     setup.hidden = !mode;
     if (!mode) {
       lobbyFocus?.focus({ preventScroll: true });
@@ -293,33 +408,21 @@ window.RealesIdealesOnline = function createOnline({ characterArt, characterName
       return;
     }
     const pickingMode = mode === 'mode';
-    const offline = mode === 'ai' || mode === 'local';
+    const offline = mode === 'local';
     modeChoices.hidden = !pickingMode;
     byId('online-name-label').hidden = nameInput.hidden = pickingMode || offline;
     createForm.hidden = mode !== 'create';
     offlineForm.hidden = !offline;
-    byId('offline-ai-matchup').hidden = mode !== 'ai';
-    byId('offline-ai-rules').hidden = mode !== 'ai';
-    offlineCoinButton.hidden = mode === 'ai';
     joinForm.hidden = mode !== 'code';
     joinConfirm.hidden = mode !== 'join';
     byId('online-save-name').hidden = mode !== 'profile';
     byId('online-avatar-field').hidden = mode !== 'profile';
     setupTitle.textContent = {
       mode: 'Crear partida', create: 'Contra otro jugador', code: 'Entrar con código',
-      join: 'Entrar a la sala', profile: 'Mi perfil', ai: 'Contra la IA', local: 'En este dispositivo',
+      join: 'Entrar a la sala', profile: 'Mi perfil', local: 'En este dispositivo',
     }[mode];
-    if (mode === 'create') {
-      createPicker.render({ side: createFaction === 'R' ? 'R' : 'I', faction: createFaction });
-      onPrepare();
-    }
     if (offline) {
-      byId('offline-first-player').hidden = byId('offline-second-player').hidden = mode !== 'local';
-      offlineRankCard.hidden = mode !== 'ai';
-      if (mode === 'ai') appendRankDisplay(offlineRankCard, getProgressProfile().xp);
-      offlineForm.querySelector('[type="submit"]').textContent = mode === 'ai' ? '¡Estoy listo!' : 'Empezar';
       selectOfflineFaction('I', true);
-      syncOfflinePowerRule();
       onPrepare();
     }
     profileRankCard.hidden = mode !== 'profile';
@@ -364,65 +467,47 @@ window.RealesIdealesOnline = function createOnline({ characterArt, characterName
     return request('', { session: lobbySession, name: savedName, avatar: savedAvatar,
       xp: getProgressProfile().xp, message: messageText }, null, 'lobby');
   }
-  function renderRoomPicker(entering = false) {
-    if (!seat || !room || room.state !== 'waiting') return;
-    const me = room.players.find(player => player.side === seat.side);
-    const choosing = Boolean(faction && !faction.assignment);
-    const side = choosing && ['I', 'R'].includes(faction.choice) ? faction.choice : seat.side;
-    roomPicker.render({
-      side,
-      faction: choosing ? faction.choice : side,
-      lockFaction: !choosing || Boolean(faction.choice),
-      disabled: pending || me.ready,
-      value: me.ready ? choice : entering ? (seat.loadout ?? choice) : undefined,
-    });
-    ready.disabled = pending || choosing;
-    ready.textContent = me.ready ? 'Cambiar selección'
-      : choosing ? (faction.choice ? 'Esperando bandos' : 'Elige tu bando') : 'Estoy listo';
-  }
   function renderRoom() {
-    const entering = roomPanel.hidden;
-    directory.hidden = true;
-    setup.hidden = true;
-    setupMode = '';
-    roomPanel.hidden = false;
-    byId('online-room-title').textContent = room.name;
-    byId('online-room-code').textContent = room.code;
+    if (!seat || !room) return;
+    const entering = !sala.visible;
+    showSala();
     if (entering) {
-      byId('online-room-title').focus({ preventScroll: true });
-      lobby.querySelector('.online-shell').scrollTop = 0;
+      onPrepare();
+      sala.show();
     }
-    const hasRival = room.players.some(player => player.side !== seat.side && player.name);
-    const choosingFaction = Boolean(faction && !faction.assignment);
-    renderRoomPicker(entering);
-    if (entering) onPrepare();
-    const signature = JSON.stringify([room.players, choosingFaction, seat.side]);
-    if (signature !== seatsSignature) {
-      seatsSignature = signature;
-      byId('online-seats').replaceChildren(...room.players.map(player => {
-        const tile = element('article', 'online-seat');
-        if (!choosingFaction) tile.dataset.side = player.side;
-        tile.dataset.ready = String(Boolean(player.ready && player.connected));
-        tile.append(element('h4', '', choosingFaction ? 'Bando por definir' : sides[player.side]));
-        if (player.name) {
-          const ownSeat = player.side === seat.side;
-          const image = element('img');
-          image.alt = '';
-          if (!choosingFaction) {
-            image.src = characterArt(player.side, player.character);
-            tile.append(image);
-          }
-          tile.append(element('strong', '', player.name + (ownSeat ? ' (tú)' : '')),
-            rankDisplay(player.xp ?? 0),
-            element('p', '', !player.connected ? 'Reconectando…' : player.ready ? 'Listo'
-              : choosingFaction ? 'Eligiendo bando' : 'Eligiendo equipo'));
-        } else tile.append(element('p', '', 'Lugar libre'));
-        return tile;
-      }));
-    }
-    message(!hasRival ? 'Esperando a otro jugador. Comparte el enlace para invitarlo.'
-      : choosingFaction ? (faction.choice ? 'Esperando la elección de tu rival.' : 'Si coinciden o alguien elige la moneda, se sortean los bandos.')
-        : (faction?.assignment === 'coin' ? 'La moneda te asignó ' : 'Tu bando es ') + sides[seat.side] + '.');
+    const choosing = Boolean(faction && !faction.assignment);
+    const meServer = room.players.find(player => player.side === seat.side);
+    const rivalServer = room.players.find(player => player.side !== seat.side);
+    const mine = currentLoadout();
+    const describe = (player, own) => !player?.name ? { empty: true, side: choosing ? null : player?.side ?? null }
+      : {
+        name: player.name, xp: player.xp ?? 0, host: player.host, ready: player.ready && !choosing,
+        connected: player.connected, side: choosing ? null : player.side,
+        character: own && !player.ready ? mine.character : player.character,
+        power: own && !player.ready ? mine.power : player.power,
+      };
+    const me = describe(meServer, true);
+    const rival = describe(rivalServer, false);
+    if (choosing) me.side = null;
+    const allReady = !choosing && Boolean(meServer?.ready && rivalServer?.ready);
+    const hostReady = room.players.some(player => player.host && player.ready);
+    const factionPick = choosing ? faction.choice : null;
+    const notice = localNotice || (!rivalServer?.name ? 'Esperando a otro jugador. Comparte la invitación.'
+      : choosing ? (faction.choice ? 'Esperando la elección de bando de tu rival.' : 'Pulsa tu personaje y elige tu bando.')
+        : !rivalServer.connected ? 'Tu rival está reconectando…'
+          : hostReady && !meServer.host && !meServer.ready ? 'El anfitrión está listo. Pulsa Empezar.' : '');
+    sala.render({
+      kind: 'online', mode: room.mode ?? 'classic', me, rival, code: room.code,
+      canEditMode: Boolean(meServer?.host), canReady: !choosing, allReady,
+      canStart: allReady && Boolean(meServer?.host) && Boolean(rivalServer?.connected), pending,
+      factionChoices: ['I', 'R', 'coin'], factionLocked: !choosing || Boolean(faction?.choice), factionPick,
+      factionNote: choosing ? (faction.choice ? 'Elegiste ' + (faction.choice === 'coin' ? 'la moneda' : sides[faction.choice])
+        + '. Si coinciden o alguien elige la moneda, se sortea.' : 'Elige tu bando. Si coinciden, la moneda decide.')
+        : (faction?.assignment === 'coin' ? 'La moneda te asignó ' : 'Tu bando: ') + sides[seat.side] + '.',
+      autoStartAt: snapshotAutoStart ? snapshotAutoStart + serverOffset : null,
+      messages: (roomMessages ?? []).map(entry => ({ ...entry, own: !entry.system && entry.name === meServer?.name })),
+      chat: true, notice,
+    });
   }
   function accept(snapshot) {
     if (!seat || snapshot.room.code !== seat.code || snapshot.version < version) return;
@@ -430,6 +515,9 @@ window.RealesIdealesOnline = function createOnline({ characterArt, characterName
     choice = snapshot.choice;
     faction = snapshot.faction ?? null;
     room = snapshot.room;
+    roomMessages = snapshot.messages ?? [];
+    snapshotAutoStart = snapshot.autoStartAt ?? null;
+    if (snapshot.serverTime) serverOffset = Date.now() - snapshot.serverTime;
     if (snapshot.game && snapshot.version > version) {
       version = snapshot.version;
       if (lobby.open) lobby.close();
@@ -484,7 +572,7 @@ window.RealesIdealesOnline = function createOnline({ characterArt, characterName
     showSetup('');
     toggleMenu(false);
     directory.hidden = Boolean(seat);
-    if (!room) roomPanel.hidden = true;
+    if (!seat) hideSala();
     if (!note) message('Conectando con el servidor…');
     else message(note, true);
     resetPoll();
@@ -494,8 +582,11 @@ window.RealesIdealesOnline = function createOnline({ characterArt, characterName
     rememberSeat(null);
     room = null;
     choice = faction = null;
+    preview = null;
+    localNotice = '';
+    roomMessages = [];
+    snapshotAutoStart = null;
     version = -1;
-    seatsSignature = '';
     rivalMissing = false;
     resetPoll();
   }
@@ -503,23 +594,22 @@ window.RealesIdealesOnline = function createOnline({ characterArt, characterName
     pending = value;
     aiChoice.disabled = playerChoice.disabled = value;
     createForm.querySelector('[type="submit"]').disabled = value;
-    createPicker.render({ side: createFaction === 'R' ? 'R' : 'I', faction: createFaction, disabled: value });
     joinForm.querySelector('button').disabled = value;
     joinConfirm.disabled = value;
     joinSelected.disabled = value || !selected;
-    renderRoomPicker();
+    if (seat && room && room.state === 'waiting') renderRoom();
   }
   async function enter(code = '') {
     if (pending || seat) return;
     const name = playerName();
     if (!name) return;
-    const loadout = code ? undefined : createPicker.read();
+    const loadout = code ? undefined : { character: defaultCharacter(createFaction), power: 'fire' };
     resetPoll();
     setPending(true);
     const attempt = generation;
     try {
       const snapshot = await request(code ? '/' + code + '/join' : '', {
-        playerName: name, name: byId('online-room-name').value, factions: true,
+        playerName: name, name: byId('online-room-name').value, factions: true, mode: 'classic',
         xp: getProgressProfile().xp,
       });
       if (attempt !== generation) {
@@ -559,42 +649,22 @@ window.RealesIdealesOnline = function createOnline({ characterArt, characterName
       if (attempt === generation) nextPoll(650);
     }
   }
-  function changeReady(event) {
-    event.preventDefault();
-    if (!seat || !room || pending || faction && !faction.assignment) return;
-    const me = room.players.find(player => player.side === seat.side);
-    updateRoom('ready', { ...roomPicker.read(), ready: !me.ready });
-  }
   function openMatchTypes() {
     open();
     showSetup('mode');
   }
   function openOffline(nextMode, returnTo = 'close') {
     if (!lobby.open) open();
+    if (nextMode === 'ai') hideSala();
     offlineReturn = returnTo;
     showSetup(nextMode);
   }
-  offlinePowerRule.addEventListener('change', syncOfflinePowerRule);
   offlineForm.addEventListener('submit', event => {
     event.preventDefault();
-    const nextMode = setupMode;
-    if (nextMode !== 'ai' && nextMode !== 'local') return;
-    const loadouts = { [offlineSide]: offlinePicker.read() };
-    if (nextMode === 'local') {
-      loadouts[opposite(offlineSide)] = offlineRivalPicker.read();
-    } else {
-      const aiSide = opposite(offlineSide);
-      const aiLoadout = offlineAiPicker.read();
-      const rule = offlinePowerRule.value;
-      loadouts[aiSide] = { character: aiLoadout.character, power: 'random' };
-      if (rule === 'random') loadouts[offlineSide].power = 'random';
-      if (rule === 'fire') {
-        loadouts[offlineSide].power = 'fire';
-        loadouts[aiSide].power = 'fire';
-      }
-    }
+    if (setupMode !== 'local') return;
+    const loadouts = { [offlineSide]: offlinePicker.read(), [opposite(offlineSide)]: offlineRivalPicker.read() };
     closeLobby();
-    onOffline(nextMode, offlineSide, loadouts);
+    onOffline('local', offlineSide, loadouts, 'classic');
   });
   function leave() {
     const old = seat;
@@ -610,7 +680,15 @@ window.RealesIdealesOnline = function createOnline({ characterArt, characterName
     if (seat) {
       leave();
       open();
-    } else if (setupMode === 'ai' || setupMode === 'local') {
+    } else if (aiRoom) {
+      const target = offlineReturn;
+      hideSala();
+      if (target === 'close') closeLobby();
+      else {
+        directory.hidden = false;
+        showSetup(target || 'mode');
+      }
+    } else if (setupMode === 'local') {
       if (offlineReturn === 'close') closeLobby();
       else showSetup(offlineReturn);
     } else if (setupMode === 'create') {
@@ -670,7 +748,13 @@ window.RealesIdealesOnline = function createOnline({ characterArt, characterName
   });
   byId('online-settings').addEventListener('click', () => { toggleMenu(false); onSettings(); });
   aiChoice.addEventListener('click', () => openOffline('ai', 'mode'));
-  playerChoice.addEventListener('click', () => showSetup('create'));
+  playerChoice.addEventListener('click', () => {
+    // Con un nombre guardado se crea la sala directamente; si no, se pide antes el nombre.
+    if (savedName) {
+      nameInput.value = savedName;
+      enter();
+    } else showSetup('create');
+  });
   byId('online-setup-back').addEventListener('click', back);
   byId('online-save-name').addEventListener('click', () => {
     if (!playerName()) return;
@@ -703,21 +787,8 @@ window.RealesIdealesOnline = function createOnline({ characterArt, characterName
       sendingChat = false;
     }
   });
-  roomForm.addEventListener('submit', changeReady);
   byId('online-close').addEventListener('click', () => { toggleMenu(false); back(); });
-  byId('online-leave').addEventListener('click', back);
   lobby.addEventListener('cancel', event => { event.preventDefault(); back(); });
   byId('play-local').addEventListener('click', () => openOffline('local', ''));
-  byId('online-invite').addEventListener('click', async () => {
-    if (!seat) return;
-    const url = new URL(location.href);
-    url.searchParams.set('sala', seat.code);
-    try {
-      await navigator.clipboard.writeText(url.href);
-      message('Invitación copiada. Envíala a tu rival.');
-    } catch {
-      message('Comparte el código ' + seat.code + ' para que tu rival se una.');
-    }
-  });
   return { open, openMatchTypes, openOffline, leave, resume, act };
 };

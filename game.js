@@ -22,13 +22,13 @@
   // matchMs: duración máxima (null = sin límite general). decisionTimers: relojes de decisión obligatorios.
   const MODES = Object.freeze({
     classic: Object.freeze({ name: 'Clásico', specials: true, matchMs: 10 * 60_000, decisionTimers: true,
-      description: 'Reglas normales: poderes especiales, 10 minutos y relojes de decisión.' }),
+      description: 'Reglas normales: poderes, 10 minutos y relojes de decisión.' }),
     'no-specials': Object.freeze({ name: 'No Especiales', specials: false, matchMs: 10 * 60_000, decisionTimers: true,
-      description: 'Sin Fuego Victorioso, Asalto Eléctrico ni Escarcha Especial. Cartas y rescates siguen igual.' }),
+      description: 'Sin poderes especiales para ningún bando. Cartas y rescates, igual.' }),
     'no-time': Object.freeze({ name: 'No Tiempo', specials: true, matchMs: null, decisionTimers: false,
-      description: 'Sin reloj general ni relojes de decisión, como en la mesa. Se mantienen las 12 rondas.' }),
+      description: 'Sin relojes, como en la mesa. Se mantienen las 12 rondas.' }),
     'sudden-death': Object.freeze({ name: 'Muerte súbita de 1 minuto', specials: true, matchMs: 60_000, decisionTimers: true,
-      description: 'La partida dura 60 segundos. Si nadie gana antes, deciden los criterios de desempate.' }),
+      description: '60 segundos. Si nadie gana, decide el desempate habitual.' }),
   });
   const modeOf = s => MODES[s?.mode] ?? MODES.classic;
   const specialsEnabled = s => modeOf(s).specials;

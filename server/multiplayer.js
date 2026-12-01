@@ -10,6 +10,8 @@ const SIDES = ['I', 'R'];
 const POWERS = Object.keys(rules.POWERS);
 const MODES = Object.keys(rules.MODES);
 const IDLE_START_MS = 120_000;
+// Personajes aprobados por defecto: llama idealista y cuy realista.
+const DEFAULT_CHARACTER = { I: 'llama', R: 'cuy' };
 const CONNECTED_MS = 15_000;
 const ROOM_CHAT = 40;
 const ABSENT_MS = 75_000;
@@ -52,7 +54,7 @@ function assignFactions(room) {
   const secondSide = firstSide === 'I' ? 'R' : 'I';
   room.players = { [firstSide]: first, [secondSide]: second };
   room.assignment = coin ? 'coin' : 'chosen';
-  for (const side of SIDES) room.players[side].character = rules.ROSTER[side][0];
+  for (const side of SIDES) room.players[side].character = DEFAULT_CHARACTER[side];
 }
 
 function fail(status, message) {
@@ -274,7 +276,7 @@ function createMultiplayerServer({ now = Date.now, origins = process.env.ALLOWED
     if (!name) fail(400, 'Escribe tu nombre de jugador.');
     room.players[side] = {
       name, token: randomBytes(24).toString('base64url'), ready: false, seenAt: time, faction: null,
-      character: side === 'I' ? 'mono' : 'tigrillo', power: 'fire',
+      character: DEFAULT_CHARACTER[side], power: 'fire',
       xp: progression.normalizeXp(body.xp), host: !SIDES.some(key => room.players[key]),
       joinedAt: time, activeAt: time, readyAt: null, lastMessage: null,
     };

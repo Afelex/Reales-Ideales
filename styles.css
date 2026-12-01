@@ -2855,3 +2855,30 @@ body.playing .controls > .saved-rescue-button:not([hidden]) {
   .end-progress-rank { font-size: .86rem; }
   .end-progress-reward { font-size: 1.05rem; }
 }
+
+/* Pantalla final: personaje, insignia, barra animada y ascenso militar. */
+.end-progress-hero { position: relative; flex: none; display: grid; place-items: end center; width: 4.6rem; height: 4.8rem; }
+.end-progress-character { width: 4.2rem; height: 4.2rem; object-fit: contain; border-radius: 50%; }
+.end-progress-character.full { width: auto; height: 5.4rem; margin-top: -.8rem; border-radius: 0; filter: drop-shadow(0 3px 3px #0008); }
+.end-progress-hero .rank-insignia { position: absolute; right: -.35rem; bottom: -.2rem; width: 2.3rem; height: 2.3rem; }
+.end-progress-hero .rank-insignia.promoted { animation: rank-badge-swap .9s cubic-bezier(.2,1.4,.4,1) both; }
+.end-progress-bar { height: .9rem; }
+.end-progress-bar > span.instant { transition: none; }
+.end-progress-bar > span { transition: width .9s cubic-bezier(.2,.8,.2,1); }
+.end-progress-reward { font-size: 1.55rem; }
+.end-progress-detail { text-align: left; font-size: .82rem; }
+.end-progress-next { margin: 0; color: #ffe8a8; font-size: .92rem; text-align: center; }
+.rank-up { display: grid; justify-items: center; gap: .3rem; padding: .5rem; border-radius: .8rem; background: radial-gradient(#ffd25a55, transparent 70%); text-align: center; }
+.rank-up[hidden] { display: none; }
+.rank-up-title { color: #ffe078; font: 900 1.35rem/1 system-ui, sans-serif; letter-spacing: .04em; text-shadow: 0 2px #6c3715, 0 0 12px #ffd25a; animation: rank-promotion .8s cubic-bezier(.2,1.2,.4,1) both; }
+.rank-up-badges { display: flex; align-items: center; gap: .6rem; }
+.rank-up-badges .rank-insignia { width: 3rem; height: 3rem; }
+.rank-up-badges .old { opacity: .6; filter: grayscale(.5) drop-shadow(0 2px 2px #0008); }
+.rank-up-badges .new { width: 3.8rem; height: 3.8rem; animation: rank-badge-swap 1s cubic-bezier(.2,1.4,.4,1) both; }
+.rank-up-arrow { color: #ffe078; font: 900 1.4rem/1 system-ui, sans-serif; }
+.rank-up-text { margin: 0; color: #fff4dc; font: 750 .95rem/1.2 system-ui, sans-serif; }
+@keyframes rank-badge-swap { 0% { transform: scale(.2) rotate(-25deg); opacity: 0; } 60% { transform: scale(1.2) rotate(6deg); opacity: 1; } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) {
+  .rank-up-title, .rank-up-badges .new, .end-progress-hero .rank-insignia.promoted { animation: none; }
+  .end-progress-bar > span { transition: none; }
+}
