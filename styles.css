@@ -2785,3 +2785,73 @@ body.playing .controls > .saved-rescue-button:not([hidden]) {
   bottom: calc(clamp(51px, 15vw, 76px) + .75rem);
   z-index: 2;
 }
+
+/* === Progresión militar: insignias vectoriales y experiencia === */
+.rank-insignia {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 2.65rem;
+  height: 2.65rem;
+  filter: drop-shadow(0 2px 2px #090e18a8);
+}
+.rank-badge-svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.rank-progress {
+  display: block;
+  width: 100%;
+  height: .58rem;
+  overflow: hidden;
+  border: 1px solid #d39b43;
+  border-radius: 999px;
+  background: linear-gradient(#241c20, #101a2b);
+  box-shadow: inset 0 1px 2px #0009;
+}
+.rank-progress > span {
+  display: block;
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(180deg, #fff0a3, #f6c44b 52%, #b96b1c);
+  box-shadow: 0 0 8px #ffd15b99, inset 0 1px #fff9;
+  transition: width .55s cubic-bezier(.2,.8,.2,1);
+}
+.end-progression {
+  display: grid;
+  gap: .42rem;
+  width: min(29rem, 92vw);
+  padding: .75rem .85rem;
+  border: 2px solid #d9a54c;
+  border-radius: 1rem;
+  background: linear-gradient(145deg, #285a83, #142c4c 72%);
+  color: #fff3d9;
+  box-shadow: inset 0 2px 4px #ffffff24, 0 5px 14px #0008;
+  text-align: left;
+}
+.end-progression[hidden] { display: none; }
+.end-progression[data-rank-up="true"] {
+  border-color: #ffe18a;
+  box-shadow: inset 0 2px 5px #fff5, 0 0 24px #ffc84d77, 0 5px 14px #0008;
+  animation: rank-promotion .8s cubic-bezier(.2,1.2,.4,1) both;
+}
+.end-progress-head { display: flex; align-items: center; gap: .55rem; min-width: 0; }
+.end-progress-head .rank-insignia { width: 2.9rem; height: 2.9rem; }
+.end-progress-copy { display: grid; gap: .12rem; min-width: 0; flex: 1; }
+.end-progress-label { color: #ffdc7b; font: 850 .72rem/1.1 system-ui,sans-serif; letter-spacing: .06em; text-transform: uppercase; }
+.end-progress-rank { color: #fff4dc; font: 850 .96rem/1.15 Georgia,serif; overflow-wrap: anywhere; }
+.end-progress-reward { flex: none; color: #ffe078; font: 950 1.2rem/1 system-ui,sans-serif; text-shadow: 0 2px #6c3715; }
+.end-progress-next { color: #fff1cc; font: 750 .82rem/1.2 system-ui,sans-serif; }
+.end-progress-detail { color: #d5e5f5; font: 700 .72rem/1.2 system-ui,sans-serif; text-align: right; }
+@keyframes rank-promotion {
+  0% { transform: scale(.92); filter: brightness(1.8); }
+  55% { transform: scale(1.025); filter: brightness(1.25); }
+  100% { transform: scale(1); filter: brightness(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rank-progress > span, .end-progression[data-rank-up="true"] { animation: none; transition: none; }
+}
+@media (max-width: 390px) {
+  .end-progression { padding: .6rem .65rem; }
+  .end-progress-head .rank-insignia { width: 2.45rem; height: 2.45rem; }
+  .end-progress-rank { font-size: .86rem; }
+  .end-progress-reward { font-size: 1.05rem; }
+}
