@@ -328,3 +328,20 @@ test('no hay inicio automático con plaza vacía, invitado desconectado o anfitr
   assert.equal(cancelled.room.state, 'waiting');
   assert.equal(cancelled.autoStartAt, null);
 });
+
+test('el invitado inactivo que no eligió bando recibe el contrario y valores por defecto', async t => {
+  const { call, wait } = await serverFor(t);
+  const { blue, red, path } = await openRoom(call, true);
+  await call(path + '/faction', { faction: 'R' }, blue.token);
+  const ready = await call(path + '/ready', { ready: true, character: 'gato', power: 'frost' }, blue.token);
+  assert.equal(ready.room.state, 'waiting');
+  assert.equal((await call(path + '/start', {}, blue.token)).status, 409);
+  const waiting = await call(path, undefined, blue.token);
+  assert.ok(waiting.autoStartAt > 0, 'la cuenta empieza aunque el invitado no haya elegido bando');
+  await wait(125_000, [blue.token, red.token], path);
+  const started = await call(path, undefined, red.token);
+  assert.equal(started.room.state, 'playing');
+  assert.equal(started.side, 'I');
+  assert.deepEqual(started.game.characters, { I: 'llama', R: 'gato' });
+  assert.equal(started.game.players.I.hand.length, 3);
+});

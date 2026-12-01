@@ -54,7 +54,11 @@ function assignFactions(room) {
   const secondSide = firstSide === 'I' ? 'R' : 'I';
   room.players = { [firstSide]: first, [secondSide]: second };
   room.assignment = coin ? 'coin' : 'chosen';
-  for (const side of SIDES) room.players[side].character = DEFAULT_CHARACTER[side];
+  // Quien ya confirmó conserva su personaje (los ocho animales existen en ambos bandos).
+  for (const side of SIDES) {
+    const player = room.players[side];
+    if (!player.ready || !rules.ROSTER[side].includes(player.character)) player.character = DEFAULT_CHARACTER[side];
+  }
 }
 
 function fail(status, message) {
@@ -81,7 +85,8 @@ function autoStartAt(room, now) {
   const host = room.players[hostSide(room)];
   const guest = SIDES.map(side => room.players[side]).find(player => player && !player.host);
   if (!host?.ready || !guest || guest.ready || !isConnected(guest, now) || !isConnected(host, now)) return null;
-  if (room.factions && !room.assignment) return null;
+  // El invitado inactivo puede no haber elegido bando: al vencer el plazo recibe el contrario.
+  if (room.factions && !room.assignment && !host.faction) return null;
   return Math.max(host.readyAt ?? 0, guest.activeAt ?? 0) + IDLE_START_MS;
 }
 
@@ -248,7 +253,15 @@ function createMultiplayerServer({ now = Date.now, origins = process.env.ALLOWED
         if (!SIDES.some(side => room.players[side])) rooms.delete(code);
         else {
           const startAt = autoStartAt(room, time);
-          if (startAt != null && time >= startAt) begin(room, time, true);
+          if (startAt != null && time >= startAt) {
+            if (room.factions && !room.assignment) {
+              const host = room.players[hostSide(room)];
+              const guest = SIDES.map(side => room.players[side]).find(player => player && !player.host);
+              guest.faction = host.faction === 'I' ? 'R' : host.faction === 'R' ? 'I' : 'coin';
+              assignFactions(room);
+            }
+            begin(room, time, true);
+          }
         }
         continue;
       }
@@ -376,7 +389,8 @@ function createMultiplayerServer({ now = Date.now, origins = process.env.ALLOWED
     }
     if (method === 'POST' && command === 'ready') {
       if (!room.game) {
-        if (room.factions && !room.assignment) fail(409, 'Elige tu bando y espera a tu rival.');
+        // Se puede confirmar en cuanto se eligió bando, aunque el rival aún no haya elegido.
+        if (room.factions && !room.assignment && !player.faction) fail(409, 'Elige tu bando y espera a tu rival.');
         if (typeof data.ready !== 'boolean' || !rules.ROSTER[side].includes(data.character)
           || ![...POWERS, 'random'].includes(data.power)) fail(400, 'Elige un personaje y una bandera válidos.');
         Object.assign(player, { ready: data.ready, character: data.character, power: data.power,
@@ -411,6 +425,7 @@ function createMultiplayerServer({ now = Date.now, origins = process.env.ALLOWED
     if (method === 'POST' && command === 'start') {
       if (!player.host) fail(403, 'Solo el anfitrión puede iniciar el combate.');
       if (room.game) return snapshot(room, side, time);
+      if (room.factions && !room.assignment) fail(409, 'Tu rival todavía no eligió bando.');
       if (!SIDES.every(key => room.players[key]?.ready)) fail(409, 'Ambos jugadores deben estar listos.');
       if (!SIDES.every(key => isConnected(room.players[key], time))) fail(409, 'Tu rival está reconectando.');
       begin(room, time);

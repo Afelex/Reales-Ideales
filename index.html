@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap">
-  <link rel="stylesheet" href="sala.css?v=080-sala">
+  <link rel="stylesheet" href="sala.css?v=082-sala-auditoria">
   <script defer src="game.js?v=080-modos"></script>
   <script defer src="ai.js?v=080-modos"></script>
   <script defer src="assets/escenario/campo-andino-casillas.js?v=021-escenario27"></script>
@@ -23,8 +23,8 @@
   <script defer src="fx.js?v=076-elementos"></script>
   <script defer src="tutorial.js?v=073-misiones"></script>
   <script defer src="progression.js?v=002-insignias"></script>
-  <script defer src="sala.js?v=080-sala"></script>
-  <script defer src="online.js?v=080-sala"></script>
+  <script defer src="sala.js?v=082-sala-auditoria"></script>
+  <script defer src="online.js?v=082-sala-auditoria"></script>
   <script defer src="app.js?v=080-sala"></script>
   <script defer src="pwa.js?v=1"></script>
 </head>
@@ -324,13 +324,14 @@
         </section>
         <section id="war-room" class="war-room" aria-labelledby="wr-title" hidden>
         <h3 id="wr-title" class="online-sr" tabindex="-1">Sala de espera</h3>
-        <p id="wr-code" class="wr-code" hidden>Sala <strong id="online-room-code"></strong> <button id="online-invite" type="button" class="wr-mini">Copiar invitación</button></p>
+        <p id="wr-code" class="wr-code" hidden>Sala <strong id="online-room-code"></strong> <button id="online-invite" type="button" class="wr-mini" aria-label="Copiar invitación"><span aria-hidden="true"></span>Invitar</button></p>
         <div class="wr-duel">
         <article id="wr-me" class="wr-seat" data-who="me" data-side="I" data-ready="false" aria-label="Tu plaza">
           <div class="wr-plate">
-            <span class="wr-insignia" aria-hidden="true"></span>
+            <b class="wr-host-chip" hidden>Anfitrión</b>
+            <span class="wr-badge"><span class="wr-insignia" aria-hidden="true"></span><b class="wr-level"></b></span>
             <div class="wr-plate-copy">
-              <p class="wr-plate-line"><span class="wr-name-text"></span> <b class="wr-level"></b></p>
+              <p class="wr-plate-line"><span class="wr-name-text"></span></p>
               <p class="wr-rank"></p>
               <span class="wr-xpbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Experiencia hacia el siguiente grado"><i></i><small></small></span>
             </div>
@@ -354,9 +355,10 @@
           </div>
         <article id="wr-rival" class="wr-seat" data-who="rival" data-side="I" data-ready="false" aria-label="Plaza rival">
           <div class="wr-plate">
-            <span class="wr-insignia" aria-hidden="true"></span>
+            <b class="wr-host-chip" hidden>Anfitrión</b>
+            <span class="wr-badge"><span class="wr-insignia" aria-hidden="true"></span><b class="wr-level"></b></span>
             <div class="wr-plate-copy">
-              <p class="wr-plate-line"><span class="wr-name-text"></span> <b class="wr-level"></b></p>
+              <p class="wr-plate-line"><span class="wr-name-text"></span></p>
               <p class="wr-rank"></p>
               <span class="wr-xpbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Experiencia hacia el siguiente grado"><i></i><small></small></span>
             </div>
@@ -405,7 +407,7 @@
           <button id="wr-special" class="wr-btn tone-purple" type="button" aria-haspopup="dialog" aria-describedby="wr-special-note"><span class="wr-btn-icon power" aria-hidden="true"><img src="assets/poderes/fire.webp" alt="" width="352" height="352"></span><span>Especial</span></button>
           <button id="online-ready" class="wr-btn tone-yellow wr-ready" type="button" aria-pressed="false">Empezar</button>
         </div>
-        <p id="wr-special-note" class="wr-special-note" hidden>Este modo no permite poderes especiales.</p>
+        <p id="wr-special-note" class="online-sr">Este modo no permite poderes especiales.</p>
         <section class="wr-chat" aria-label="Mensajes de la sala">
           <span class="wr-chat-bubble" aria-hidden="true"></span>
           <ul id="wr-chat-log" class="wr-chat-log" aria-live="polite"></ul>

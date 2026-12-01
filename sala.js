@@ -23,6 +23,8 @@ window.RealesIdealesSala = function createSala({
   const chatForm = byId('wr-chat-form');
   const chatInput = byId('wr-chat-input');
   const modeInputs = [...root.querySelectorAll('input[name="wr-mode"]')];
+  // La invitación vive dentro del panel vacío del rival.
+  seats.rival.append(byId('wr-code'));
   let view = null;
   let chatSignature = '';
   let countdown = null;
@@ -60,13 +62,20 @@ window.RealesIdealesSala = function createSala({
       insignia.dataset.level = String(level);
       insignia.innerHTML = rank ? progression.badgeSvg(rank.level) : '';
     }
-    node.querySelector('.wr-level').textContent = rank ? 'Nvl. ' + rank.level : '';
+    const levelNode = node.querySelector('.wr-level');
+    levelNode.textContent = rank ? 'Nvl. ' + rank.level : '';
+    levelNode.hidden = !rank;
     node.querySelector('.wr-rank').textContent = player.ai ? 'Rival automático'
-      : player.empty ? 'Plaza libre' : (rank?.name ?? '') + (player.host && view.kind !== 'ai' ? ' · Anfitrión' : '');
+      : player.empty ? 'Plaza libre' : rank?.name ?? '';
+    node.querySelector('.wr-host-chip').hidden = !player.host || view.kind === 'ai' || Boolean(player.empty);
+    node.querySelector('.wr-plate').title = player.empty || player.ai ? ''
+      : player.name + (rank ? ' · Nivel ' + rank.level + ' · ' + rank.name : '');
     const bar = node.querySelector('.wr-xpbar');
     bar.hidden = !rank;
     fillXpBar(bar, rank);
-    node.querySelector('.wr-name-text').textContent = player.empty ? 'Esperando rival…' : player.name;
+    const nameText = player.empty ? 'Esperando rival…' : player.name;
+    node.querySelector('.wr-name-text').textContent = nameText;
+    node.querySelector('.wr-plate-line').dataset.long = String(nameText.length > 12);
 
     const hero = node.querySelector('.wr-hero');
     const art = node.querySelector('.wr-hero-art');
@@ -131,8 +140,8 @@ window.RealesIdealesSala = function createSala({
     specialButton.dataset.banned = String(!specials);
     specialButton.querySelector('img').src = powerArt(specials && me.power ? me.power : 'random');
     const note = byId('wr-special-note');
-    note.hidden = specials;
-    note.textContent = 'No Especiales: los poderes están desactivados para ambos bandos.';
+    note.textContent = specials ? 'Elige Fuego Victorioso, Asalto Eléctrico, Escarcha Especial o Aleatorio.'
+      : 'No Especiales: los poderes están desactivados para ambos bandos.';
 
     goButton.hidden = !view.allReady;
     root.querySelector('#wr-vs').hidden = view.allReady;
@@ -141,6 +150,7 @@ window.RealesIdealesSala = function createSala({
     if (!view.canStart) {
       const hint = document.createElement('small');
       hint.textContent = 'Lo inicia el anfitrión';
+      goButton.setAttribute('aria-label', '¡¡¡Vamos!!! Lo inicia el anfitrión');
       goButton.append(hint);
     }
     goButton.classList.toggle('waiting', !view.canStart);
@@ -156,7 +166,7 @@ window.RealesIdealesSala = function createSala({
     if (view.autoStartAt) {
       const seconds = Math.max(0, Math.ceil((view.autoStartAt - Date.now()) / 1000));
       const clock = Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
-      text = (view.me.host ? 'Tu rival no confirma. ' : '¡Confirma! ') + 'Inicio automático en ' + clock;
+      text = (view.me.host ? 'Empieza solo en ' : '¡Confirma! Empieza en ') + clock;
     }
     goNote.hidden = !text;
     if (goNote.textContent !== text) goNote.textContent = text;
@@ -202,7 +212,8 @@ window.RealesIdealesSala = function createSala({
       const slack = shell.clientHeight - root.offsetHeight;
       root.style.minHeight = '';
       const cap = Math.min(160, shell.clientHeight * .16);
-      const hero = Math.max(HERO_MIN, Math.min(cap, HERO_MIN + Math.floor(slack / 2)));
+      // Con poco alto los paneles pueden bajar hasta 60 px antes de que la sala se desplace.
+      const hero = Math.max(60, Math.min(cap, HERO_MIN + Math.floor((slack - 2) / 2)));
       root.style.setProperty('--wr-hero-h', hero + 'px');
     });
   }
@@ -220,7 +231,8 @@ window.RealesIdealesSala = function createSala({
     renderChat();
     renderFooter();
     const code = byId('wr-code');
-    code.hidden = !view.code;
+    // La invitación solo hace falta mientras la plaza rival está libre.
+    code.hidden = !view.code || !view.rival.empty;
     if (view.code) byId('online-room-code').textContent = view.code;
     clearInterval(countdown);
     if (view.autoStartAt) countdown = setInterval(updateGoNote, 500);

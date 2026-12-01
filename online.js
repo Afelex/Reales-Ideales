@@ -119,7 +119,7 @@ window.RealesIdealesOnline = function createOnline({ characterArt, heroArt, powe
       kind: 'ai', mode: aiRoom.mode, me, rival, canEditMode: true, canReady: true,
       allReady: aiRoom.ready, canStart: aiRoom.ready, pending: false,
       factionChoices: ['I', 'R'], factionLocked: false, factionNote: '',
-      messages: aiRoom.messages, chat: false, notice: aiRoom.ready ? '' : 'La IA está lista. Pulsa Empezar.',
+      messages: aiRoom.messages, chat: false, notice: aiRoom.ready ? '' : 'La IA está lista.',
     };
   }
   function openAiRoom() {
@@ -197,7 +197,7 @@ window.RealesIdealesOnline = function createOnline({ characterArt, heroArt, powe
       sala.render(aiView());
       return;
     }
-    if (!seat || !room || pending || faction && !faction.assignment) return;
+    if (!seat || !room || pending || faction && !faction.assignment && !faction.choice) return;
     const me = room.players.find(player => player.side === seat.side);
     clearTimeout(previewTimer);
     updateRoom('ready', { ...currentLoadout(), ready: !me.ready });
@@ -233,9 +233,9 @@ window.RealesIdealesOnline = function createOnline({ characterArt, heroArt, powe
     url.searchParams.set('sala', seat.code);
     try {
       await navigator.clipboard.writeText(url.href);
-      localNotice = 'Invitación copiada. Envíala a tu rival.';
+      localNotice = 'Invitación copiada.';
     } catch {
-      localNotice = 'Comparte el código ' + seat.code + ' para que tu rival se una.';
+      localNotice = 'Comparte el código ' + seat.code + '.';
     }
     renderRoom();
     setTimeout(() => { localNotice = ''; if (seat && room?.state === 'waiting') renderRoom(); }, 4000);
@@ -481,24 +481,28 @@ window.RealesIdealesOnline = function createOnline({ characterArt, heroArt, powe
     const mine = currentLoadout();
     const describe = (player, own) => !player?.name ? { empty: true, side: choosing ? null : player?.side ?? null }
       : {
-        name: player.name, xp: player.xp ?? 0, host: player.host, ready: player.ready && !choosing,
+        name: player.name, xp: player.xp ?? 0, host: player.host, ready: player.ready,
         connected: player.connected, side: choosing ? null : player.side,
         character: own && !player.ready ? mine.character : player.character,
         power: own && !player.ready ? mine.power : player.power,
       };
     const me = describe(meServer, true);
     const rival = describe(rivalServer, false);
-    if (choosing) me.side = null;
+    if (choosing) {
+      // Mientras se negocian los bandos se muestra como vista previa el bando que eligió este jugador.
+      me.side = ['I', 'R'].includes(faction.choice) ? faction.choice : null;
+      if (me.side && !roster[me.side].includes(me.character)) me.character = defaultCharacter(me.side);
+    }
     const allReady = !choosing && Boolean(meServer?.ready && rivalServer?.ready);
     const hostReady = room.players.some(player => player.host && player.ready);
     const factionPick = choosing ? faction.choice : null;
-    const notice = localNotice || (!rivalServer?.name ? 'Esperando a otro jugador. Comparte la invitación.'
-      : choosing ? (faction.choice ? 'Esperando la elección de bando de tu rival.' : 'Pulsa tu personaje y elige tu bando.')
+    const notice = localNotice || (!rivalServer?.name ? 'Esperando rival. Pulsa Invitar.'
+      : choosing ? (faction.choice ? 'Tu rival elige bando.' : 'Toca tu personaje y elige bando.')
         : !rivalServer.connected ? 'Tu rival está reconectando…'
-          : hostReady && !meServer.host && !meServer.ready ? 'El anfitrión está listo. Pulsa Empezar.' : '');
+          : hostReady && !meServer.host && !meServer.ready ? 'El anfitrión está listo.' : '');
     sala.render({
       kind: 'online', mode: room.mode ?? 'classic', me, rival, code: room.code,
-      canEditMode: Boolean(meServer?.host), canReady: !choosing, allReady,
+      canEditMode: Boolean(meServer?.host), canReady: !choosing || Boolean(faction?.choice), allReady,
       canStart: allReady && Boolean(meServer?.host) && Boolean(rivalServer?.connected), pending,
       factionChoices: ['I', 'R', 'coin'], factionLocked: !choosing || Boolean(faction?.choice), factionPick,
       factionNote: choosing ? (faction.choice ? 'Elegiste ' + (faction.choice === 'coin' ? 'la moneda' : sides[faction.choice])
