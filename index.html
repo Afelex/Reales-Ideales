@@ -296,6 +296,32 @@
           <form id="offline-match-form" hidden>
             <p id="offline-faction-note" class="loadout-faction-note" aria-live="polite" hidden></p>
             <div id="offline-rank-card" class="online-rank-display" hidden></div>
+            <div id="offline-ai-matchup" class="offline-ai-matchup" hidden>
+              <article id="offline-human-seat" class="online-seat" data-side="I" data-ready="false">
+                <img id="offline-human-avatar" src="assets/clay/fichas/idealista-mono.webp" alt="Kiki, mono idealista" width="96" height="96">
+                <h4>Tu equipo</h4>
+                <p id="offline-human-summary">Idealistas · Kiki</p>
+                <span class="offline-seat-state">Configurando</span>
+              </article>
+              <span class="offline-ai-versus" aria-hidden="true">VS</span>
+              <article id="offline-ai-seat" class="online-seat" data-side="R" data-ready="true">
+                <img id="offline-ai-avatar" src="assets/clay/fichas/realista-tigrillo.webp" alt="Tizón, tigrillo realista" width="96" height="96">
+                <h4>Rival · IA</h4>
+                <p id="offline-ai-summary">Realistas · Tizón</p>
+                <strong class="offline-ready-state">¡LISTA!</strong>
+                <small id="offline-ai-power">Poder: Aleatorio</small>
+              </article>
+            </div>
+            <section id="offline-ai-rules" class="offline-ai-rules" hidden>
+              <label for="offline-power-rule">Modo de juego</label>
+              <select id="offline-power-rule" aria-describedby="offline-power-rule-note">
+                <option value="free">Elección libre</option>
+                <option value="random">Todos al azar</option>
+                <option value="fire">Solo Fuego Victorioso</option>
+              </select>
+              <p id="offline-power-rule-note">Elige tu poder; la IA recibirá uno al azar.</p>
+            </section>
+            <div id="offline-ai-loadout" class="lobby-loadout" hidden></div>
             <h4 id="offline-first-player" hidden>Jugador 1</h4>
             <div id="offline-loadout" class="lobby-loadout"></div>
             <section id="offline-second-player" aria-label="Jugador 2" hidden>
