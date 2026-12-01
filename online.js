@@ -267,12 +267,11 @@ window.RealesIdealesOnline = function createOnline({ characterArt, sides, onMatc
       byId('offline-first-player').hidden = byId('offline-second-player').hidden = mode !== 'local';
       offlineRankCard.hidden = mode !== 'ai';
       if (mode === 'ai') appendRankDisplay(offlineRankCard, getProgressProfile().xp);
-    }
-    profileRankCard.hidden = mode !== 'profile';
-    if (mode === 'profile') appendRankDisplay(profileRankCard, getProgressProfile().xp);
       selectOfflineFaction('I', true);
       onPrepare();
     }
+    profileRankCard.hidden = mode !== 'profile';
+    if (mode === 'profile') appendRankDisplay(profileRankCard, getProgressProfile().xp);
     (pickingMode ? aiChoice : offline ? setupTitle : nameInput).focus({ preventScroll: true });
     if (offline || mode === 'create') lobby.querySelector('.online-shell').scrollTop = 0;
   }
