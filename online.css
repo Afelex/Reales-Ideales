@@ -579,3 +579,41 @@
 @media (min-width: 580px) {
   .online-dock { gap: .4rem; }
 }
+
+/* Insignia y barra de experiencia en perfiles y salas de combate. */
+.online-rank-display {
+  display: flex;
+  align-items: center;
+  gap: .42rem;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: .3rem .42rem;
+  border: 1px solid #d8a34e;
+  border-radius: .72rem;
+  background: linear-gradient(145deg, #315c83, #172b48);
+  color: #fff1d4;
+  box-shadow: inset 0 1px 2px #ffffff26, 0 2px 5px #140d16a0;
+  text-align: left;
+}
+.online-rank-display .rank-insignia { width: 2.35rem; height: 2.35rem; }
+.online-rank-copy { display: grid; gap: .18rem; flex: 1; min-width: 0; }
+.online-rank-heading { display: flex; align-items: baseline; flex-wrap: wrap; gap: .32rem; min-width: 0; }
+.online-rank-heading b { color: #ffdb75; font: 900 .72rem/1.1 system-ui,sans-serif; }
+.online-rank-heading strong { color: #fff2d6; font: 800 .78rem/1.1 Georgia,serif; overflow-wrap: anywhere; }
+.online-rank-display .rank-progress { height: .43rem; }
+.online-rank-display small { color: #d5e4f2; font: 650 .62rem/1.1 system-ui,sans-serif; }
+.online-rank-display.compact { width: auto; padding: .12rem .25rem; gap: .2rem; }
+.online-rank-display.compact .rank-insignia { width: 1.55rem; height: 1.55rem; }
+.online-rank-display.compact .rank-progress { height: .3rem; }
+.online-rank-display.compact small { font-size: .55rem; }
+.online-seat .online-rank-display { max-width: 100%; }
+#offline-rank-card, #online-profile-rank { margin-block: .35rem; }
+#offline-rank-card[hidden], #online-profile-rank[hidden] { display: none; }
+/* La sala de espera usa el escenario limpio: sin el banner de marca superior. */
+.online-shell:has(.online-room:not([hidden])) .online-banner { display: none; }
+.online-shell:has(.online-room:not([hidden])) .online-header { min-height: 0; }
+.online-shell:has(.online-room:not([hidden])) .online-mode-choices { display: none !important; }
+.online-players li .online-player-insignia { display: grid; place-items: center; flex: none; width: 1.28rem; height: 1.28rem; }
+.online-player-insignia .rank-badge-svg { width: 100%; height: 100%; }
+.online-players li .online-player-level { color: #ffdf83; font: 850 .65rem/1 system-ui,sans-serif; white-space: nowrap; }

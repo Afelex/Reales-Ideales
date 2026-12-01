@@ -6,9 +6,16 @@ Juego táctico de mesa para dos personas, con demo web para jugar en línea, com
 
 Abre `index.html` en un navegador o la versión publicada en https://afelex.github.io/Reales-Ideales/. En vertical, el menú reproduce en bucle el video del gato y la llama. La portada estática se usa en horizontal y cuando se desactiva el movimiento. Pulsa **¡Jugar!** para abrir **Tutorial**, **Combate** y **Opciones** y habilitar la música. En Combate eliges bando (Realistas o Idealistas, también por moneda), poder y personaje entre ocho retratos del bando. El retrato identifica tu indicador de vida. Si los jugadores de un duelo en línea eligen el mismo bando o alguien pide la moneda, el servidor sortea los bandos. En las estadísticas puedes regresar al lobby. En las opciones del menú se puede desactivar la animación de portada.
 
-Arrastra tu ficha a una casilla libre marcada para moverla o suéltala sobre una ficha enemiga marcada para atacar. También puedes tocar la ficha propia y luego su destino. El turno avanza solo cuando se agotan las jugadas legales y el botón de fin de turno permite pasar antes. Al terminar, la pantalla de victoria o derrota lleva a las estadísticas, desde donde se puede **exportar JSON** con las jugadas.
+Arrastra tu ficha a una casilla libre marcada para moverla o suéltala sobre una ficha enemiga marcada para atacar. También puedes tocar la ficha propia y luego su destino. El turno avanza solo cuando se agotan las jugadas legales y el botón de fin de turno permite pasar antes. Al terminar, la pantalla de victoria o derrota muestra la experiencia ganada y el progreso hacia el siguiente grado militar; después se pueden consultar las estadísticas de la partida.
 
 `game.js` contiene las reglas, `ai.js` decide las jugadas de la IA, `app.js` conecta las reglas con la interfaz y `fx.js` genera sonidos y música. La web se publica en GitHub Pages. Ejecuta `npm test` para comprobar el motor y las salas.
+
+
+## Progresión militar
+
+El perfil del jugador progresa por 20 grados, desde **Recluta** hasta **Gran Mariscal**. Cada combate contra la IA o en línea concede 30 XP por victoria, 25 XP por empate y 20 XP por derrota. Abandonar no concede experiencia. El nivel, la insignia vectorial y la barra hacia el siguiente grado aparecen en la preparación y al finalizar el combate.
+
+La experiencia se guarda en el navegador del jugador (localStorage, clave `reales-ideales-progresion-v1`). En las salas en línea el cliente comparte su nivel y experiencia para mostrarlos al rival. Esta versión no sincroniza perfiles entre dispositivos ni valida progresión mediante una cuenta central.
 
 ## Instalar el juego
 

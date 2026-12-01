@@ -1,6 +1,8 @@
 'use strict';
 
-window.RealesIdealesOnline = function createOnline({ characterArt, sides, onMatch, onNotice, onLost, createLoadout, onOffline, onPrepare, onSettings }) {
+const progression = window.RealesIdealesProgression;
+
+window.RealesIdealesOnline = function createOnline({ characterArt, sides, onMatch, onNotice, onLost, createLoadout, onOffline, onPrepare, onSettings, getProgressProfile }) {
   const byId = id => document.getElementById(id);
   const lobby = byId('online-lobby');
   const directory = byId('online-directory');
@@ -30,6 +32,8 @@ window.RealesIdealesOnline = function createOnline({ characterArt, sides, onMatc
   const ready = byId('online-ready');
   const status = byId('online-status');
   const roomsNode = byId('online-rooms');
+  const offlineRankCard = byId('offline-rank-card');
+  const profileRankCard = byId('online-profile-rank');
   const api = /^https?:$/.test(location.protocol) && ['localhost', '127.0.0.1'].includes(location.hostname)
     ? 'http://' + location.hostname + ':8080'
     : document.querySelector('meta[name="multiplayer-api"]').content;
@@ -86,6 +90,36 @@ window.RealesIdealesOnline = function createOnline({ characterArt, sides, onMatc
     offlinePicker.render({ side: offlineSide, faction, value: reset ? {} : undefined });
     if (setupMode === 'local') offlineRivalPicker.render({ side: opposite(offlineSide), value: reset ? {} : undefined });
   }
+
+  function appendRankDisplay(host, xp, compact = false) {
+    const rank = progression.getProgress(xp);
+    host.classList.add('online-rank-display');
+    if (compact) host.classList.add('compact');
+    const emblem = element('span', 'rank-insignia');
+    emblem.innerHTML = progression.badgeSvg(rank.level);
+    const copy = element('span', 'online-rank-copy');
+    const heading = element('span', 'online-rank-heading');
+    heading.append(element('b', '', 'Niv. ' + rank.level), element('strong', '', rank.name));
+    const bar = element('span', 'rank-progress');
+    bar.setAttribute('role', 'progressbar');
+    bar.setAttribute('aria-valuemin', '0');
+    bar.setAttribute('aria-valuemax', '100');
+    bar.setAttribute('aria-valuenow', String(rank.progressPercent));
+    bar.setAttribute('aria-label', 'Progreso hacia el siguiente grado');
+    const fill = element('span');
+    fill.style.width = rank.progressPercent + '%';
+    bar.append(fill);
+    const detail = element('small', '', rank.isMax ? 'Rango máximo'
+      : rank.xp.toLocaleString('es-EC') + ' / ' + rank.nextXp.toLocaleString('es-EC')
+        + ' XP · faltan ' + rank.remaining.toLocaleString('es-EC') + ' XP');
+    copy.append(heading, bar, detail);
+    host.replaceChildren(emblem, copy);
+    return host;
+  }
+  function rankDisplay(xp, compact = false) {
+    return appendRankDisplay(element('div', 'online-rank-display' + (compact ? ' compact' : '')), xp, compact);
+  }
+
   function message(text, error = false) {
     if (status.textContent !== text) status.textContent = text;
     status.dataset.error = String(error);
@@ -231,9 +265,13 @@ window.RealesIdealesOnline = function createOnline({ characterArt, sides, onMatc
     }
     if (offline) {
       byId('offline-first-player').hidden = byId('offline-second-player').hidden = mode !== 'local';
+      offlineRankCard.hidden = mode !== 'ai';
+      if (mode === 'ai') appendRankDisplay(offlineRankCard, getProgressProfile().xp);
       selectOfflineFaction('I', true);
       onPrepare();
     }
+    profileRankCard.hidden = mode !== 'profile';
+    if (mode === 'profile') appendRankDisplay(profileRankCard, getProgressProfile().xp);
     (pickingMode ? aiChoice : offline ? setupTitle : nameInput).focus({ preventScroll: true });
     if (offline || mode === 'create') lobby.querySelector('.online-shell').scrollTop = 0;
   }
@@ -261,13 +299,18 @@ window.RealesIdealesOnline = function createOnline({ characterArt, sides, onMatc
     playersList.replaceChildren(...data.players.map(player => {
       const row = element('li');
       const avatarArt = player.avatar === 'llama' ? 'llama' : 'otorongo';
-      row.append(lobbyImage('assets/lobby/' + avatarArt + '.webp'), element('span', '', player.name));
+      const rank = progression.getProgress(player.xp ?? 0);
+      const insignia = element('span', 'online-player-insignia');
+      insignia.innerHTML = progression.badgeSvg(rank.level);
+      row.append(lobbyImage('assets/lobby/' + avatarArt + '.webp'), insignia,
+        element('span', '', player.name), element('small', 'online-player-level', 'Niv. ' + rank.level));
       return row;
     }));
     if (!data.players.length) playersList.append(element('li', 'online-muted', 'Aún no hay jugadores identificados.'));
   }
   function social(messageText) {
-    return request('', { session: lobbySession, name: savedName, avatar: savedAvatar, message: messageText }, null, 'lobby');
+    return request('', { session: lobbySession, name: savedName, avatar: savedAvatar,
+      xp: getProgressProfile().xp, message: messageText }, null, 'lobby');
   }
   function renderRoomPicker(entering = false) {
     if (!seat || !room || room.state !== 'waiting') return;
@@ -318,6 +361,7 @@ window.RealesIdealesOnline = function createOnline({ characterArt, sides, onMatc
             tile.append(image);
           }
           tile.append(element('strong', '', player.name + (ownSeat ? ' (tú)' : '')),
+            rankDisplay(player.xp ?? 0),
             element('p', '', !player.connected ? 'Reconectando…' : player.ready ? 'Listo'
               : choosingFaction ? 'Eligiendo bando' : 'Eligiendo equipo'));
         } else tile.append(element('p', '', 'Lugar libre'));
@@ -424,6 +468,7 @@ window.RealesIdealesOnline = function createOnline({ characterArt, sides, onMatc
     try {
       const snapshot = await request(code ? '/' + code + '/join' : '', {
         playerName: name, name: byId('online-room-name').value, factions: true,
+        xp: getProgressProfile().xp,
       });
       if (attempt !== generation) {
         request('/' + snapshot.room.code + '/leave', {}, snapshot.token).catch(() => {});

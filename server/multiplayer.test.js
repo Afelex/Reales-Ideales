@@ -141,9 +141,27 @@ test('el chat se comparte entre sesiones y la presencia caduca al salir del vest
   assert.equal((await lobby({ ...first, message: 'Otro mensaje' })).status, 429);
   const state = await lobby(second);
   assert.deepEqual(state.messages, [{ name: 'Killa', text: '¿Un reto?' }]);
-  assert.deepEqual(state.players, [{ name: 'Killa', avatar: 'llama' }, { name: 'Inti', avatar: 'otorongo' }]);
+  assert.deepEqual(state.players, [{ name: 'Killa', avatar: 'llama', xp: 0 }, { name: 'Inti', avatar: 'otorongo', xp: 0 }]);
   advance(15_000);
-  assert.deepEqual((await lobby(second)).players, [{ name: 'Inti', avatar: 'otorongo' }]);
+  assert.deepEqual((await lobby(second)).players, [{ name: 'Inti', avatar: 'otorongo', xp: 0 }]);
+});
+
+
+test('las salas publican el grado militar y limitan la experiencia enviada por el cliente', async t => {
+  const { call } = await serverFor(t);
+  const host = await call('', { playerName: 'Alfredo', xp: 449 });
+  const path = '/' + host.room.code;
+  await call(path + '/join', { playerName: 'Rival', xp: 999999 });
+  const snapshot = await call(path, undefined, host.token);
+  const [first, second] = snapshot.room.players;
+  assert.equal(first.xp, 449);
+  assert.equal(first.level, 6);
+  assert.equal(first.rank, 'Sargento Segundo');
+  assert.equal(first.remainingXp, 1);
+  assert.equal(second.xp, 2660);
+  assert.equal(second.level, 20);
+  assert.equal(second.rank, 'Gran Mariscal');
+  assert.equal(second.isMax, true);
 });
 
 

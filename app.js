@@ -2,6 +2,7 @@
 
 const rules = window.RealesIdeales;
 const tutorialRules = window.RealesIdealesTutorial;
+const progression = window.RealesIdealesProgression;
 const hudArt = name => 'assets/ui/hud/' + name + '.png';
 const searchHudIcon = hudArt('lupa') + '?v=041';
 const powerArt = id => 'assets/poderes/' + id + '.webp?v=' + (id === 'electric' ? '048' : '047');
@@ -60,6 +61,7 @@ let hudNoticeTimer = null;
 let decisivePlaying = false;
 let started = null;
 let ended = null;
+let matchProgressId = null;
 let announcedEvents = 0;
 const matchIntro = byId('match-intro');
 const matchCue = matchIntro.querySelector('[role="status"]');
@@ -88,6 +90,90 @@ function span(parent, className, text) {
   parent.append(node);
   return node;
 }
+
+const PROGRESSION_KEY = 'reales-ideales-progresion-v1';
+function readProgressProfile() {
+  try { return progression.normalizeProfile(JSON.parse(localStorage.getItem(PROGRESSION_KEY) || '{}')); }
+  catch { return progression.normalizeProfile(null); }
+}
+function writeProgressProfile(profile) {
+  try { localStorage.setItem(PROGRESSION_KEY, JSON.stringify(progression.normalizeProfile(profile))); }
+  catch { /* el juego sigue funcionando si el navegador bloquea el almacenamiento */ }
+}
+function getPlayerProgressProfile() {
+  return progression.getProgress(readProgressProfile().xp);
+}
+function awardMatchProgress() {
+  if (!game || tutorial || !matchProgressId || !['ai', 'online'].includes(mode)) return null;
+  const side = mode === 'online' ? onlineSide : humanSide;
+  if (!side) return null;
+  const result = !game.winner ? 'draw'
+    : game.winner === side ? 'win'
+      : game.reason === 'abandono' ? 'abandon' : 'lose';
+  const current = readProgressProfile();
+  const update = progression.addMatch(current, matchProgressId, result);
+  if (!update.duplicate) writeProgressProfile(update.profile);
+  const after = progression.getProgress(update.profile.xp);
+  return {
+    ...update,
+    before: update.before ?? after,
+    after: update.after ?? after,
+    result,
+  };
+}
+function renderEndProgression(outcome) {
+  const node = byId('end-progression');
+  if (!node) return;
+  node.replaceChildren();
+  node.hidden = !outcome;
+  if (!outcome) return;
+
+  const promoted = outcome.after.level > outcome.before.level;
+  node.dataset.rankUp = String(promoted);
+  const head = document.createElement('div');
+  head.className = 'end-progress-head';
+  const emblem = document.createElement('span');
+  emblem.className = 'rank-insignia';
+  emblem.innerHTML = progression.badgeSvg(outcome.after.level);
+  const copy = document.createElement('div');
+  copy.className = 'end-progress-copy';
+  const label = document.createElement('span');
+  label.className = 'end-progress-label';
+  label.textContent = promoted ? '¡ASCENSO MILITAR!' : outcome.result === 'abandon'
+    ? 'Combate abandonado · sin experiencia' : outcome.duplicate
+      ? 'Experiencia ya contabilizada' : 'Experiencia de combate';
+  const rank = document.createElement('strong');
+  rank.className = 'end-progress-rank';
+  rank.textContent = 'Niv. ' + outcome.after.level + ' · ' + outcome.after.name;
+  copy.append(label, rank);
+  const reward = document.createElement('strong');
+  reward.className = 'end-progress-reward';
+  reward.textContent = outcome.amount ? '+' + outcome.amount + ' XP' : outcome.after.isMax ? 'MÁXIMO' : '+0 XP';
+  head.append(emblem, copy, reward);
+
+  const next = document.createElement('div');
+  next.className = 'end-progress-next';
+  next.textContent = outcome.after.isMax ? 'Has alcanzado el rango máximo'
+    : 'Próximo grado: ' + outcome.after.nextName;
+  const bar = document.createElement('div');
+  bar.className = 'rank-progress';
+  bar.setAttribute('role', 'progressbar');
+  bar.setAttribute('aria-valuemin', '0');
+  bar.setAttribute('aria-valuemax', '100');
+  bar.setAttribute('aria-valuenow', String(outcome.after.progressPercent));
+  bar.setAttribute('aria-label', 'Progreso de experiencia hacia el siguiente grado');
+  const fill = document.createElement('span');
+  fill.style.width = outcome.after.progressPercent + '%';
+  bar.append(fill);
+  const detail = document.createElement('div');
+  detail.className = 'end-progress-detail';
+  detail.textContent = outcome.after.isMax
+    ? outcome.after.xp.toLocaleString('es-EC') + ' XP · Gran Mariscal'
+    : outcome.after.xp.toLocaleString('es-EC') + ' / ' + outcome.after.nextXp.toLocaleString('es-EC')
+      + ' XP · faltan ' + outcome.after.remaining.toLocaleString('es-EC') + ' XP';
+  node.append(head, next, bar, detail);
+}
+
 function button(parent, label, action, className) {
   const node = document.createElement('button');
   node.type = 'button';
@@ -2171,7 +2257,7 @@ setInterval(() => {
 
 // === Pantallas de victoria o derrota y estadísticas ===
 let endShown = false;
-function showEndScreen({ kind, side, title, kicker, text, buttonLabel = 'OK' }) {
+function showEndScreen({ kind, side, title, kicker, text, buttonLabel = 'OK', progressionResult = null }) {
   endShown = true;
   const screen = byId('end-screen');
   screen.dataset.kind = kind;
@@ -2179,6 +2265,7 @@ function showEndScreen({ kind, side, title, kicker, text, buttonLabel = 'OK' }) 
   byId('end-kicker').textContent = kicker;
   byId('end-title').textContent = title;
   byId('end-text').textContent = text;
+  renderEndProgression(progressionResult);
   byId('end-ok').textContent = buttonLabel;
   screen.hidden = false;
   fx.duck(.3);
@@ -2206,12 +2293,14 @@ function maybeShowEnd() {
       ? 'Deciden las ' + explanations[criterion] + ': ' + scores.I[criterion] + ' Idealistas, ' + scores.R[criterion] + ' Realistas.'
       : 'Ambos bandos empataron en los tres criterios.');
   }
+  const progressionResult = awardMatchProgress();
   showEndScreen({
     kind,
     side: winner,
     title: game.timeResult ? 'FIN DEL JUEGO' : title,
     kicker: winner ? 'Ganan los ' + rules.SIDE[winner] : 'Nadie gana',
     text,
+    progressionResult,
   });
 }
 function gameStats() {
@@ -2325,7 +2414,6 @@ byId('stats-lobby').addEventListener('click', () => {
   online.open();
 });
 byId('stats-menu').addEventListener('click', () => returnToMenu());
-byId('stats-export').addEventListener('click', () => byId('export').click());
 
 function renderCoins() {
   for (const side of ['R','I']) byId('coins-' + side).textContent = String(visibleCoins[side]);
@@ -2802,6 +2890,9 @@ function startGame(nextMode, characters, powers, practice = null, session = null
   cfx.setSpeed(settings.speed);
   fx.music('battle');
   mode = nextMode;
+  matchProgressId = nextMode === 'online' && session
+    ? 'online:' + session.room.code + ':' + session.startedAt
+    : nextMode === 'ai' ? 'ai:' + Date.now() + ':' + Math.random().toString(36).slice(2, 10) : null;
   humanSide = playerSide;
   onlineSide = session?.side ?? null;
   game = session?.game ?? practice?.game ?? rules.makeGame({}, powers);
@@ -2864,6 +2955,7 @@ function returnToMenu(focusTarget = playMenu) {
   boardVideoHelp.hidden = true;
   game = null;
   mode = null;
+  matchProgressId = null;
   byId('match-clock').hidden = true;
   cover.hidden = false;
   showPlayOptions(focusTarget !== playMenu);
@@ -2976,6 +3068,7 @@ function startOfflineMatch(nextMode, firstSide, loadouts) {
 }
 const online = window.RealesIdealesOnline({
   characterArt, sides: rules.SIDE, createLoadout,
+  getProgressProfile: getPlayerProgressProfile,
   onMatch: receiveOnlineMatch,
   onNotice: showHudNotice,
   onLost: () => returnToMenu(byId('play-online')),

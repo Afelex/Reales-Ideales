@@ -6,20 +6,21 @@
   <meta name="description" content="Reales Ideales, juego táctico para dos personas o contra la IA.">
   <meta name="theme-color" content="#172c46">
   <meta name="multiplayer-api" content="https://reales-ideales-production.up.railway.app">
-  <title>Reales Ideales · v0.52</title>
+  <title>Reales Ideales · v0.53</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="assets/pwa/icon-192.png">
-  <link rel="stylesheet" href="styles.css?v=074-rayo-hielo">
+  <link rel="stylesheet" href="styles.css?v=077-rangos">
   <link rel="stylesheet" href="tutorial.css?v=073-misiones">
-  <link rel="stylesheet" href="online.css?v=071-cabecera">
+  <link rel="stylesheet" href="online.css?v=072-rangos">
   <script defer src="game.js?v=073-rescates"></script>
   <script defer src="ai.js?v=046-poderes"></script>
   <script defer src="assets/escenario/campo-andino-casillas.js?v=021-escenario27"></script>
   <script defer src="combat-fx.js?v=076-elementos"></script>
   <script defer src="fx.js?v=076-elementos"></script>
   <script defer src="tutorial.js?v=073-misiones"></script>
-  <script defer src="online.js?v=065-preparacion"></script>
-  <script defer src="app.js?v=076-elementos"></script>
+  <script defer src="progression.js?v=001-rangos"></script>
+  <script defer src="online.js?v=066-rangos"></script>
+  <script defer src="app.js?v=077-rangos"></script>
   <script defer src="pwa.js?v=1"></script>
 </head>
 <body>
@@ -153,6 +154,7 @@
       <p id="end-kicker" class="end-kicker"></p>
       <h2 id="end-title" class="end-title"></h2>
       <p id="end-text" class="end-text"></p>
+      <div id="end-progression" class="end-progression" hidden></div>
       <button id="end-ok" type="button" class="primary end-ok">OK</button>
     </div>
   </section>
@@ -166,7 +168,6 @@
         <tbody id="stats-rows"></tbody>
       </table>
       <div class="stats-actions">
-        <button id="stats-export" type="button" class="secondary">Exportar JSON</button>
         <button id="stats-menu" type="button" class="secondary">Menú</button>
         <button id="stats-lobby" type="button" class="secondary">Regresar al lobby</button>
         <button id="stats-again" type="button" class="primary" aria-haspopup="dialog">Jugar otra vez</button>
@@ -294,6 +295,7 @@
           </form>
           <form id="offline-match-form" hidden>
             <p id="offline-faction-note" class="loadout-faction-note" aria-live="polite" hidden></p>
+            <div id="offline-rank-card" class="online-rank-display" hidden></div>
             <h4 id="offline-first-player" hidden>Jugador 1</h4>
             <div id="offline-loadout" class="lobby-loadout"></div>
             <section id="offline-second-player" aria-label="Jugador 2" hidden>
@@ -314,6 +316,7 @@
               <option value="llama">Llama</option>
             </select>
           </label>
+          <div id="online-profile-rank" class="online-rank-display" hidden></div>
           <button id="online-save-name" class="online-blue" type="button" hidden>Guardar perfil</button>
         </section>
         <section id="online-room" class="online-room" aria-labelledby="online-room-title" hidden>
