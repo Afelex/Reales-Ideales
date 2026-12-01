@@ -124,7 +124,16 @@
   gap: var(--directory-gap);
   padding: var(--directory-gap);
 }
-.online-rooms { display: grid; gap: .4rem; }
+#online-lobby .online-directory button { font-family: system-ui, sans-serif; }
+.online-rooms {
+  display: grid;
+  gap: .45rem;
+  padding: clamp(.5rem, 1.8vw, .85rem);
+  border: 1px solid #e6ac68;
+  border-radius: 1rem;
+  background: linear-gradient(#52271f88, #47221ad9), var(--lobby-brown);
+  box-shadow: inset 0 1px 1px #f9d99d60, 0 3px 7px #4b261f75;
+}
 .online-status {
   margin: .35rem .65rem;
   padding: .5rem .65rem;
@@ -144,8 +153,8 @@
 }
 .online-rooms-heading h3::before, .online-rooms-heading h3::after {
   content: '';
-  width: clamp(2rem, 11vw, 3.5rem);
-  height: clamp(1.45rem, 7vw, 2.2rem);
+  width: clamp(1.65rem, 8vw, 2.75rem);
+  height: clamp(1.25rem, 5vw, 1.85rem);
   background: url("assets/ui/floral/flores-titulo.webp") center / contain no-repeat;
 }
 .online-rooms-heading h3::after { transform: scaleX(-1); }
@@ -154,10 +163,10 @@
   grid-column: 2;
   display: flex;
   align-items: center;
-  gap: .35rem;
-  font-size: clamp(1.55rem, 5.7vw, 2.15rem);
-  color: #321c16;
-  text-shadow: 0 1px 4px #ffdda4;
+  gap: .5rem;
+  font-size: clamp(1.5rem, 5.8vw, 2.1rem);
+  color: var(--lobby-ink);
+  text-shadow: 0 1px 2px #321a15;
 }
 #online-room-count {
   justify-self: end;
@@ -174,18 +183,38 @@
   gap: .4rem;
 }
 #online-lobby .online-main-actions button {
-  min-height: clamp(46px, 7dvh, 3.5rem);
-  font-size: clamp(.82rem, 3.65vw, 1.15rem);
+  min-height: clamp(48px, 6.7dvh, 3.4rem);
+  padding-inline: 11%;
+  font-size: clamp(.8rem, 3.55vw, 1.05rem);
   text-wrap: balance;
+}
+#online-lobby .online-main-actions button:disabled {
+  opacity: 1;
+  filter: none;
+  border: 1px solid #af9da9;
+  border-radius: 1rem;
+  background: linear-gradient(#655e70e6, #474351f0),
+    #554d62 url("assets/ui/floral/textura-azul.webp") center / cover no-repeat;
+  box-shadow: inset 0 1px 1px #f1dde438;
+  color: #f0e2e7;
+  text-shadow: none;
+}
+.online-filters {
+  gap: .25rem;
+  padding: .2rem;
+  border: 1px solid #bb8559;
+  border-radius: .8rem;
+  background: #42251d;
 }
 #online-lobby .online-filters button {
   border: 0;
-  font-size: clamp(.8rem, 3.4vw, 1rem);
-  background: url("assets/ui/floral/filtro-normal.webp") center / 100% 100% no-repeat;
+  border-radius: .55rem;
+  font-size: clamp(.8rem, 3.35vw, .96rem);
+  background: #60392c;
   box-shadow: none;
 }
 #online-lobby .online-filters [aria-pressed="true"] {
-  background-image: url("assets/ui/floral/filtro-activo.webp");
+  background: #f3d3a1;
   color: #3b2418;
 }
 .online-room-grid {
@@ -195,14 +224,10 @@
   align-content: start;
   gap: .45rem;
   overflow: auto;
-  --room-trim: clamp(.8rem, 4.4vw, 1.8rem);
-  padding: .4rem var(--room-trim);
-  border-radius: .72rem;
-  background:
-    url("assets/ui/floral/cenefa-lateral.webp") left center / var(--room-trim) min(94%, 11rem) no-repeat,
-    url("assets/ui/floral/cenefa-lateral.webp") right center / var(--room-trim) min(94%, 11rem) no-repeat,
-    #48271eb8;
-  box-shadow: inset 0 1px 4px #21120c40, 0 1px #ffe0b039;
+  padding: .4rem;
+  border: 1px solid #9a6549;
+  border-radius: .68rem;
+  background: #432820;
 }
 #online-lobby .online-room-tile {
   display: flex;
@@ -230,8 +255,8 @@
   margin: 0;
   padding: .4rem .3rem;
   text-align: center;
-  font: 700 clamp(.9rem, 3.8vw, 1.13rem) / 1.2 Georgia, serif;
-  color: var(--lobby-ink);
+  font: 500 clamp(.82rem, 3.5vw, .98rem) / 1.35 system-ui, sans-serif;
+  color: #ffddb3;
 }
 .online-social {
   --chat-log-height: clamp(2.5rem, 9dvh, 5rem);
@@ -245,35 +270,46 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  border: 0 solid transparent;
+  border: 1px solid #e6ac68;
+  border-radius: .9rem;
+  box-shadow: inset 0 1px 1px #ffe3aa65, 0 3px 6px #49281870;
 }
 .online-chat {
-  border-image: url("assets/ui/floral/sala-terracota.webp") 70 fill / 16px stretch;
+  background: linear-gradient(#4c24154d, #4c241590), var(--lobby-brown);
 }
 .online-players {
-  border-image: url("assets/ui/floral/sala-azul.webp") 62 110 82 fill / 15px 22px 21px stretch;
+  background: var(--lobby-blue);
 }
 #online-lobby .online-social h3 {
-  min-height: 2.25em;
-  padding: .2rem .14rem 0;
-  font-size: clamp(.86rem, 3.6vw, 1.1rem);
-  text-shadow: 0 1px 2px #352019;
+  padding: .08rem .12rem .4rem;
+  border-bottom: 1px solid #e4b77770;
+  font-size: clamp(.94rem, 3.95vw, 1.17rem);
+  line-height: 1.2;
 }
 .online-social ul {
   list-style: none;
   padding: 0 .14rem;
-  margin: .2rem 0;
+  margin: .3rem 0 .25rem;
   overflow: auto;
 }
 .online-chat ul { height: var(--chat-log-height); }
 .online-players ul { max-height: calc(var(--chat-log-height) + 44px + .2rem); }
-.online-social li { font-size: .83rem; line-height: 1.25; margin-block: .25rem; overflow-wrap: anywhere; }
+.online-social li { font-size: .82rem; line-height: 1.4; margin-block: .25rem; overflow-wrap: anywhere; }
 .online-muted { color: var(--lobby-muted); }
+.online-players .online-muted { color: #e2dbf4; }
 .online-players li { display: flex; align-items: center; gap: .33rem; }
 .online-players li img { width: 26px; height: 26px; border-radius: 50%; }
 .online-players li:has(img)::after { content: ''; width: .46rem; height: .46rem; border-radius: 100%; background: #9bd75f; margin-left: auto; flex: none; }
 #online-chat-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .25rem; }
-#online-lobby #online-chat-form button { padding-inline: .45rem; font-size: .75rem; }
+#online-lobby #online-chat-form button {
+  padding-inline: .49rem;
+  border: 1px solid #abd0b8;
+  border-radius: .55rem;
+  background: linear-gradient(#267969, #17534b);
+  filter: none;
+  font-size: .74rem;
+  text-shadow: none;
+}
 #online-lobby #online-chat-message { padding-inline: .38rem; font-size: .86rem; }
 .online-dock {
   display: grid;
@@ -301,9 +337,9 @@
 }
 #online-lobby .online-dock button:disabled {
   opacity: 1;
-  color: #ddccae;
+  color: #ded7e7;
 }
-.online-dock button:disabled img { filter: saturate(.77) brightness(.87); }
+.online-dock button:disabled img { filter: saturate(.6) brightness(.85); }
 .online-dock button:not(:disabled):hover, .online-dock button:focus-visible { background-color: #f7cf8426; }
 .online-dock button span {
   max-width: 100%;
