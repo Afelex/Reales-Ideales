@@ -327,7 +327,8 @@ function createMultiplayerServer({ now = Date.now, origins = process.env.ALLOWED
   async function route(request) {
     const url = new URL(request.url, 'http://localhost');
     const { method } = request;
-    if (method === 'GET' && url.pathname === '/api/health') return { status: 'ok' };
+    // `features` permite comprobar desde fuera qué versión del servidor está desplegada.
+    if (method === 'GET' && url.pathname === '/api/health') return { status: 'ok', features: ['modos', 'anfitrion', 'inicio-automatico', 'chat-sala'] };
     const data = method === 'POST' ? await readBody(request) : null;
     const time = now();
     sweep(time);

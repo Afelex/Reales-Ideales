@@ -29,7 +29,7 @@ async function serverFor(t) {
       for (const token of tokens) await call(path, undefined, token);
     }
   };
-  return { call, advance: ms => { time += ms; }, wait };
+  return { call, advance: ms => { time += ms; }, wait, base };
 }
 
 async function openRoom(call, factions = false) {
@@ -344,4 +344,11 @@ test('el invitado inactivo que no eligió bando recibe el contrario y valores po
   assert.equal(started.side, 'I');
   assert.deepEqual(started.game.characters, { I: 'llama', R: 'gato' });
   assert.equal(started.game.players.I.hand.length, 3);
+});
+
+test('el estado del servidor anuncia las funciones de la sala', async t => {
+  const { base } = await serverFor(t);
+  const health = await (await fetch(base + 'health')).json();
+  assert.equal(health.status, 'ok');
+  assert.deepEqual(health.features, ['modos', 'anfitrion', 'inicio-automatico', 'chat-sala']);
 });
