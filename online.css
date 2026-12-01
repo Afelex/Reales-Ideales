@@ -446,6 +446,7 @@
   margin-block: .35rem .55rem;
 }
 .offline-ai-matchup[hidden], .offline-ai-rules[hidden] { display: none; }
+#offline-ai-loadout[hidden] { display: none !important; }
 .offline-ai-matchup .online-seat {
   min-height: 6.5rem;
   padding: .42rem .25rem;
