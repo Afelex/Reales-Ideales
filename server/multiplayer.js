@@ -4,6 +4,7 @@ const { createServer } = require('node:http');
 const { randomBytes, randomInt } = require('node:crypto');
 const rules = require('../game');
 const { decisionSide } = require('../ai');
+const progression = require('../progression');
 
 const SIDES = ['I', 'R'];
 const POWERS = Object.keys(rules.POWERS);
@@ -55,10 +56,14 @@ function publicRoom(room, now) {
     state: room.game ? (room.game.phase === 'end' ? 'finished' : 'playing') : 'waiting',
     players: SIDES.map(side => {
       const player = room.players[side];
-      return player ? {
+      if (!player) return { side };
+      const rank = progression.getProgress(player.xp);
+      return {
         side, name: player.name, ready: player.ready, character: player.character,
+        xp: rank.xp, level: rank.level, rank: rank.name, nextXp: rank.nextXp,
+        remainingXp: rank.remaining, progressPercent: rank.progressPercent, isMax: rank.isMax,
         connected: now - player.seenAt < 15_000,
-      } : { side };
+      };
     }),
   };
 }
@@ -217,6 +222,7 @@ function createMultiplayerServer({ now = Date.now, origins = process.env.ALLOWED
     room.players[side] = {
       name, token: randomBytes(24).toString('base64url'), ready: false, seenAt: time, faction: null,
       character: side === 'I' ? 'mono' : 'tigrillo', power: 'fire',
+      xp: progression.normalizeXp(body.xp),
     };
     return { ...snapshot(room, side, time), token: room.players[side].token };
   }
@@ -229,7 +235,8 @@ function createMultiplayerServer({ now = Date.now, origins = process.env.ALLOWED
     const previous = lobbyPlayers.get(session);
     if (name) {
       if (!previous && lobbyPlayers.size >= LOBBY_CAPACITY) fail(503, 'El lobby está lleno.');
-      lobbyPlayers.set(session, { name, avatar, seenAt: time, lastMessage: previous?.lastMessage });
+      lobbyPlayers.set(session, { name, avatar, xp: progression.normalizeXp(body.xp),
+        seenAt: time, lastMessage: previous?.lastMessage });
     }
     if (body.message !== undefined) {
       const text = label(body.message, 140);
@@ -242,7 +249,7 @@ function createMultiplayerServer({ now = Date.now, origins = process.env.ALLOWED
       if (lobbyMessages.length > CHAT_HISTORY) lobbyMessages.shift();
     }
     return {
-      players: [...lobbyPlayers.values()].map(player => ({ name: player.name, avatar: player.avatar })),
+      players: [...lobbyPlayers.values()].map(player => ({ name: player.name, avatar: player.avatar, xp: player.xp })),
       messages: lobbyMessages.map(message => ({ name: message.name, text: message.text })),
     };
   }
