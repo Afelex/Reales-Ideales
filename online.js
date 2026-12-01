@@ -299,7 +299,11 @@ window.RealesIdealesOnline = function createOnline({ characterArt, sides, onMatc
     playersList.replaceChildren(...data.players.map(player => {
       const row = element('li');
       const avatarArt = player.avatar === 'llama' ? 'llama' : 'otorongo';
-      row.append(lobbyImage('assets/lobby/' + avatarArt + '.webp'), element('span', '', player.name));
+      const rank = progression.getProgress(player.xp ?? 0);
+      const insignia = element('span', 'online-player-insignia');
+      insignia.innerHTML = progression.badgeSvg(rank.level);
+      row.append(lobbyImage('assets/lobby/' + avatarArt + '.webp'), insignia,
+        element('span', '', player.name), element('small', 'online-player-level', 'Niv. ' + rank.level));
       return row;
     }));
     if (!data.players.length) playersList.append(element('li', 'online-muted', 'Aún no hay jugadores identificados.'));
