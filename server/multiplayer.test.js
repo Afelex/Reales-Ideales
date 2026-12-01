@@ -89,6 +89,34 @@ test('la espera y reconexión conservan la partida hasta que un jugador abandona
   assert.deepEqual((await call()).rooms, []);
 });
 
+test('las salas rechazan un rescate guardado fuera de la zona del jugador', async t => {
+  const makeGame = rules.makeGame;
+  t.mock.method(rules, 'makeGame', (...args) => {
+    const game = makeGame(...args);
+    rules.piece(game, 'I1').cell = null;
+    rules.piece(game, 'R1').cell = null;
+    game.players.I.savedRescues.push(game.players.I.ownTurns);
+    return game;
+  });
+  const { call } = await serverFor(t);
+  const room = await openRoom(call);
+  const { blue, red, path } = room;
+  const { version } = await startRoom(call, room);
+  const act = body => call(path + '/action', body, blue.token);
+  const started = await act({ type: 'savedRescue', version });
+  assert.equal(started.status, 200);
+  const place = { type: 'rescue', piece: 'I1', version: started.version };
+  for (const cell of ['C6', 'A10']) {
+    assert.equal((await act({ ...place, cell })).status, 400);
+  }
+  const result = await act({ ...place, cell: 'A2' });
+  assert.equal(result.status, 200);
+  assert.equal(rules.piece(result.game, 'I1').cell, 'A2');
+  assert.deepEqual(result.game.players.I.savedRescues, []);
+  const rival = await call(path, undefined, red.token);
+  assert.equal(rules.piece(rival.game, 'I1').cell, 'A2');
+});
+
 
 test('el directorio solo muestra salas creadas y conserva la ilustración del reto', async t => {
   const { call } = await serverFor(t);

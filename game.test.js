@@ -487,7 +487,7 @@ function earnTestStar(s,side) {
   assert.equal(G.move(s,own+'2',side==='I'?'B11':'B1'),true);
   assert.equal(s.phase,'rescue');
 }
-test('guardar estrella habilita rescate en cualquier hexágono libre desde el próximo turno propio', () => {
+test('la estrella idealista guardada solo permite rescatar en casillas azules libres desde el siguiente turno', () => {
   const s=setup(); earnTestStar(s,'I');
   assert.equal(G.rescue(s,null),true);
   assert.equal(s.players.I.rescues,1);
@@ -495,12 +495,15 @@ test('guardar estrella habilita rescate en cualquier hexágono libre desde el pr
   assert.equal(G.startSavedRescue(s),false);
   G.nextTurn(s); assert.equal(G.canUseSavedRescue(s,'I'),false);
   G.nextTurn(s); assert.equal(G.startSavedRescue(s),true);
-  assert.equal(G.rescueTargets(s).includes('C6'),true);
+  assert.deepEqual(G.rescueTargets(s),['A2', 'B1']);
+  assert.equal(G.rescue(s,'I1','C6'),false);
+  assert.equal(G.rescue(s,'I1','B9'),false);
   assert.equal(G.rescue(s,'I1','B11'),false);
-  assert.equal(G.rescue(s,'R3','C6'),false);
+  assert.equal(G.rescue(s,'I1','B3'),false);
+  assert.equal(G.rescue(s,'R3','A2'),false);
   assert.equal(G.rescue(s,'I1','Z9'),false);
-  assert.equal(G.rescue(s,'I1','C6'),true);
-  assert.equal(G.piece(s,'I1').cell,'C6');
+  assert.equal(G.rescue(s,'I1','A2'),true);
+  assert.equal(G.piece(s,'I1').cell,'A2');
   assert.equal(s.players.I.savedRescues.length,0);
   assert.equal(s.players.I.rescues,1);
   assert.equal(s.actions,0);
@@ -518,7 +521,7 @@ test('rescate inmediato usa zona inicial; volver a guardar no duplica ni consume
   assert.equal(s.players.I.savedRescues.length,1);
   assert.equal(s.players.I.rescues,1);
   assert.equal(G.startSavedRescue(s),true);
-  assert.equal(G.rescue(s,'I1','C6'),true);
+  assert.equal(G.rescue(s,'I1','B1'),true);
   assert.equal(s.players.I.savedRescues.length,0);
 });
 test('rescate guardado restaura ficha normal y es simétrico para los realistas', () => {
@@ -527,9 +530,29 @@ test('rescate guardado restaura ficha normal y es simétrico para los realistas'
   assert.equal(G.rescue(s,null),true);
   G.nextTurn(s); G.nextTurn(s);
   assert.equal(G.startSavedRescue(s),true);
-  assert.equal(G.rescue(s,'R1','C6'),true);
+  assert.deepEqual(G.rescueTargets(s),['A10', 'B9']);
+  assert.equal(G.rescue(s,'R1','C6'),false);
+  assert.equal(G.rescue(s,'R1','B3'),false);
+  assert.equal(G.rescue(s,'R1','A10'),true);
   assert.equal(G.piece(s,'R1').cannon,false);
   assert.equal(s.players.R.rescues,1);
+});
+
+test('una zona de origen llena impide usar la estrella guardada y conserva el rescate', () => {
+  const s = setup();
+  earnTestStar(s, 'I');
+  assert.ok(G.rescue(s, null));
+  G.nextTurn(s); G.nextTurn(s);
+  const firstInvader = G.piece(s, 'R1');
+  firstInvader.cell = 'A2';
+  G.piece(s, 'R4').cell = 'B1';
+  assert.equal(G.canUseSavedRescue(s), false);
+  assert.equal(G.startSavedRescue(s), false);
+  assert.equal(G.availableSavedRescues(s, 'I'), 1);
+  firstInvader.cell = 'C6';
+  assert.ok(G.startSavedRescue(s));
+  assert.deepEqual(G.rescueTargets(s), ['A2']);
+  assert.ok(G.rescue(s, 'I1', 'A2'));
 });
 
 

@@ -16,6 +16,8 @@ En Chrome para Android, abre el enlace del juego y elige **Instalar aplicación*
 
 Después de cargar el juego con conexión, puedes volver a abrirlo para jugar el tutorial, contra la IA o en el mismo dispositivo. En ese modo aparecen los fondos estáticos. Los vídeos, la música y el multijugador en línea usan la conexión.
 
+El tutorial tiene ocho misiones. Después de practicar el movimiento, las cartas y los poderes, puedes aprender Exploración, Golpe decisivo, el cañón y el rescate con estrellas antes de «Cómo ganar la partida».
+
 Al publicar cambios en los archivos del juego o en su arte, actualiza la versión de `cacheName` en `sw.js`. Si agregas recursos necesarios sin conexión, inclúyelos en `offlineFiles`. El navegador aplica el nuevo caché al cerrar las ventanas anteriores y volver a abrir el juego.
 
 ## Combate
@@ -102,7 +104,7 @@ El desplazamiento del poder consume el movimiento del turno y no abre un rescate
 
 **Invocar cañón convierte al instante en cañón a tu ficha que combate y le suma +2** en ese combate, tanto al atacar como al defender. Puedes revelarla si empezaste esa batalla sin cañón. Como máximo se juega una invocación propia por combate. La carta queda fuera de la partida. El cañón puede atacar desde el siguiente turno de su dueño y se mueve como una ficha normal. Si pierde al disparar desde lejos, se retira igualmente. Ambas facciones pueden tener su propio cañón simultáneamente. La segunda invocación está disponible en un combate posterior a la pérdida del primer cañón.
 
-Al entrar en una estrella del extremo rival, puedes gastar un marcador y colocar una ficha propia eliminada en cualquier casilla libre de tu zona inicial. Cuenta la llegada por movimiento normal o por avance tras combate. Permanecer en la estrella no vuelve a activarla. Si prefieres guardar, se descuenta un marcador no ganado y se añade una estrella reservada, utilizable a partir del siguiente turno propio. Pulsa su icono en el HUD, elige una ficha perdida y colócala en cualquier hexágono libre del tablero, sin gastar movimiento ni ataque. Puedes volver a guardar sin consumir la estrella. El rescate inmediato conserva la zona inicial. La ficha recuperada vuelve **como ficha normal**, incluso si había sido el cañón. Los idealistas rescatan en B11 y D11. Los realistas rescatan en B1 y D1.
+Al entrar en una estrella del extremo rival, puedes gastar un marcador y colocar una ficha propia eliminada en una casilla libre de tu zona inicial. Cuenta la llegada por movimiento normal o por avance tras combate. Permanecer en la estrella no vuelve a activarla. Si guardas la estrella, puedes usarla desde el siguiente turno propio pulsando su icono en el HUD. Elige una ficha perdida y colócala en una casilla libre de tu color sin gastar movimiento ni ataque. Los Idealistas recuperan en las casillas azules y los Realistas en las rojas. Si todas tus casillas están ocupadas o sales del selector, conservas la estrella. La ficha recuperada vuelve **como ficha normal**, incluso si había sido el cañón. Las estrellas que activan el rescate están en B11 y D11 para los Idealistas y en B1 y D1 para los Realistas.
 
 ## Mazo provisional
 

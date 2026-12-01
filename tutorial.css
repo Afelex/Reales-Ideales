@@ -1,15 +1,15 @@
 #tutorial-dialog { width: min(30rem, calc(100vw - 1.25rem)); }
 .tutorial-lessons {
   display: grid;
-  gap: .55rem;
-  margin-block: 1rem;
+  gap: .4rem;
+  margin-block: .75rem;
 }
 .tutorial-lessons button {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: .6rem;
-  min-height: 48px;
+  min-height: 44px;
   text-align: left;
   white-space: normal;
   padding: .6rem .9rem;
@@ -46,6 +46,10 @@ body.playing.tutorial-playing .controls:has(.hud-toolbar) {
 .tutorial-playing :is(.hud-toolbar, .battle-dock .actions, #active-side, #round) { display: none !important; }
 .tutorial-playing:not([data-tutorial="win"]) .seat { visibility: hidden; }
 .tutorial-playing .hex:disabled { opacity: 1; cursor: default; }
+body.playing.tutorial-playing .controls > #saved-rescue-button:not([hidden]) {
+  position: static;
+  justify-self: center;
+}
 .tutorial-playing #tutorial-guide:not([data-control="cards"], [data-control="power"]) ~ .battle-dock {
   display: none;
 }
@@ -134,7 +138,7 @@ body.tutorial-playing #tutorial-guide[data-control] ~ .battle-dock {
   font: 900 1.12rem/1 system-ui, sans-serif;
   transform: translateX(-50%);
 }
-body.tutorial-playing:has(#card-menu[open]) .tutorial-pointer { visibility: hidden; }
+body.tutorial-playing:has(#card-menu[open], #search-choice[open], #rescue-dialog[open]) .tutorial-pointer { visibility: hidden; }
 .tutorial-card-tip {
   margin: .4rem 0;
   text-align: center;
