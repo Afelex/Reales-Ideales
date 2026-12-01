@@ -45,7 +45,13 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
-.online-header { position: relative; flex: none; }
+.online-header {
+  --online-menu-size: clamp(44px, 6.3vw, 3.1rem);
+  --online-menu-top: max(.36rem, env(safe-area-inset-top));
+  --online-menu-right: max(.45rem, env(safe-area-inset-right));
+  position: relative;
+  flex: none;
+}
 .online-header::after {
   content: '';
   display: block;
@@ -84,9 +90,9 @@
   place-items: center;
   position: absolute;
   z-index: 2;
-  top: 1px;
-  right: 1px;
-  width: max(44px, 6.3%);
+  top: var(--online-menu-top);
+  right: var(--online-menu-right);
+  width: var(--online-menu-size);
   min-height: 44px;
   aspect-ratio: 1;
   padding: 0;
@@ -104,8 +110,8 @@
 .online-menu-items {
   position: absolute;
   z-index: 3;
-  top: max(49px, 36%);
-  right: .35rem;
+  top: calc(var(--online-menu-top) + var(--online-menu-size) + .3rem);
+  right: var(--online-menu-right);
   display: grid;
   gap: .25rem;
   width: min(15rem, 75%);
@@ -132,7 +138,7 @@
   gap: var(--directory-gap);
   padding: var(--directory-gap);
 }
-#online-lobby .online-directory button { font-family: system-ui, sans-serif; }
+#online-lobby :is(.online-directory, .online-mode-choices) button { font-family: system-ui, sans-serif; }
 .online-rooms {
   display: grid;
   gap: .45rem;
@@ -191,7 +197,7 @@
   justify-content: center;
   gap: .4rem;
 }
-#online-lobby :is(.online-main-actions, .online-filters, .online-chat) button {
+#online-lobby :is(.online-main-actions, .online-filters, .online-chat, .online-mode-choices) button {
   --button-edge: 1.45rem;
   display: inline-flex;
   justify-content: center;
@@ -207,7 +213,7 @@
   text-wrap: balance;
   text-shadow: 0 1px 2px #2a140d;
 }
-#online-lobby .online-main-actions button {
+#online-lobby :is(.online-main-actions, .online-mode-choices) button {
   font-size: clamp(.8rem, 3.5vw, 1rem);
 }
 #online-lobby .online-main-actions button:disabled {
@@ -363,6 +369,7 @@
 .online-setup, .online-room { margin-top: .5rem; padding: .8rem; }
 .online-setup, .online-setup form { display: grid; gap: .45rem; }
 .online-mode-choices { display: grid; gap: .55rem; }
+.online-mode-choices > button { justify-self: center; }
 .online-mode-choices .online-arena-preview { display: grid; gap: .45rem; margin: .2rem 0 0; }
 .online-mode-choices .online-arena-preview img { width: 100%; height: clamp(7rem, 25dvh, 12rem); }
 .online-setup label { font-weight: 700; font-size: .86rem; }
