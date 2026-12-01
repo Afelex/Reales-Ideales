@@ -2,7 +2,7 @@
 
 const progression = window.RealesIdealesProgression;
 
-window.RealesIdealesOnline = function createOnline({ characterArt, sides, onMatch, onNotice, onLost, createLoadout, onOffline, onPrepare, onSettings, getProgressProfile }) {
+window.RealesIdealesOnline = function createOnline({ characterArt, characterName, sides, onMatch, onNotice, onLost, createLoadout, onOffline, onPrepare, onSettings, getProgressProfile }) {
   const byId = id => document.getElementById(id);
   const lobby = byId('online-lobby');
   const directory = byId('online-directory');
@@ -75,20 +75,67 @@ window.RealesIdealesOnline = function createOnline({ characterArt, sides, onMatc
     createFaction = faction;
     createPicker.render({ side: faction === 'R' ? 'R' : 'I', faction });
   } });
-  const offlinePicker = createLoadout(byId('offline-loadout'), { onFaction: selectOfflineFaction });
+  const offlinePicker = createLoadout(byId('offline-loadout'), {
+    onFaction: selectOfflineFaction,
+    onChange: renderOfflineMatchup,
+  });
   const offlineRivalPicker = createLoadout(byId('offline-rival-loadout'));
+  const offlineAiPicker = createLoadout(byId('offline-ai-loadout'));
   const roomPicker = createLoadout(byId('room-loadout'), {
     onFaction: faction => updateRoom('faction', { faction }),
     onChange: loadout => { if (seat) rememberSeat({ ...seat, loadout }); },
   });
   const offlineNote = byId('offline-faction-note');
+  const offlinePowerRule = byId('offline-power-rule');
+  const offlinePowerNote = byId('offline-power-rule-note');
+  const offlinePowerOptions = byId('offline-loadout').querySelector('.loadout-powers');
+  const offlineCoinButton = byId('offline-loadout').querySelector('[data-faction="coin"]');
   function opposite(side) { return side === 'I' ? 'R' : 'I'; }
+  function renderOfflineMatchup() {
+    if (setupMode !== 'ai') return;
+    const aiSide = opposite(offlineSide);
+    const player = offlinePicker.read();
+    const rival = offlineAiPicker.read();
+    const humanAvatar = byId('offline-human-avatar');
+    const aiAvatar = byId('offline-ai-avatar');
+    humanAvatar.src = characterArt(offlineSide, player.character);
+    humanAvatar.alt = (characterName?.(offlineSide, player.character) ?? player.character) + ', ' + sides[offlineSide];
+    byId('offline-human-seat').dataset.side = offlineSide;
+    byId('offline-human-summary').textContent =
+      sides[offlineSide] + ' · ' + (characterName?.(offlineSide, player.character) ?? player.character);
+    aiAvatar.src = characterArt(aiSide, rival.character);
+    aiAvatar.alt = (characterName?.(aiSide, rival.character) ?? rival.character) + ', ' + sides[aiSide];
+    byId('offline-ai-seat').dataset.side = aiSide;
+    byId('offline-ai-seat').dataset.ready = 'true';
+    byId('offline-ai-summary').textContent =
+      sides[aiSide] + ' · ' + (characterName?.(aiSide, rival.character) ?? rival.character);
+    byId('offline-ai-power').textContent =
+      'Poder: ' + (offlinePowerRule.value === 'fire' ? 'Fuego Victorioso' : 'Aleatorio');
+  }
+  function syncOfflinePowerRule() {
+    const rule = offlinePowerRule.value;
+    offlinePowerOptions.hidden = rule !== 'free';
+    offlinePowerNote.textContent = rule === 'random'
+      ? 'Ambos bandos recibirán un poder aleatorio al comenzar.'
+      : rule === 'fire'
+        ? 'Ambos bandos usarán Fuego Victorioso durante esta partida.'
+        : 'Elige tu poder; la IA recibirá uno al azar.';
+    renderOfflineMatchup();
+  }
   function selectOfflineFaction(faction, reset = false) {
     offlineSide = faction === 'coin' ? (Math.random() < .5 ? 'R' : 'I') : faction;
     offlineNote.hidden = faction !== 'coin';
     offlineNote.textContent = faction === 'coin' ? 'La moneda te asignó ' + sides[offlineSide] + '.' : '';
     offlinePicker.render({ side: offlineSide, faction, value: reset ? {} : undefined });
     if (setupMode === 'local') offlineRivalPicker.render({ side: opposite(offlineSide), value: reset ? {} : undefined });
+    if (setupMode === 'ai') {
+      const aiSide = opposite(offlineSide);
+      offlineAiPicker.render({
+        side: aiSide, faction: aiSide, disabled: true,
+        value: { character: aiSide === 'R' ? 'tigrillo' : 'mono', power: 'random' },
+      });
+      renderOfflineMatchup();
+    }
   }
 
   function appendRankDisplay(host, xp, compact = false) {
@@ -251,6 +298,9 @@ window.RealesIdealesOnline = function createOnline({ characterArt, sides, onMatc
     byId('online-name-label').hidden = nameInput.hidden = pickingMode || offline;
     createForm.hidden = mode !== 'create';
     offlineForm.hidden = !offline;
+    byId('offline-ai-matchup').hidden = mode !== 'ai';
+    byId('offline-ai-rules').hidden = mode !== 'ai';
+    offlineCoinButton.hidden = mode === 'ai';
     joinForm.hidden = mode !== 'code';
     joinConfirm.hidden = mode !== 'join';
     byId('online-save-name').hidden = mode !== 'profile';
@@ -267,7 +317,9 @@ window.RealesIdealesOnline = function createOnline({ characterArt, sides, onMatc
       byId('offline-first-player').hidden = byId('offline-second-player').hidden = mode !== 'local';
       offlineRankCard.hidden = mode !== 'ai';
       if (mode === 'ai') appendRankDisplay(offlineRankCard, getProgressProfile().xp);
+      offlineForm.querySelector('[type="submit"]').textContent = mode === 'ai' ? '¡Estoy listo!' : 'Empezar';
       selectOfflineFaction('I', true);
+      syncOfflinePowerRule();
       onPrepare();
     }
     profileRankCard.hidden = mode !== 'profile';
@@ -522,12 +574,25 @@ window.RealesIdealesOnline = function createOnline({ characterArt, sides, onMatc
     offlineReturn = returnTo;
     showSetup(nextMode);
   }
+  offlinePowerRule.addEventListener('change', syncOfflinePowerRule);
   offlineForm.addEventListener('submit', event => {
     event.preventDefault();
     const nextMode = setupMode;
     if (nextMode !== 'ai' && nextMode !== 'local') return;
     const loadouts = { [offlineSide]: offlinePicker.read() };
-    if (nextMode === 'local') loadouts[opposite(offlineSide)] = offlineRivalPicker.read();
+    if (nextMode === 'local') {
+      loadouts[opposite(offlineSide)] = offlineRivalPicker.read();
+    } else {
+      const aiSide = opposite(offlineSide);
+      const aiLoadout = offlineAiPicker.read();
+      const rule = offlinePowerRule.value;
+      loadouts[aiSide] = { character: aiLoadout.character, power: 'random' };
+      if (rule === 'random') loadouts[offlineSide].power = 'random';
+      if (rule === 'fire') {
+        loadouts[offlineSide].power = 'fire';
+        loadouts[aiSide].power = 'fire';
+      }
+    }
     closeLobby();
     onOffline(nextMode, offlineSide, loadouts);
   });
