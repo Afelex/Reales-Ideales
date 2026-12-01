@@ -143,7 +143,7 @@ test('el chat se comparte entre sesiones y la presencia caduca al salir del vest
   assert.deepEqual(state.messages, [{ name: 'Killa', text: '¿Un reto?' }]);
   assert.deepEqual(state.players, [{ name: 'Killa', avatar: 'llama', xp: 0 }, { name: 'Inti', avatar: 'otorongo', xp: 0 }]);
   advance(15_000);
-  assert.deepEqual((await lobby(second)).players, [{ name: 'Inti', avatar: 'otorongo' }]);
+  assert.deepEqual((await lobby(second)).players, [{ name: 'Inti', avatar: 'otorongo', xp: 0 }]);
 });
 
 
