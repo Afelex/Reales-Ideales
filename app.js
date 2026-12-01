@@ -2,7 +2,7 @@
 
 const rules = window.RealesIdeales;
 const tutorialRules = window.RealesIdealesTutorial;
-const progression = window.RealesIdealesProgression;
+const riProgression = window.RealesIdealesProgression;
 const hudArt = name => 'assets/ui/hud/' + name + '.png';
 const searchHudIcon = hudArt('lupa') + '?v=041';
 const powerArt = id => 'assets/poderes/' + id + '.webp?v=' + (id === 'electric' ? '048' : '047');
@@ -93,15 +93,15 @@ function span(parent, className, text) {
 
 const PROGRESSION_KEY = 'reales-ideales-progresion-v1';
 function readProgressProfile() {
-  try { return progression.normalizeProfile(JSON.parse(localStorage.getItem(PROGRESSION_KEY) || '{}')); }
-  catch { return progression.normalizeProfile(null); }
+  try { return riProgression.normalizeProfile(JSON.parse(localStorage.getItem(PROGRESSION_KEY) || '{}')); }
+  catch { return riProgression.normalizeProfile(null); }
 }
 function writeProgressProfile(profile) {
-  try { localStorage.setItem(PROGRESSION_KEY, JSON.stringify(progression.normalizeProfile(profile))); }
+  try { localStorage.setItem(PROGRESSION_KEY, JSON.stringify(riProgression.normalizeProfile(profile))); }
   catch { /* el juego sigue funcionando si el navegador bloquea el almacenamiento */ }
 }
 function getPlayerProgressProfile() {
-  return progression.getProgress(readProgressProfile().xp);
+  return riProgression.getProgress(readProgressProfile().xp);
 }
 function awardMatchProgress() {
   if (!game || tutorial || !matchProgressId || !['ai', 'online'].includes(mode)) return null;
@@ -111,9 +111,9 @@ function awardMatchProgress() {
     : game.winner === side ? 'win'
       : game.reason === 'abandono' ? 'abandon' : 'lose';
   const current = readProgressProfile();
-  const update = progression.addMatch(current, matchProgressId, result);
+  const update = riProgression.addMatch(current, matchProgressId, result);
   if (!update.duplicate) writeProgressProfile(update.profile);
-  const after = progression.getProgress(update.profile.xp);
+  const after = riProgression.getProgress(update.profile.xp);
   return {
     ...update,
     before: update.before ?? after,
@@ -122,7 +122,7 @@ function awardMatchProgress() {
   };
 }
 function renderEndProgression(outcome) {
-  const node = byId('end-progression');
+  const node = byId('end-riProgression');
   if (!node) return;
   node.replaceChildren();
   node.hidden = !outcome;
@@ -134,7 +134,7 @@ function renderEndProgression(outcome) {
   head.className = 'end-progress-head';
   const emblem = document.createElement('span');
   emblem.className = 'rank-insignia';
-  emblem.innerHTML = progression.badgeSvg(outcome.after.level);
+  emblem.innerHTML = riProgression.badgeSvg(outcome.after.level);
   const copy = document.createElement('div');
   copy.className = 'end-progress-copy';
   const label = document.createElement('span');
