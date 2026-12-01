@@ -53,7 +53,7 @@ En escritorio y en horizontal, el escenario se muestra en una columna central co
 
 ## Identidad visual
 
-Arte propio en estilo plastilina: portada, logotipo, escenario andino, fichas, cartas y emblemas. Evita los emojis en toda la interfaz. Cada bando tiene ocho animales distintos (mono, llama, guacamayo, rana, tigrillo, gallo, cuy y gato), por eso los textos los nombran como «Tigrillo idealista» en vez de usar códigos como I5 o C6. Los códigos solo se conservan en el JSON exportado y en las etiquetas de accesibilidad de las casillas.
+Arte propio en estilo plastilina: portada, logotipo, escenario andino, fichas, cartas y emblemas. Evita los emojis en toda la interfaz. Cada bando tiene ocho animales distintos (mono, llama, guacamayo, rana, tigrillo, gallo, cuy y gato) con nombres propios. Kiki es el mono idealista y Tambo es el mono realista. Sus nombres aparecen al elegir personaje y al identificar las fichas en combate. Los códigos solo se conservan en el JSON exportado y en las etiquetas de accesibilidad de las casillas.
 
 ## Preparación
 

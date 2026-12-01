@@ -19,14 +19,14 @@
   <script defer src="fx.js?v=051-musica"></script>
   <script defer src="tutorial.js?v=073-misiones"></script>
   <script defer src="online.js?v=065-preparacion"></script>
-  <script defer src="app.js?v=074-rayo-hielo"></script>
+  <script defer src="app.js?v=075-personajes"></script>
   <script defer src="pwa.js?v=1"></script>
 </head>
 <body>
   <section id="inicio" class="cover" aria-labelledby="cover-title">
     <picture>
       <source media="(orientation: landscape)" srcset="assets/clay/portada-jardin.webp">
-      <img class="cover-art" src="assets/clay/portada-vertical.webp" alt="El gato idealista y la llama realista en un jardín andino de plastilina" width="1080" height="1920" fetchpriority="high">
+      <img class="cover-art" src="assets/clay/portada-vertical.webp" alt="Nilo, el gato idealista, y Tika, la llama realista, en un jardín andino de plastilina" width="1080" height="1920" fetchpriority="high">
     </picture>
     <video id="cover-video" class="cover-art cover-video" data-src="assets/escenario/menu-principal.mp4"
       muted loop playsinline preload="none" aria-hidden="true" hidden></video>
@@ -43,7 +43,7 @@
   <main id="partida" class="play-layout" aria-label="Partida" tabindex="-1" hidden>
     <section class="seat red" aria-label="Tablero realista">
       <div class="seat-heading">
-        <img id="avatar-R" class="seat-crest seat-avatar" src="assets/clay/fichas/realista-tigrillo.webp" alt="Tigrillo realista" width="54" height="54">
+        <img id="avatar-R" class="seat-crest seat-avatar" src="assets/clay/fichas/realista-tigrillo.webp" alt="Tizón · tigrillo realista" width="54" height="54">
         <h2 class="sr-only">Realistas<small id="red-ai" class="seat-ai" hidden> IA</small></h2>
         <div class="seat-meter">
           <div id="red-health" class="seat-health" role="meter" aria-label="Fichas vivas: Realistas" aria-valuemin="0" aria-valuemax="8" aria-valuenow="8"><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i></div>
@@ -59,7 +59,7 @@
     </section>
     <section class="seat blue" aria-label="Tablero idealista">
       <div class="seat-heading">
-        <img id="avatar-I" class="seat-crest seat-avatar" src="assets/clay/fichas/idealista-mono.webp" alt="Mono idealista" width="54" height="54">
+        <img id="avatar-I" class="seat-crest seat-avatar" src="assets/clay/fichas/idealista-mono.webp" alt="Kiki · mono idealista" width="54" height="54">
         <h2 class="sr-only">Idealistas<small id="blue-ai" class="seat-ai" hidden> IA</small></h2>
         <div class="seat-meter">
           <div id="blue-health" class="seat-health" role="meter" aria-label="Fichas vivas: Idealistas" aria-valuemin="0" aria-valuemax="8" aria-valuenow="8"><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i><i class="full"></i></div>

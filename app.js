@@ -11,12 +11,20 @@ const board = byId('board');
 const actions = byId('actions');
 const dialog = byId('decision');
 const hexButtons = new Map();
-const animals = {
-  mono: 'Mono', llama: 'Llama', gallo: 'Gallo', guacamayo: 'Guacamayo',
-  tigrillo: 'Tigrillo', cuy: 'Cuy', rana: 'Rana', gato: 'Gato',
+const animalCharacters = {
+  mono: { I: 'Kiki', R: 'Tambo' },
+  llama: { I: 'Nube', R: 'Tika' },
+  guacamayo: { I: 'Luma', R: 'Kora' },
+  rana: { I: 'Pipa', R: 'Roco' },
+  tigrillo: { I: 'Chispa', R: 'Tizón' },
+  gallo: { I: 'Ciro', R: 'Pico' },
+  cuy: { I: 'Miga', R: 'Copo' },
+  gato: { I: 'Nilo', R: 'Misu' },
 };
 const otherSide = side => side === 'I' ? 'R' : 'I';
 const tokenFaction = { I: 'idealista', R: 'realista' };
+const characterName = (side, animal) => animalCharacters[animal]?.[side] ?? animal;
+const characterDescription = (side, animal) => characterName(side, animal) + ' · ' + animal + ' ' + tokenFaction[side];
 const characterArt = (side, animal) => `assets/clay/fichas/${tokenFaction[side]}-${animal}.webp`;
 const cannonArt = { I: 'assets/v014/canon-idealista.webp', R: 'assets/v014/canon.webp' };
 const cardTypes = {
@@ -599,7 +607,6 @@ function cardAura(side, card, kind) {
 // nombre y viaja hasta la ficha afectada; el número sale al costado de esa ficha (nunca
 // entre las dos) con un anillo del color de la carta.
 const CARD_THROW_MS = 1300;
-const SIDE_ADJ = { I: 'idealista', R: 'realista' };
 function fighterOf(side) { return duel?.find(p => p.side === side) ?? null; }
 function besidePoint(side) {
   const point = fighterPoint(side), other = fighterPoint(side === 'I' ? 'R' : 'I');
@@ -622,7 +629,7 @@ function cardThrow(ownerSide, card, effects) {
   const holdY = Math.max(110, owner.y - owner.size * .9);
   const node = spawn('fx-thrown side-' + ownerSide, { x: holdX, y: holdY, size: 0 }, { color }, CARD_THROW_MS);
   if (node) {
-    span(node, 'fx-thrown-owner', animals[character(fighter)] + ' ' + SIDE_ADJ[ownerSide]);
+    span(node, 'fx-thrown-owner', pieceName(fighter));
     const face = span(node, 'card front fx-thrown-card', '');
     renderCardFace(face, card);
   }
@@ -920,11 +927,8 @@ function renderCardFace(parent, card, preview = false) {
 function character(piece) {
   return piece.animal ?? rules.ROSTER[piece.side][Number(piece.id.slice(1)) - 1];
 }
-// Nombres para el jugador: cada bando tiene un animal de cada especie, así que
-// "Tigrillo idealista" identifica a la ficha sin códigos como I5 o C6.
-const SIDE_ADJECTIVE = { I: 'idealista', R: 'realista' };
 function pieceName(piece) {
-  const name = animals[character(piece)] + ' ' + SIDE_ADJECTIVE[piece.side];
+  const name = characterName(piece.side, character(piece));
   return piece.cannon ? 'Cañón (' + name + ')' : name;
 }
 function nameOf(id) {
@@ -2780,8 +2784,9 @@ function startGame(nextMode, characters, powers, practice = null, session = null
   for (const [side, animal] of Object.entries(game.characters)) {
     const avatar = byId('avatar-' + side);
     avatar.src = characterArt(side, animal);
-    avatar.alt = animals[animal] + ' ' + SIDE_ADJECTIVE[side];
-    avatar.title = session?.room.players.find(player => player.side === side)?.name ?? '';
+    avatar.alt = characterDescription(side, animal);
+    const playerName = session?.room.players.find(player => player.side === side)?.name;
+    avatar.title = playerName ? playerName + ' · ' + characterName(side, animal) : avatar.alt;
   }
   handOwner = playerSide;
   byId('match-clock').hidden = Boolean(practice);
@@ -2867,7 +2872,7 @@ function createLoadout(host, { onFaction, onChange } = {}) {
   const powerDetail = host.querySelector('.loadout-power-detail');
   const factionButtons = factionOptions.querySelectorAll('button');
   let artSide;
-  function addOption(fieldset, group, key, title) {
+  function addOption(fieldset, group, key, title = '') {
     const label = document.createElement('label');
     label.className = 'loadout-card';
     const input = document.createElement('input');
@@ -2891,7 +2896,7 @@ function createLoadout(host, { onFaction, onChange } = {}) {
   }
   const rosterAnimals = new Set(Object.values(rules.ROSTER).flat());
   const characters = new Map([...rosterAnimals].map(animal =>
-    [animal, addOption(characterOptions, 'character', animal, animals[animal])]));
+    [animal, addOption(characterOptions, 'character', animal)]));
   const powers = new Map(Object.entries(bannerChoices).map(([key, power]) =>
     [key, addOption(powerOptions, 'power', key, power.name)]));
   const read = () => ({
@@ -2905,7 +2910,11 @@ function createLoadout(host, { onFaction, onChange } = {}) {
       artSide = side;
       host.dataset.side = side;
       for (const animal of roster) {
-        const label = characters.get(animal).parentElement;
+        const input = characters.get(animal);
+        const label = input.parentElement;
+        label.querySelector('.loadout-name').textContent = characterName(side, animal);
+        label.title = characterDescription(side, animal);
+        input.setAttribute('aria-label', label.title);
         label.querySelector('img').src = characterArt(side, animal);
       }
       for (const [animal, input] of characters) input.parentElement.hidden = !roster.includes(animal);
