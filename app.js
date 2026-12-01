@@ -3067,7 +3067,7 @@ function startOfflineMatch(nextMode, firstSide, loadouts) {
   startGame(nextMode, characters, powers, null, null, firstSide);
 }
 const online = window.RealesIdealesOnline({
-  characterArt, sides: rules.SIDE, createLoadout,
+  characterArt, characterName, sides: rules.SIDE, createLoadout,
   getProgressProfile: getPlayerProgressProfile,
   onMatch: receiveOnlineMatch,
   onNotice: showHudNotice,
