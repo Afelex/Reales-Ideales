@@ -301,14 +301,14 @@
                 <img id="offline-human-avatar" src="assets/clay/fichas/idealista-mono.webp" alt="Kiki, mono idealista" width="96" height="96">
                 <h4>Tu equipo</h4>
                 <p id="offline-human-summary">Idealistas · Kiki</p>
-                <span class="offline-seat-state">Configurando</span>
+                <span class="offline-seat-state">Configura tu equipo</span>
               </article>
               <span class="offline-ai-versus" aria-hidden="true">VS</span>
               <article id="offline-ai-seat" class="online-seat" data-side="R" data-ready="true">
                 <img id="offline-ai-avatar" src="assets/clay/fichas/realista-tigrillo.webp" alt="Tizón, tigrillo realista" width="96" height="96">
                 <h4>Rival · IA</h4>
                 <p id="offline-ai-summary">Realistas · Tizón</p>
-                <strong class="offline-ready-state">¡LISTA!</strong>
+                <strong class="offline-ready-state" aria-label="La IA está siempre lista">¡LISTA!</strong>
                 <small id="offline-ai-power">Poder: Aleatorio</small>
               </article>
             </div>
@@ -319,7 +319,7 @@
                 <option value="random">Todos al azar</option>
                 <option value="fire">Solo Fuego Victorioso</option>
               </select>
-              <p id="offline-power-rule-note">Elige tu poder; la IA recibirá uno al azar.</p>
+              <p id="offline-power-rule-note" aria-live="polite">Elige tu poder; la IA recibirá uno al azar.</p>
             </section>
             <div id="offline-ai-loadout" class="lobby-loadout" hidden></div>
             <h4 id="offline-first-player" hidden>Jugador 1</h4>
