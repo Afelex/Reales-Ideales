@@ -121,57 +121,110 @@ function awardMatchProgress() {
     result,
   };
 }
+// Pantalla final: experiencia ganada, barra del grado actual al siguiente y ascenso militar.
+let endProgressTimers = [];
 function renderEndProgression(outcome) {
-  const node = byId('end-riProgression');
+  const node = byId('end-progression');
   if (!node) return;
+  for (const timer of endProgressTimers) clearTimeout(timer);
+  endProgressTimers = [];
   node.replaceChildren();
   node.hidden = !outcome;
   if (!outcome) return;
-
-  const promoted = outcome.after.level > outcome.before.level;
+  const make = (tag, className, text = '') => {
+    const element = document.createElement(tag);
+    element.className = className;
+    if (text) element.textContent = text;
+    return element;
+  };
+  const number = value => value.toLocaleString('es-EC');
+  const { before, after } = outcome;
+  const promoted = after.level > before.level;
   node.dataset.rankUp = String(promoted);
-  const head = document.createElement('div');
-  head.className = 'end-progress-head';
-  const emblem = document.createElement('span');
-  emblem.className = 'rank-insignia';
-  emblem.innerHTML = riProgression.badgeSvg(outcome.after.level);
-  const copy = document.createElement('div');
-  copy.className = 'end-progress-copy';
-  const label = document.createElement('span');
-  label.className = 'end-progress-label';
-  label.textContent = promoted ? '¡ASCENSO MILITAR!' : outcome.result === 'abandon'
-    ? 'Combate abandonado · sin experiencia' : outcome.duplicate
-      ? 'Experiencia ya contabilizada' : 'Experiencia de combate';
-  const rank = document.createElement('strong');
-  rank.className = 'end-progress-rank';
-  rank.textContent = 'Niv. ' + outcome.after.level + ' · ' + outcome.after.name;
-  copy.append(label, rank);
-  const reward = document.createElement('strong');
-  reward.className = 'end-progress-reward';
-  reward.textContent = outcome.amount ? '+' + outcome.amount + ' XP' : outcome.after.isMax ? 'MÁXIMO' : '+0 XP';
-  head.append(emblem, copy, reward);
 
-  const next = document.createElement('div');
-  next.className = 'end-progress-next';
-  next.textContent = outcome.after.isMax ? 'Has alcanzado el rango máximo'
-    : 'Próximo grado: ' + outcome.after.nextName;
-  const bar = document.createElement('div');
-  bar.className = 'rank-progress';
+  const side = mode === 'online' ? onlineSide : humanSide;
+  const animal = game?.characters?.[side];
+  const hero = make('div', 'end-progress-hero');
+  if (animal) {
+    const art = heroArt(side, animal);
+    const image = make('img', 'end-progress-character' + (art.full ? ' full' : ''));
+    image.src = art.src;
+    image.alt = characterDescription(side, animal);
+    hero.append(image);
+  }
+  const emblem = make('span', 'rank-insignia');
+  emblem.innerHTML = riProgression.badgeSvg(before.level);
+  hero.append(emblem);
+
+  const reward = make('strong', 'end-progress-reward', outcome.amount ? '+' + outcome.amount + ' XP'
+    : outcome.result === 'abandon' ? 'Sin XP' : outcome.duplicate ? 'Ya sumada' : after.isMax ? 'MÁXIMO' : '+0 XP');
+  const rank = make('strong', 'end-progress-rank');
+  const bar = make('div', 'rank-progress end-progress-bar');
   bar.setAttribute('role', 'progressbar');
   bar.setAttribute('aria-valuemin', '0');
   bar.setAttribute('aria-valuemax', '100');
-  bar.setAttribute('aria-valuenow', String(outcome.after.progressPercent));
-  bar.setAttribute('aria-label', 'Progreso de experiencia hacia el siguiente grado');
+  bar.setAttribute('aria-label', 'Experiencia hacia el siguiente grado');
   const fill = document.createElement('span');
-  fill.style.width = outcome.after.progressPercent + '%';
   bar.append(fill);
-  const detail = document.createElement('div');
-  detail.className = 'end-progress-detail';
-  detail.textContent = outcome.after.isMax
-    ? outcome.after.xp.toLocaleString('es-EC') + ' XP · Gran Mariscal'
-    : outcome.after.xp.toLocaleString('es-EC') + ' / ' + outcome.after.nextXp.toLocaleString('es-EC')
-      + ' XP · faltan ' + outcome.after.remaining.toLocaleString('es-EC') + ' XP';
-  node.append(head, next, bar, detail);
+  const detail = make('div', 'end-progress-detail');
+  const next = make('p', 'end-progress-next');
+  const label = make('span', 'end-progress-label', outcome.result === 'abandon' ? 'Combate abandonado: no suma experiencia'
+    : outcome.duplicate ? 'Esta partida ya sumó su experiencia' : 'Experiencia de combate');
+  const copy = make('div', 'end-progress-copy');
+  copy.append(label, rank, bar, detail);
+  const head = make('div', 'end-progress-head');
+  head.append(hero, copy, reward);
+  node.append(head, next);
+
+  function showRank(progress, percent) {
+    rank.textContent = 'Nivel ' + progress.level + ' — ' + progress.name;
+    fill.style.width = percent + '%';
+    bar.setAttribute('aria-valuenow', String(Math.round(percent)));
+    detail.textContent = progress.isMax ? number(progress.xp) + ' XP · rango máximo'
+      : number(progress.xp) + ' / ' + number(progress.nextXp) + ' XP';
+    next.textContent = progress.isMax ? '¡Has alcanzado el grado más alto: Gran Mariscal!'
+      : '¡Solo te faltan ' + number(progress.remaining) + ' XP para ascender a ' + progress.nextName + '!';
+  }
+  // La barra parte de la experiencia anterior y avanza hasta la nueva.
+  const animate = !reducedMotion() && outcome.amount > 0;
+  const startPercent = animate ? before.progressPercent : after.progressPercent;
+  showRank(animate ? before : after, startPercent);
+  if (animate) detail.textContent = number(before.xp) + ' / ' + number(before.nextXp) + ' XP';
+  const later = (ms, callback) => endProgressTimers.push(setTimeout(callback, ms));
+  if (!promoted) {
+    if (animate) later(450, () => showRank(after, after.progressPercent));
+    return;
+  }
+  const ceremony = make('div', 'rank-up');
+  ceremony.setAttribute('role', 'status');
+  const badges = make('div', 'rank-up-badges');
+  const oldBadge = make('span', 'rank-insignia old');
+  oldBadge.innerHTML = riProgression.badgeSvg(before.level);
+  const newBadge = make('span', 'rank-insignia new');
+  newBadge.innerHTML = riProgression.badgeSvg(after.level);
+  badges.append(oldBadge, make('span', 'rank-up-arrow', '➜'), newBadge);
+  badges.lastChild.previousSibling.setAttribute('aria-hidden', 'true');
+  ceremony.append(make('strong', 'rank-up-title', '¡ASCENSO MILITAR!'), badges,
+    make('p', 'rank-up-text', 'Has alcanzado el grado de ' + after.name + '.'));
+  ceremony.hidden = animate;
+  node.append(ceremony);
+  if (!animate) {
+    emblem.innerHTML = riProgression.badgeSvg(after.level);
+    return;
+  }
+  later(450, () => { fill.style.width = '100%'; });
+  later(1400, () => {
+    fill.classList.add('instant');
+    emblem.innerHTML = riProgression.badgeSvg(after.level);
+    emblem.classList.add('promoted');
+    showRank(after, 0);
+    ceremony.hidden = false;
+    fx.play('victory');
+  });
+  later(1500, () => {
+    fill.classList.remove('instant');
+    fill.style.width = after.progressPercent + '%';
+  });
 }
 
 function button(parent, label, action, className) {
@@ -1677,6 +1730,8 @@ function renderSpecialFire() {
     && game.pieces.some(p => p.side === side && rules.specialOptions(game, p.id).length);
   const charge = game.players[hudSide].charge;
   const arc = 360 / power.charges;
+  const banned = !rules.specialsEnabled(game);
+  specialFire.dataset.banned = String(banned);
   specialFire.dataset.power = powerId;
   specialFire.querySelector('img').src = powerArt(powerId);
   specialFire.disabled = !show;
@@ -1687,7 +1742,9 @@ function renderSpecialFire() {
     segment.setAttribute('transform', 'rotate(' + index * arc + ' 22 22)');
     segment.classList.toggle('charged', index < charge);
   });
-  specialFire.setAttribute('aria-label', power.name + ': ' + charge + ' de ' + power.charges + ' cargas');
+  specialFire.setAttribute('aria-label', banned ? 'Poderes especiales desactivados en este modo'
+    : power.name + ': ' + charge + ' de ' + power.charges + ' cargas');
+  specialFire.title = banned ? 'No Especiales: poderes desactivados' : power.name;
   specialFire.setAttribute('aria-pressed', String(show && specialMode));
   document.body.classList.toggle('ss-ready', show);
   const hint = byId('special-hint');
@@ -1874,7 +1931,7 @@ function renderControls() {
       break;
     case 'end':
       say(game.winner ? 'Ganan los ' + rules.SIDE[game.winner].toLowerCase() : 'Empate',
-        game.timeResult ? 'Se cumplieron los 10 minutos.'
+        game.timeResult ? 'Se agotó el tiempo de la partida.'
           : game.reason === 'eliminación' ? 'Partida decidida por las últimas fichas.'
             : game.reason === 'abandono' ? 'Un jugador salió de la partida.' : 'Se completaron las 12 rondas.');
       break;
@@ -2111,7 +2168,7 @@ let timerLast = 0;
 let timerTick = -1;
 const timerScale = () => mode !== 'online' && settings.timer === 'relaxed' ? 2 : 1;
 function timerContext() {
-  if (!game || tutorial || (mode !== 'online' && settings.timer === 'off')
+  if (!game || tutorial || !rules.modeOf(game).decisionTimers || (mode !== 'online' && settings.timer === 'off')
     || !(game.phase in TIMER_SECONDS) || (mode !== 'online' && isAITurn())) return null;
   const slot = game.phase === 'reveal' ? game.battle.slot : '';
   return [game.phase, game.turn, game.round, slot].join('|');
@@ -2183,7 +2240,9 @@ function timeOut() {
   }
   render();
 }
-const MATCH_DURATION_MS = 10 * 60 * 1000;
+// Duración máxima según el modo de combate (null en No Tiempo).
+const matchDurationMs = () => (game ? rules.modeOf(game).matchMs : rules.MODES.classic.matchMs);
+const durationLabel = ms => ms >= 60_000 ? (ms / 60_000 === 1 ? '1 minuto' : ms / 60_000 + ' minutos') : ms / 1000 + ' segundos';
 let matchDeadline = 0;
 
 function drawMatchClock(seconds) {
@@ -2289,7 +2348,8 @@ function maybeShowEnd() {
   if (game.timeResult) {
     const { scores, criterion } = game.timeResult;
     const explanations = { pieces: 'fichas vivas', cards: 'cartas activadas', powerful: 'cartas poderosas activadas' };
-    text = 'Se cumplieron los 10 minutos. ' + (criterion
+    text = 'Se cumplió ' + (game.mode === 'sudden-death' ? 'el minuto de muerte súbita' : 'el tiempo: '
+      + durationLabel(matchDurationMs())) + '. ' + (criterion
       ? 'Deciden las ' + explanations[criterion] + ': ' + scores.I[criterion] + ' Idealistas, ' + scores.R[criterion] + ' Realistas.'
       : 'Ambos bandos empataron en los tres criterios.');
   }
@@ -2297,8 +2357,8 @@ function maybeShowEnd() {
   showEndScreen({
     kind,
     side: winner,
-    title: game.timeResult ? 'FIN DEL JUEGO' : title,
-    kicker: winner ? 'Ganan los ' + rules.SIDE[winner] : 'Nadie gana',
+    title,
+    kicker: (game.timeResult ? 'Fin por tiempo · ' : '') + (winner ? 'Ganan los ' + rules.SIDE[winner] : 'Nadie gana'),
     text,
     progressionResult,
   });
@@ -2512,6 +2572,7 @@ function render() {
       segment.classList.toggle('full', i < charge);
     });
     bar.classList.toggle('ready', charge >= power.charges);
+    bar.hidden = !rules.specialsEnabled(game);
     bar.setAttribute('aria-label', power.name + ': ' + charge + ' de ' + power.charges + ' cargas');
   }
   renderActionStatus();
@@ -2706,7 +2767,7 @@ function showMatchIntro() {
     introTimer = setTimeout(() => {
       clearMatchIntro();
       started = Date.now();
-      matchDeadline = started + MATCH_DURATION_MS;
+      matchDeadline = matchDurationMs() ? started + matchDurationMs() : 0;
       timerKey = null;
       syncTimer();
       scheduleProgress();
@@ -2826,7 +2887,7 @@ function updateOnlineClock(snapshot) {
   onlineVersion = snapshot.version;
   const offset = snapshot.receivedAt - snapshot.serverTime;
   started = snapshot.startedAt + offset;
-  matchDeadline = snapshot.deadline + offset;
+  matchDeadline = snapshot.deadline ? snapshot.deadline + offset : 0;
   onlineDecisionDeadline = snapshot.decisionDeadline ? snapshot.decisionDeadline + offset : 0;
 }
 function restoreOnlineDuel() {
@@ -2879,7 +2940,7 @@ function applyOnlineSnapshot() {
   updateMatchClock();
   render();
 }
-function startGame(nextMode, characters, powers, practice = null, session = null, playerSide = 'I') {
+function startGame(nextMode, characters, powers, practice = null, session = null, playerSide = 'I', gameMode = 'classic') {
   resetPresentation();
   setTutorial(practice);
   boardVideoOverride = false;
@@ -2895,7 +2956,7 @@ function startGame(nextMode, characters, powers, practice = null, session = null
     : nextMode === 'ai' ? 'ai:' + Date.now() + ':' + Math.random().toString(36).slice(2, 10) : null;
   humanSide = playerSide;
   onlineSide = session?.side ?? null;
-  game = session?.game ?? practice?.game ?? rules.makeGame({}, powers);
+  game = session?.game ?? practice?.game ?? rules.makeGame({}, powers, gameMode);
   game.characters = characters;
   for (const [side, animal] of Object.entries(game.characters)) {
     const avatar = byId('avatar-' + side);
@@ -2905,8 +2966,11 @@ function startGame(nextMode, characters, powers, practice = null, session = null
     avatar.title = playerName ? playerName + ' · ' + characterName(side, animal) : avatar.alt;
   }
   handOwner = playerSide;
-  byId('match-clock').hidden = Boolean(practice);
-  if (!practice) drawMatchClock(MATCH_DURATION_MS / 1000);
+  const totalMs = matchDurationMs();
+  byId('match-clock').hidden = Boolean(practice) || !totalMs;
+  byId('match-clock').classList.toggle('sudden', game.mode === 'sudden-death');
+  document.body.dataset.gameMode = game.mode ?? 'classic';
+  if (!practice && totalMs) drawMatchClock(totalMs / 1000);
   cover.hidden = true;
   syncCoverVideo();
   byId('partida').hidden = false;
@@ -3057,17 +3121,26 @@ function createLoadout(host, { onFaction, onChange } = {}) {
   });
   return { read, render };
 }
-function startOfflineMatch(nextMode, firstSide, loadouts) {
+function startOfflineMatch(nextMode, firstSide, loadouts, gameMode = 'classic') {
   const characters = { [otherSide(firstSide)]: rules.ROSTER[otherSide(firstSide)][0] };
   const powers = {};
   for (const [side, { character, power }] of Object.entries(loadouts)) {
     characters[side] = character;
     powers[side] = power === 'random' ? powerKeys[Math.floor(Math.random() * powerKeys.length)] : power;
   }
-  startGame(nextMode, characters, powers, null, null, firstSide);
+  startGame(nextMode, characters, powers, null, null, firstSide, gameMode);
+}
+// Arte de cuerpo completo aprobado para la sala; el resto de personajes usa su retrato.
+const fullBodyArt = new Set(['idealista-llama', 'realista-cuy']);
+const defaultCharacter = side => (side === 'R' ? 'cuy' : 'llama');
+function heroArt(side, animal, portrait = false) {
+  const key = tokenFaction[side] + '-' + animal;
+  return !portrait && fullBodyArt.has(key) ? { src: 'assets/sala/' + key + '.webp', full: true }
+    : { src: characterArt(side, animal), full: false };
 }
 const online = window.RealesIdealesOnline({
-  characterArt, characterName, sides: rules.SIDE, createLoadout,
+  characterArt, characterName, sides: rules.SIDE, createLoadout, heroArt, powerArt,
+  roster: rules.ROSTER, powers: bannerChoices, modes: rules.MODES, defaultCharacter,
   getProgressProfile: getPlayerProgressProfile,
   onMatch: receiveOnlineMatch,
   onNotice: showHudNotice,
@@ -3092,6 +3165,8 @@ byId('restart').addEventListener('click', () => {
   gameMenu.close();
   confirmRestart('¿Empezar otra partida?', 'Nueva partida', () => online.openOffline(mode));
 });
+// Exportar JSON es una herramienta de diagnóstico: solo aparece con ?diagnostico en la URL.
+byId('export').hidden = !new URLSearchParams(location.search).has('diagnostico');
 byId('export').addEventListener('click', () => {
   const data = { version: '0.15', mode, complete: game.phase === 'end', round: game.round,
     durationSeconds: started === null ? 0 : Math.floor(((ended ?? Date.now()) - started) / 1000),

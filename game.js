@@ -18,6 +18,20 @@
     frost: Object.freeze({ name: 'Escarcha Especial', bonus: 1, charges: 3, reach: 2,
       description: '+1 de fuerza. Congela hasta 2 cartas rivales al azar durante el combate.' }),
   });
+  // Modos de combate. Solo cambian el reloj y los poderes; el resto del reglamento es el de la mesa.
+  // matchMs: duración máxima (null = sin límite general). decisionTimers: relojes de decisión obligatorios.
+  const MODES = Object.freeze({
+    classic: Object.freeze({ name: 'Clásico', specials: true, matchMs: 10 * 60_000, decisionTimers: true,
+      description: 'Reglas normales: poderes, 10 minutos y relojes de decisión.' }),
+    'no-specials': Object.freeze({ name: 'No Especiales', specials: false, matchMs: 10 * 60_000, decisionTimers: true,
+      description: 'Sin poderes especiales para ningún bando. Cartas y rescates, igual.' }),
+    'no-time': Object.freeze({ name: 'No Tiempo', specials: true, matchMs: null, decisionTimers: false,
+      description: 'Sin relojes, como en la mesa. Se mantienen las 12 rondas.' }),
+    'sudden-death': Object.freeze({ name: 'Muerte súbita de 1 minuto', specials: true, matchMs: 60_000, decisionTimers: true,
+      description: '60 segundos. Si nadie gana, decide el desempate habitual.' }),
+  });
+  const modeOf = s => MODES[s?.mode] ?? MODES.classic;
+  const specialsEnabled = s => modeOf(s).specials;
   const SPECIALS = Object.freeze(Object.fromEntries(ROSTER.I.map(animal => [animal, FIRE_POWER])));
   const CARDS = {
     boost: { name: 'Refuerzo', count: 8, own: 1, description: 'Suma 1 a tu fuerza.' },
@@ -82,7 +96,7 @@
     draw(player);
     return player;
   }
-  function makeGame(decks = {}, powers = {}) {
+  function makeGame(decks = {}, powers = {}, mode = 'classic') {
     const deck = () => shuffle(Object.entries(CARDS).flatMap(([id, card]) => Array(card.count).fill(id)));
     const state = {
       players: { I: makePlayer(decks.I ?? deck(), powers.I), R: makePlayer(decks.R ?? deck(), powers.R) },
@@ -90,9 +104,10 @@
         cells.map((cell, i) => ({ id: side + (i + 1), side, animal: ROSTER[side][i], cell, cannon: false, ready: 0 }))),
       turn: 'I', round: 1, actions: 0, attacked: false, moved: [],
       phase: 'turn', battle: null, rescue: null, winner: null, reason: null, events: [],
+      mode: Object.hasOwn(MODES, mode) ? mode : 'classic',
     };
     state.players.I.ownTurns = 1;
-    state.players.I.charge = 1;
+    state.players.I.charge = specialsEnabled(state) ? 1 : 0;
     record(state, 'turn', { side: 'I', text: 'Turno idealista.' });
     return state;
   }
@@ -224,7 +239,7 @@
   }
   function specialOptions(s, id) {
     const p = piece(s, id);
-    if (s.phase !== 'turn' || !p?.cell || p.side !== s.turn || s.attacked || s.actions >= 2 ||
+    if (!specialsEnabled(s) || s.phase !== 'turn' || !p?.cell || p.side !== s.turn || s.attacked || s.actions >= 2 ||
         p.cannon || s.players[p.side].charge < powerFor(s, p.side).charges) return [];
     const enemies = s.pieces.filter(q => q.cell && q.side !== p.side);
     if (s.players[p.side].power === 'electric') {
@@ -476,7 +491,7 @@
     if (s.turn === 'R') s.round++;
     s.turn = opponent(s.turn);
     s.players[s.turn].ownTurns++;
-    s.players[s.turn].charge = Math.min(powerFor(s, s.turn).charges, s.players[s.turn].charge + 1);
+    if (specialsEnabled(s)) s.players[s.turn].charge = Math.min(powerFor(s, s.turn).charges, s.players[s.turn].charge + 1);
     s.actions = 0;
     s.attacked = false;
     s.moved = [];
@@ -484,7 +499,7 @@
     return true;
   }
 
-  const game = { SIDE, HAND_SIZE, ROSTER, FIRE_POWER, SPECIALS, POWERS, powerFor, frozen, CHARGE_MAX, COIN_REWARDS, CELLS, CARDS, ZONES, STARS, makeGame, adjacent, distance,
+  const game = { SIDE, HAND_SIZE, MODES, modeOf, specialsEnabled, ROSTER, FIRE_POWER, SPECIALS, POWERS, powerFor, frozen, CHARGE_MAX, COIN_REWARDS, CELLS, CARDS, ZONES, STARS, makeGame, adjacent, distance,
     piece, occupant, remaining, moves, attacks, turnActions, move, attack, specialOptions, specialAttack, actor, cardLimit, playable,
     searchOptions, reveal, projected, comboTargets, comboEliminate, rescue, rescueTargets, availableSavedRescues, canUseSavedRescue, startSavedRescue, winningCannon, skipBonus, nextTurn, finishOnTime, forfeit };
   if (typeof module === 'object') module.exports = game;

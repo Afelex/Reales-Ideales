@@ -22,7 +22,14 @@ async function serverFor(t) {
     });
     return { status: response.status, ...await response.json() };
   };
-  return { call, advance: ms => { time += ms; } };
+  // Avanza el reloj mientras las sesiones indicadas siguen consultando (sin actividad humana).
+  const wait = async (ms, tokens, path) => {
+    for (let left = ms; left > 0; left -= 10_000) {
+      time += Math.min(10_000, left);
+      for (const token of tokens) await call(path, undefined, token);
+    }
+  };
+  return { call, advance: ms => { time += ms; }, wait, base };
 }
 
 async function openRoom(call, factions = false) {
@@ -35,7 +42,11 @@ async function openRoom(call, factions = false) {
 async function startRoom(call, { blue, red, path }) {
   const a = await call(path + '/ready', { ready: true, character: 'cuy', power: 'fire' }, blue.token);
   assert.equal(a.room.state, 'waiting');
-  return call(path + '/ready', { ready: true, character: 'tigrillo', power: 'frost' }, red.token);
+  const b = await call(path + '/ready', { ready: true, character: 'tigrillo', power: 'frost' }, red.token);
+  assert.equal(b.room.state, 'waiting', 'estar ambos listos no inicia la partida');
+  assert.equal((await call(path + '/start', {}, red.token)).status, 403);
+  await call(path + '/start', {}, blue.token);
+  return call(path, undefined, red.token);
 }
 
 test('dos jugadores comparten tablero, cada uno recibe solo su mano y el servidor valida el turno y la versión', async t => {
@@ -180,7 +191,10 @@ test('la elección de bando reasigna las sesiones y habilita todo el plantel ant
   assert.equal(host.room.players.find(player => player.side === 'R').name, 'Alfredo');
   assert.equal((await ready(blue.token, 'panda', 'fire')).status, 400);
   assert.equal((await ready(blue.token, 'gato', 'electric')).room.state, 'waiting');
-  const { game } = await ready(red.token, 'guacamayo', 'frost');
+  await ready(red.token, 'guacamayo', 'frost');
+  assert.equal((await call(path + '/start', {}, red.token)).status, 403);
+  await call(path + '/start', {}, blue.token);
+  const { game } = await call(path, undefined, red.token);
   assert.deepEqual(game.characters, { I: 'guacamayo', R: 'gato' });
   assert.equal(game.players.I.power, 'frost');
   assert.equal(game.players.R.power, 'electric');
@@ -204,4 +218,137 @@ test('la moneda asigna bandos opuestos y una nueva pareja vuelve a elegir', asyn
     assert.deepEqual(waiting.faction, { choice: null, assignment: null });
     assert.equal(waiting.room.players.find(player => player.side === first.side).ready, false);
   }
+});
+
+
+test('el anfitrión elige el modo, el cambio pide nuevas confirmaciones y el modo llega al motor', async t => {
+  const { call } = await serverFor(t);
+  const room = await openRoom(call);
+  const { blue, red, path } = room;
+  assert.equal(blue.host, true);
+  assert.equal(red.host, false);
+  assert.equal((await call(path + '/mode', { mode: 'no-time' }, red.token)).status, 403);
+  assert.equal((await call(path + '/mode', { mode: 'turbo' }, blue.token)).status, 400);
+  await call(path + '/ready', { ready: true, character: 'cuy', power: 'fire' }, blue.token);
+  await call(path + '/ready', { ready: true, character: 'gato', power: 'fire' }, red.token);
+  const changed = await call(path + '/mode', { mode: 'no-specials' }, blue.token);
+  assert.equal(changed.room.mode, 'no-specials');
+  assert.ok(changed.room.players.every(player => !player.ready));
+  assert.ok(changed.messages.some(entry => entry.system && entry.text.includes('No Especiales')));
+  assert.equal((await call(path + '/start', {}, blue.token)).status, 409);
+  await call(path + '/ready', { ready: true, character: 'cuy', power: 'fire' }, blue.token);
+  await call(path + '/ready', { ready: true, character: 'gato', power: 'fire' }, red.token);
+  const started = await call(path + '/start', {}, blue.token);
+  assert.equal(started.room.state, 'playing');
+  assert.equal(started.game.mode, 'no-specials');
+  assert.equal(started.game.players.I.charge, 0);
+  const again = await call(path + '/start', {}, blue.token);
+  assert.equal(again.version, started.version, 'un segundo inicio no reinicia la partida');
+});
+
+test('No Tiempo no tiene reloj general ni de decisión; Muerte súbita dura 60 segundos', async t => {
+  const { call, wait } = await serverFor(t);
+  for (const [mode, deadline] of [['no-time', null], ['sudden-death', 60_000]]) {
+    const room = await openRoom(call);
+    const { blue, red, path } = room;
+    await call(path + '/mode', { mode }, blue.token);
+    const game = await startRoom(call, room);
+    assert.equal(game.deadline === null ? null : game.deadline - game.startedAt, deadline);
+    if (mode === 'no-time') {
+      assert.equal(game.decisionDeadline, null);
+      await wait(30 * 60_000, [red.token, blue.token], path);
+      const later = await call(path, undefined, blue.token);
+      assert.equal(later.game.phase, 'turn');
+      assert.equal(later.game.turn, 'I');
+    } else {
+      await wait(61_000, [red.token, blue.token], path);
+      const later = await call(path, undefined, blue.token);
+      assert.equal(later.game.phase, 'end');
+      assert.equal(later.game.reason, 'límite de tiempo');
+    }
+    await call(path + '/leave', {}, blue.token);
+  }
+});
+
+test('el chat de sala registra mensajes de jugadores y avisos del sistema', async t => {
+  const { call } = await serverFor(t);
+  const { blue, red, path } = await openRoom(call);
+  const sent = await call(path + '/chat', { text: '¡Suerte!' }, red.token);
+  assert.deepEqual(sent.messages.at(-1), { system: false, name: 'Rival', text: '¡Suerte!' });
+  assert.equal((await call(path + '/chat', { text: 'otra' }, red.token)).status, 429);
+  assert.ok(sent.messages.some(entry => entry.system && entry.text === 'Rival entró a la sala.'));
+  await call(path + '/leave', {}, red.token);
+  const after = await call(path, undefined, blue.token);
+  assert.ok(after.messages.some(entry => entry.system && entry.text === 'Rival salió de la sala.'));
+});
+
+test('inicio automático tras 120 s de inactividad del invitado conectado', async t => {
+  const { call, wait } = await serverFor(t);
+  const { blue, red, path } = await openRoom(call);
+  const both = ms => wait(ms, [blue.token, red.token], path);
+  // Sin anfitrión listo no hay cuenta regresiva.
+  assert.equal((await call(path, undefined, blue.token)).autoStartAt, null);
+  await call(path + '/ready', { ready: true, character: 'cuy', power: 'fire' }, blue.token);
+  const waiting = await call(path, undefined, blue.token);
+  assert.ok(waiting.autoStartAt > 0);
+  // La actividad del invitado reinicia el plazo; las consultas automáticas no.
+  await both(60_000);
+  await call(path + '/loadout', { character: 'gato', power: 'frost' }, red.token);
+  await both(110_000);
+  assert.equal((await call(path, undefined, blue.token)).room.state, 'waiting');
+  await both(10_000);
+  const started = await call(path, undefined, blue.token);
+  assert.equal(started.room.state, 'playing');
+  assert.equal(started.game.characters.R, 'gato');
+  assert.ok(started.messages.some(entry => entry.text.includes('automáticamente')));
+});
+
+test('no hay inicio automático con plaza vacía, invitado desconectado o anfitrión que cancela', async t => {
+  const { call, wait } = await serverFor(t);
+  const host = await call('', { playerName: 'Solo' });
+  const path = '/' + host.room.code;
+  await call(path + '/ready', { ready: true, character: 'cuy', power: 'fire' }, host.token);
+  await wait(130_000, [host.token], path);
+  const alone = await call(path, undefined, host.token);
+  assert.equal(alone.room.state, 'waiting');
+  assert.equal(alone.autoStartAt, null);
+  await call(path + '/join', { playerName: 'Lento' });
+  // Invitado desconectado: deja de consultar; no cuenta como inactividad ni inicia la partida.
+  await wait(20_000, [host.token], path);
+  assert.equal((await call(path, undefined, host.token)).autoStartAt, null);
+  await wait(110_000, [host.token], path);
+  const gone = await call(path, undefined, host.token);
+  assert.equal(gone.room.state, 'waiting');
+  assert.equal(gone.room.players.filter(player => player.name).length, 1, 'la plaza vacía no inicia');
+  const second = await call(path + '/join', { playerName: 'Otro' });
+  await call(path + '/ready', { ready: true, character: 'cuy', power: 'fire' }, host.token);
+  await call(path + '/ready', { ready: false, character: 'cuy', power: 'fire' }, host.token);
+  await wait(130_000, [host.token, second.token], path);
+  const cancelled = await call(path, undefined, host.token);
+  assert.equal(cancelled.room.state, 'waiting');
+  assert.equal(cancelled.autoStartAt, null);
+});
+
+test('el invitado inactivo que no eligió bando recibe el contrario y valores por defecto', async t => {
+  const { call, wait } = await serverFor(t);
+  const { blue, red, path } = await openRoom(call, true);
+  await call(path + '/faction', { faction: 'R' }, blue.token);
+  const ready = await call(path + '/ready', { ready: true, character: 'gato', power: 'frost' }, blue.token);
+  assert.equal(ready.room.state, 'waiting');
+  assert.equal((await call(path + '/start', {}, blue.token)).status, 409);
+  const waiting = await call(path, undefined, blue.token);
+  assert.ok(waiting.autoStartAt > 0, 'la cuenta empieza aunque el invitado no haya elegido bando');
+  await wait(125_000, [blue.token, red.token], path);
+  const started = await call(path, undefined, red.token);
+  assert.equal(started.room.state, 'playing');
+  assert.equal(started.side, 'I');
+  assert.deepEqual(started.game.characters, { I: 'llama', R: 'gato' });
+  assert.equal(started.game.players.I.hand.length, 3);
+});
+
+test('el estado del servidor anuncia las funciones de la sala', async t => {
+  const { base } = await serverFor(t);
+  const health = await (await fetch(base + 'health')).json();
+  assert.equal(health.status, 'ok');
+  assert.deepEqual(health.features, ['modos', 'anfitrion', 'inicio-automatico', 'chat-sala']);
 });

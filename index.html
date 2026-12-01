@@ -9,18 +9,23 @@
   <title>Reales Ideales · v0.55</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="assets/pwa/icon-192.png">
-  <link rel="stylesheet" href="styles.css?v=077-rangos">
+  <link rel="stylesheet" href="styles.css?v=080-sala">
   <link rel="stylesheet" href="tutorial.css?v=073-misiones">
-  <link rel="stylesheet" href="online.css?v=073-vs-ia-room">
-  <script defer src="game.js?v=073-rescates"></script>
-  <script defer src="ai.js?v=046-poderes"></script>
+  <link rel="stylesheet" href="online.css?v=080-sala">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap">
+  <link rel="stylesheet" href="sala.css?v=082-sala-auditoria">
+  <script defer src="game.js?v=080-modos"></script>
+  <script defer src="ai.js?v=080-modos"></script>
   <script defer src="assets/escenario/campo-andino-casillas.js?v=021-escenario27"></script>
   <script defer src="combat-fx.js?v=076-elementos"></script>
   <script defer src="fx.js?v=076-elementos"></script>
   <script defer src="tutorial.js?v=073-misiones"></script>
-  <script defer src="progression.js?v=001-rangos"></script>
-  <script defer src="online.js?v=067-vs-ia-room"></script>
-  <script defer src="app.js?v=078-jugar-fix"></script>
+  <script defer src="progression.js?v=002-insignias"></script>
+  <script defer src="sala.js?v=082-sala-auditoria"></script>
+  <script defer src="online.js?v=082-sala-auditoria"></script>
+  <script defer src="app.js?v=080-sala"></script>
   <script defer src="pwa.js?v=1"></script>
 </head>
 <body>
@@ -290,41 +295,13 @@
           <form id="online-create-form">
             <label for="online-room-name">Nombre de la sala</label>
             <input id="online-room-name" maxlength="32" placeholder="Opcional">
-            <div id="create-loadout" class="lobby-loadout"></div>
             <button class="loadout-confirm" type="submit">Crear sala</button>
           </form>
           <form id="offline-match-form" hidden>
             <p id="offline-faction-note" class="loadout-faction-note" aria-live="polite" hidden></p>
-            <div id="offline-rank-card" class="online-rank-display" hidden></div>
-            <div id="offline-ai-matchup" class="offline-ai-matchup" hidden>
-              <article id="offline-human-seat" class="online-seat" data-side="I" data-ready="false">
-                <img id="offline-human-avatar" src="assets/clay/fichas/idealista-mono.webp" alt="Kiki, mono idealista" width="96" height="96">
-                <h4>Tu equipo</h4>
-                <p id="offline-human-summary">Idealistas · Kiki</p>
-                <span class="offline-seat-state">Configura tu equipo</span>
-              </article>
-              <span class="offline-ai-versus" aria-hidden="true">VS</span>
-              <article id="offline-ai-seat" class="online-seat" data-side="R" data-ready="true">
-                <img id="offline-ai-avatar" src="assets/clay/fichas/realista-tigrillo.webp" alt="Tizón, tigrillo realista" width="96" height="96">
-                <h4>Rival · IA</h4>
-                <p id="offline-ai-summary">Realistas · Tizón</p>
-                <strong class="offline-ready-state" aria-label="La IA está siempre lista">¡LISTA!</strong>
-                <small id="offline-ai-power">Poder: Aleatorio</small>
-              </article>
-            </div>
-            <section id="offline-ai-rules" class="offline-ai-rules" hidden>
-              <label for="offline-power-rule">Modo de juego</label>
-              <select id="offline-power-rule" aria-describedby="offline-power-rule-note">
-                <option value="free">Elección libre</option>
-                <option value="random">Todos al azar</option>
-                <option value="fire">Solo Fuego Victorioso</option>
-              </select>
-              <p id="offline-power-rule-note" aria-live="polite">Elige tu poder; la IA recibirá uno al azar.</p>
-            </section>
-            <div id="offline-ai-loadout" class="lobby-loadout" hidden></div>
-            <h4 id="offline-first-player" hidden>Jugador 1</h4>
+            <h4 id="offline-first-player">Jugador 1</h4>
             <div id="offline-loadout" class="lobby-loadout"></div>
-            <section id="offline-second-player" aria-label="Jugador 2" hidden>
+            <section id="offline-second-player" aria-label="Jugador 2">
               <h4>Jugador 2</h4>
               <div id="offline-rival-loadout" class="lobby-loadout"></div>
             </section>
@@ -345,25 +322,121 @@
           <div id="online-profile-rank" class="online-rank-display" hidden></div>
           <button id="online-save-name" class="online-blue" type="button" hidden>Guardar perfil</button>
         </section>
-        <section id="online-room" class="online-room" aria-labelledby="online-room-title" hidden>
-          <div class="online-room-header">
-            <div>
-              <p class="online-mode">Reto 1 vs 1</p>
-              <h3 id="online-room-title" tabindex="-1"></h3>
-              <p class="online-room-code">Código de sala <strong id="online-room-code"></strong></p>
+        <section id="war-room" class="war-room" aria-labelledby="wr-title" hidden>
+        <h3 id="wr-title" class="online-sr" tabindex="-1">Sala de espera</h3>
+        <p id="wr-code" class="wr-code" hidden>Sala <strong id="online-room-code"></strong> <button id="online-invite" type="button" class="wr-mini" aria-label="Copiar invitación"><span aria-hidden="true"></span>Invitar</button></p>
+        <div class="wr-duel">
+        <article id="wr-me" class="wr-seat" data-who="me" data-side="I" data-ready="false" aria-label="Tu plaza">
+          <div class="wr-plate">
+            <b class="wr-host-chip" hidden>Anfitrión</b>
+            <span class="wr-badge"><span class="wr-insignia" aria-hidden="true"></span><b class="wr-level"></b></span>
+            <div class="wr-plate-copy">
+              <p class="wr-plate-line"><span class="wr-name-text"></span></p>
+              <p class="wr-rank"></p>
+              <span class="wr-xpbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Experiencia hacia el siguiente grado"><i></i><small></small></span>
             </div>
-            <button id="online-invite" class="online-blue" type="button">Copiar invitación</button>
           </div>
-          <div id="online-seats" class="online-seats"></div>
-          <figure class="online-arena-preview">
-            <img src="assets/escenario/campo-andino-poster.webp" alt="" width="72" height="42" loading="lazy">
-            <figcaption>Montañas del Duelo</figcaption>
-          </figure>
-          <form id="room-match-form">
-            <div id="room-loadout" class="lobby-loadout"></div>
-            <button id="online-ready" class="loadout-confirm" type="submit">Estoy listo</button>
+          <button class="wr-hero" type="button" aria-haspopup="dialog">
+            <span class="wr-hero-scene" aria-hidden="true"></span>
+            <img class="wr-hero-art" src="assets/sala/idealista-llama.webp" alt="" width="560" height="700">
+            <img class="wr-hero-flag" src="assets/clay/emblemas/idealista.webp" alt="" width="68" height="94">
+            <span class="wr-hero-power" hidden><img src="assets/poderes/fire.webp" alt="" width="352" height="352"></span>
+            <span class="wr-hero-caption"></span>
+          </button>
+          <div class="wr-state" role="status">
+            <span class="wr-chevrons" aria-hidden="true"><i></i><i></i></span>
+            <b class="wr-state-text">Preparando</b>
+          </div>
+        </article>
+          <div class="wr-center">
+            <span id="wr-vs" class="wr-vs" aria-hidden="true"><b>1</b><i>VS</i><b>1</b></span>
+            <button id="wr-go" class="wr-go" type="button" hidden>¡¡¡Vamos!!!</button>
+            <p id="wr-go-note" class="wr-go-note" role="status" hidden></p>
+          </div>
+        <article id="wr-rival" class="wr-seat" data-who="rival" data-side="I" data-ready="false" aria-label="Plaza rival">
+          <div class="wr-plate">
+            <b class="wr-host-chip" hidden>Anfitrión</b>
+            <span class="wr-badge"><span class="wr-insignia" aria-hidden="true"></span><b class="wr-level"></b></span>
+            <div class="wr-plate-copy">
+              <p class="wr-plate-line"><span class="wr-name-text"></span></p>
+              <p class="wr-rank"></p>
+              <span class="wr-xpbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Experiencia hacia el siguiente grado"><i></i><small></small></span>
+            </div>
+          </div>
+          <button class="wr-hero" type="button" aria-haspopup="dialog">
+            <span class="wr-hero-scene" aria-hidden="true"></span>
+            <img class="wr-hero-art" src="assets/sala/idealista-llama.webp" alt="" width="560" height="700">
+            <img class="wr-hero-flag" src="assets/clay/emblemas/idealista.webp" alt="" width="68" height="94">
+            <span class="wr-hero-power" hidden><img src="assets/poderes/fire.webp" alt="" width="352" height="352"></span>
+            <span class="wr-hero-caption"></span>
+          </button>
+          <div class="wr-state" role="status">
+            <span class="wr-chevrons" aria-hidden="true"><i></i><i></i></span>
+            <b class="wr-state-text">Preparando</b>
+          </div>
+        </article>
+        </div>
+        <div id="wr-hero-pop" class="wr-pop" role="group" aria-label="Personaje" hidden>
+          <button id="wr-pop-change" type="button">Cambiar</button>
+        </div>
+        <figure class="wr-map">
+          <img class="wr-map-flag left" src="assets/clay/emblemas/idealista.webp" alt="" width="68" height="94">
+          <img class="wr-map-art" src="assets/escenario/campo-andino-poster.webp" alt="Montañas del Duelo: tablero andino de 27 casillas" width="720" height="1280" loading="lazy">
+          <img class="wr-map-flag right" src="assets/clay/emblemas/realista.webp" alt="" width="68" height="92">
+          <figcaption>Montañas del Duelo</figcaption>
+        </figure>
+        <fieldset id="wr-modes" class="wr-modes">
+          <legend><span class="wr-ray" aria-hidden="true"></span>Modo de juego<span class="wr-ray" aria-hidden="true"></span></legend>
+          <img class="wr-corner tl" src="assets/sala/esquina-dorada.webp" alt="" width="78" height="66">
+          <img class="wr-corner tr" src="assets/sala/esquina-dorada.webp" alt="" width="78" height="66">
+          <img class="wr-corner bl" src="assets/sala/esquina-dorada.webp" alt="" width="78" height="66">
+          <img class="wr-corner br" src="assets/sala/esquina-dorada.webp" alt="" width="78" height="66">
+          <span class="wr-peaks left" aria-hidden="true"></span>
+          <span class="wr-peaks right" aria-hidden="true"></span>
+          <div class="wr-mode-list">
+            <label class="wr-mode" data-mode="classic"><input type="radio" name="wr-mode" value="classic" checked><span class="wr-mode-icon" aria-hidden="true"></span><span>Clásico</span></label>
+            <label class="wr-mode" data-mode="no-specials"><input type="radio" name="wr-mode" value="no-specials"><span class="wr-mode-icon" aria-hidden="true"></span><span>No Especiales</span></label>
+            <label class="wr-mode" data-mode="no-time"><input type="radio" name="wr-mode" value="no-time"><span class="wr-mode-icon" aria-hidden="true"></span><span>No Tiempo</span></label>
+            <label class="wr-mode" data-mode="sudden-death"><input type="radio" name="wr-mode" value="sudden-death"><span class="wr-mode-icon" aria-hidden="true"></span><span>Muerte súbita de 1 minuto</span></label>
+          </div>
+          <p id="wr-mode-note" class="wr-mode-note" aria-live="polite"></p>
+          <img class="wr-band" src="assets/sala/cordon-tejido.webp" alt="" width="510" height="36">
+        </fieldset>
+        <div class="wr-actions">
+          <button id="wr-change" class="wr-btn tone-blue" type="button" aria-haspopup="dialog"><span class="wr-btn-icon swap" aria-hidden="true"></span><span>Cambiar personaje</span></button>
+          <button id="wr-special" class="wr-btn tone-purple" type="button" aria-haspopup="dialog" aria-describedby="wr-special-note"><span class="wr-btn-icon power" aria-hidden="true"><img src="assets/poderes/fire.webp" alt="" width="352" height="352"></span><span>Especial</span></button>
+          <button id="online-ready" class="wr-btn tone-yellow wr-ready" type="button" aria-pressed="false">Empezar</button>
+        </div>
+        <p id="wr-special-note" class="online-sr">Este modo no permite poderes especiales.</p>
+        <section class="wr-chat" aria-label="Mensajes de la sala">
+          <span class="wr-chat-bubble" aria-hidden="true"></span>
+          <ul id="wr-chat-log" class="wr-chat-log" aria-live="polite"></ul>
+          <form id="wr-chat-form" class="wr-chat-form">
+            <input id="wr-chat-input" maxlength="140" placeholder="Escribe un mensaje..." aria-label="Mensaje para la sala" autocomplete="off">
+            <button class="wr-send" type="submit" aria-label="Enviar"><span aria-hidden="true"></span>Enviar</button>
           </form>
-          <button id="online-leave" type="button" class="online-quiet">Salir de la sala</button>
+        </section>
+        <footer class="wr-rankbar">
+          <div class="wr-next"><small>Próximo grado:</small><strong id="wr-next-rank"></strong></div>
+          <button id="online-leave" class="wr-exit" type="button" aria-label="Salir de la sala" title="Salir de la sala"><span aria-hidden="true"></span></button>
+          <div class="wr-remaining"><small id="wr-remaining-text"></small><span id="wr-footer-bar" class="wr-xpbar big"><i></i><small></small></span></div>
+        </footer>
+        <dialog id="wr-character-dialog" class="wr-dialog" aria-labelledby="wr-character-title">
+          <h4 id="wr-character-title">Elige tu personaje</h4>
+          <div id="wr-faction-tabs" class="wr-faction-tabs" role="group" aria-label="Bando">
+            <button type="button" data-faction="I" aria-pressed="true"><img src="assets/clay/emblemas/idealista.webp" alt="" width="68" height="94">Idealistas</button>
+            <button type="button" data-faction="R" aria-pressed="false"><img src="assets/clay/emblemas/realista.webp" alt="" width="68" height="92">Realistas</button>
+            <button type="button" data-faction="coin" aria-pressed="false" hidden><img src="assets/ui/hud/moneda.png" alt="" width="96" height="96">Moneda</button>
+          </div>
+          <p id="wr-faction-note" class="wr-dialog-note" hidden></p>
+          <div id="wr-character-grid" class="wr-pick-grid"></div>
+          <form method="dialog"><button class="wr-btn tone-blue" value="cancel">Cerrar</button></form>
+        </dialog>
+        <dialog id="wr-special-dialog" class="wr-dialog" aria-labelledby="wr-special-title">
+          <h4 id="wr-special-title">Elige tu Especial</h4>
+          <div id="wr-special-grid" class="wr-pick-grid powers"></div>
+          <form method="dialog"><button class="wr-btn tone-blue" value="cancel">Cerrar</button></form>
+        </dialog>
         </section>
       </div>
     </div>
@@ -382,7 +455,7 @@
     <h2 id="help-title">Cómo jugar</h2>
     <div class="help-content">
       <p><b>Turno:</b> puedes mover una ficha a una casilla vecina libre y atacar, en el orden que quieras. Para atacar, arrastra tu ficha sobre una enemiga marcada o toca las dos fichas en ese orden.</p>
-      <p>La partida tiene un máximo de 10 minutos. Al agotarse, se comparan las fichas vivas, las cartas activadas y las cartas poderosas activadas, en ese orden.</p>
+      <p><b>Modos:</b> Clásico dura hasta 10 minutos. No Especiales desactiva los poderes de ambos bandos. No Tiempo quita los relojes, como en la mesa. Muerte súbita dura 1 minuto. Si se agota el tiempo, se comparan las fichas vivas, las cartas activadas y las cartas poderosas activadas, en ese orden.</p>
       <p>En ambos modos, el turno cambia automáticamente al resolver los efectos y agotar las acciones legales. Puedes terminarlo antes con el botón de flecha. Los dos indicadores muestran qué acciones quedan.</p>
       <p><b>Fuerza:</b> todas las fichas empiezan con 0. El cañón suma +2 al atacar. En empate salen ambas fichas.</p>
       <p><b>Cartas:</b> tienes tres en reserva y activas hasta dos por combate. Dos iguales dan COMBO +1. Tu reserva permanece visible; toca una carta para ver su ilustración y efecto. Sobre el tablero se muestran las dos oportunidades de carta por bando y su fuerza acumulada; un pase aparece como Sin carta. Nunca se muestra la reserva rival. En partidas locales, entrega el dispositivo antes de revelar la reserva del siguiente jugador.</p>
@@ -399,7 +472,7 @@
     <h2 id="history-title">Registro de partida</h2>
     <ol id="log" role="list" aria-label="Últimas jugadas"></ol>
     <form method="dialog" class="dialog-actions">
-      <button id="export" class="secondary" type="button">Exportar JSON</button>
+      <button id="export" class="secondary" type="button" hidden>Exportar JSON</button>
       <button class="primary" autofocus>Listo</button>
     </form>
   </dialog>

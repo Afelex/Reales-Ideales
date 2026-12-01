@@ -74,6 +74,7 @@
   }
 
   function specialChoice(rules, game, allies, side) {
+    if (rules.specialsEnabled && !rules.specialsEnabled(game)) return null;
     if (game.players[side].charge < rules.powerFor(game, side).charges) return null;
     let best = null;
     let bestScore = -Infinity;

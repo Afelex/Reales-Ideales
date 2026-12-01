@@ -621,3 +621,73 @@ test('Escarcha Especial congela dos ranuras distintas, incluida una carta duplic
     assert.equal(s.players.R.hand[slot], 'boost');
   }
 });
+
+const AI = require('./ai.js');
+function simulate(mode, seed = 1) {
+  let x = seed;
+  const original = Math.random;
+  Math.random = () => ((x = (x * 16807) % 2147483647) - 1) / 2147483646;
+  try {
+    const s = G.makeGame({}, { I: 'fire', R: 'electric' }, mode);
+    for (let step = 0; step < 4000 && s.phase !== 'end'; step++) {
+      const side = AI.decisionSide(s, G);
+      const action = AI.choose(G, s, side);
+      const ok = action.type === 'move' ? G.move(s, action.piece, action.cell)
+        : action.type === 'attack' ? G.attack(s, action.piece, action.target)
+          : action.type === 'special' ? G.specialAttack(s, action.piece, action.target, action.at)
+            : action.type === 'reveal' ? G.reveal(s, action.index, action.searchTarget ?? null)
+              : action.type === 'combo' ? G.comboEliminate(s, action.target)
+                : action.type === 'rescue' ? G.rescue(s, action.piece, action.cell)
+                  : action.type === 'savedRescue' ? G.startSavedRescue(s)
+                    : action.type === 'skipBonus' ? G.skipBonus(s) : G.nextTurn(s);
+      if (!ok && !G.nextTurn(s) && !G.skipBonus(s)) G.reveal(s, null);
+    }
+    return s;
+  } finally { Math.random = original; }
+}
+
+test('los modos de combate existen y Clásico conserva las reglas por defecto', () => {
+  assert.deepEqual(Object.keys(G.MODES), ['classic', 'no-specials', 'no-time', 'sudden-death']);
+  assert.equal(G.makeGame().mode, 'classic');
+  assert.equal(G.makeGame({}, {}, 'inventado').mode, 'classic');
+  assert.equal(G.MODES.classic.matchMs, 600_000);
+  assert.equal(G.MODES['sudden-death'].matchMs, 60_000);
+  assert.equal(G.MODES['no-time'].matchMs, null);
+  assert.equal(G.MODES['no-time'].decisionTimers, false);
+  assert.equal(G.modeOf({}).name, 'Clásico');
+});
+
+test('No Especiales impide cargar y lanzar poderes, también a la IA', () => {
+  const s = G.makeGame({}, { I: 'fire', R: 'fire' }, 'no-specials');
+  assert.equal(s.players.I.charge, 0);
+  s.players.I.charge = 3;
+  G.piece(s, 'I5').cell = 'C6';
+  assert.deepEqual(G.specialOptions(s, 'I5'), []);
+  assert.equal(G.specialAttack(s, 'I5', 'R4'), false);
+  assert.equal(AI.choose(G, s, 'I').type === 'special', false);
+  G.nextTurn(s);
+  assert.equal(s.players.R.charge, 0);
+  // Movimientos, ataques normales y cartas siguen disponibles.
+  assert.ok(G.attacks(s, 'R4').includes('I5'));
+  assert.equal(s.players.R.hand.length, 3);
+});
+
+test('simulación IA contra IA termina en todos los modos y sin poderes en No Especiales', () => {
+  for (const mode of Object.keys(G.MODES)) {
+    for (const seed of [3, 11, 29]) {
+      const s = simulate(mode, seed);
+      assert.equal(s.phase, 'end', mode + ' debe terminar');
+      if (mode === 'no-specials') assert.equal(s.events.some(e => e.type === 'special'), false);
+    }
+  }
+  const classic = [3, 11, 29, 41, 57].map(seed => simulate('classic', seed));
+  assert.ok(classic.some(s => s.events.some(e => e.type === 'special')), 'la IA usa poderes en Clásico');
+});
+
+test('el fin por tiempo usa los mismos criterios de desempate en Muerte súbita', () => {
+  const s = G.makeGame({}, {}, 'sudden-death');
+  G.piece(s, 'R1').cell = null;
+  assert.equal(G.finishOnTime(s), true);
+  assert.equal(s.winner, 'I');
+  assert.equal(s.timeResult.criterion, 'pieces');
+});
