@@ -425,33 +425,73 @@ const powerStyles = {
   frost: { color: '#b5f1ff', glow: '#75d0ff', shape: 'ring' },
 };
 function electricArc(from, to) {
-  if (!from || !to) return;
+  if (!from || !to || reducedMotion()) return;
   const dx = to.x - from.x, dy = to.y - from.y;
-  spawn('fx-electric-arc', from, {
+  const arc = spawn('fx-electric-arc', from, {
     length: Math.hypot(dx, dy) + 'px', angle: Math.atan2(dy, dx) + 'rad',
-    color: powerStyles.electric.color, glow: powerStyles.electric.glow,
-  }, 660);
+  }, 480);
+  for (const layer of ['arc-main', 'arc-core', 'arc-fork arc-high', 'arc-fork arc-low']) span(arc, layer, '');
+}
+function elementalContact(cell) {
+  const point = cellPoint(cell);
+  if (!point) return null;
+  return { ...point, y: point.y - point.size * .15 };
+}
+function frostShot(from, to) {
+  if (!from || !to || reducedMotion()) return;
+  const dx = to.x - from.x, dy = to.y - from.y;
+  spawn('fx-ice-shot', from, {
+    dx: dx + 'px', dy: dy + 'px', angle: Math.atan2(dy, dx) + 'rad', lift: from.size * .18 + 'px',
+  }, 540);
+}
+function electricImpact(cell) {
+  const contact = elementalContact(cell);
+  if (!contact) return;
+  spawn('fx-electric-impact', contact, {}, 570);
+  if (reducedMotion()) return;
+  for (let i = 0; i < 9; i++) {
+    const angle = i * Math.PI * 2 / 9;
+    const reach = contact.size * (.48 + (i % 3) * .12);
+    spawn('fx-electric-spark', contact, {
+      dx: Math.cos(angle) * reach + 'px', dy: Math.sin(angle) * reach + 'px',
+      angle: angle + 'rad', delay: (i % 3) * 25 + 'ms',
+    }, 520);
+  }
+}
+function frostImpact(cell) {
+  const ground = cellPoint(cell);
+  if (!ground) return;
+  spawn('fx-frost-ground', ground, {}, 1100);
+  spawn('fx-frost-impact', elementalContact(cell), {}, 760);
+  if (reducedMotion()) return;
+  for (let i = -2; i <= 2; i++) {
+    if (!i) continue;
+    const edge = Math.abs(i);
+    spawn('fx-frost-shard', {
+      ...ground, x: ground.x + ground.size * i * .19, y: ground.y + ground.size * (.12 + edge * .07),
+    }, { height: ground.size * (.54 - edge * .12) + 'px', tilt: i * 13 + 'deg', delay: edge * 42 + 'ms' }, 990);
+  }
 }
 function elementalStrike(event) {
-  const from = cellPoint(event.from), at = cellPoint(event.at), target = cellPoint(event.targetCell);
+  const { color, glow } = powerStyles[event.powerId];
+  spawn('fx-element-seal', cellPoint(event.powerId === 'electric' ? event.from : event.at), { color, glow }, 580);
   if (event.powerId === 'electric') {
-    electricArc(from, at);
+    later(75, () => electricArc(elementalContact(event.from), elementalContact(event.at)));
     later(390, () => {
       const piece = displayedPiece(event.piece);
       if (piece) displayedPieces?.set(piece.id, { ...piece, cell: event.at });
       renderBoard();
-      electricArc(at, target);
+      spawn('fx-element-seal', cellPoint(event.at), { color, glow }, 480);
+      electricArc(elementalContact(event.at), elementalContact(event.targetCell));
     });
-  } else if (at && target && !reducedMotion()) {
-    spawn('fx-ice-shot', at, {
-      dx: target.x - at.x + 'px', dy: target.y - at.y + 'px',
-    }, 620);
+  } else {
+    later(150, () => frostShot(elementalContact(event.at), elementalContact(event.targetCell)));
   }
-  later(event.powerId === 'electric' ? 690 : 575, () => {
-    const { color, glow } = powerStyles[event.powerId];
-    spawn('fx-element-impact', target, { color: event.powerId === 'electric' ? color : '#eaffff', glow }, 700);
-    numberAt(target, '+1', 'up');
+  later(690, () => {
+    if (event.powerId === 'electric') electricImpact(event.targetCell);
+    else frostImpact(event.targetCell);
     if (event.frozenCount) showHudNotice(event.frozenCount === 1 ? '1 carta congelada' : event.frozenCount + ' cartas congeladas');
+    shake();
   });
 }
 function specialCall(event) {
@@ -482,8 +522,11 @@ function specialCall(event) {
   const title = point && spawn('fx-power-name fx-power-local side-' + event.side,
     { ...point, x: Math.max(75, Math.min(window.innerWidth - 75, point.x)), y: point.y - point.size * .65 },
     { color: style.color, glow: style.glow }, SPECIAL_MS);
-  if (title) span(title, 'fx-power-title', event.power);
-  later(SPECIAL_MS * .55, () => { if (!reducedMotion()) shake(); });
+  if (title) {
+    span(title, 'fx-power-title', event.power);
+    if (event.powerId !== 'fire') span(title, 'fx-element-bonus', signed(power.bonus) + ' de fuerza');
+  }
+  if (event.powerId === 'fire') later(SPECIAL_MS * .55, shake);
 }
 function attackSequence(event) {
   const fromCell = pieceCell(event.piece), toCell = pieceCell(event.target);
