@@ -2,7 +2,7 @@
 
 const scope = new URL(self.registration.scope);
 const cachePrefix = 'reales-ideales:' + scope.href + ':';
-const cacheName = cachePrefix + 'v12';
+const cacheName = cachePrefix + 'v13';
 const entry = new URL('./', scope).href;
 
 const shell = [
@@ -22,7 +22,9 @@ const offlineFiles = new Set([
   ...art('escenario', ['campo-andino-fondo', 'campo-andino-poster']),
   ...art('lobby', ['cabecera-cielo', 'llama', 'otorongo', 'plaza-andina', 'tejido']),
   ...art('poderes', ['electric', 'fire', 'frost', 'random']),
-  ...art('sala', ['cordon-tejido', 'esquina-dorada', 'fondo-pastel', 'idealista-llama', 'realista-cuy']),
+  ...art('sala', ['cordon-tejido', 'esquina-dorada', 'fondo-pastel']),
+  ...art('sala/ui', ['emblema-1vs1', 'estado-listo', 'estado-preparando', 'estado-vacio', 'marco-personaje-idealista',
+    'marco-personaje-realista', 'marco-personaje-vacio', 'placa-jugador', 'sello-nivel', 'xp-carril', 'xp-relleno']),
   ...art('sala/personajes', [
     'idealista-cuy', 'idealista-gallo', 'idealista-gato', 'idealista-guacamayo',
     'idealista-llama', 'idealista-mono', 'idealista-sapo', 'idealista-tigrillo',
