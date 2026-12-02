@@ -2,7 +2,7 @@
 
 Juego táctico de mesa para dos personas, con demo web para jugar en línea, compartir un dispositivo o enfrentarse a la IA. Reglas vigentes: **tres poderes especiales** (ver abajo). Edad objetivo: 8 años en adelante. Duración: hasta 10 minutos por partida, pendiente de validar en mesa.
 
-> **Mejoras pendientes de la sala de espera:** [docs/MEJORAS-SALA.md](docs/MEJORAS-SALA.md) (encargos de imágenes y tareas de código, preparado para trabajar con un asistente de chat).
+> **Mejoras pendientes de la sala de espera:** [docs/MEJORAS-SALA.md](docs/MEJORAS-SALA.md) (encargos de imágenes y tareas de código, preparado para trabajar con un asistente de chat). Piezas de interfaz en PNG: [docs/ELEMENTOS-UI-PNG.md](docs/ELEMENTOS-UI-PNG.md).
 
 ## Abrir la demostración
 
