@@ -3096,7 +3096,7 @@ function createLoadout(host, { onFaction, onChange } = {}) {
         label.querySelector('.loadout-name').textContent = characterName(side, animal);
         label.title = characterDescription(side, animal);
         input.setAttribute('aria-label', label.title);
-        label.querySelector('img').src = characterArt(side, animal);
+        label.querySelector('img').src = heroArt(side, animal).src;
       }
       for (const [animal, input] of characters) input.parentElement.hidden = !roster.includes(animal);
     }
@@ -3130,11 +3130,25 @@ function startOfflineMatch(nextMode, firstSide, loadouts, gameMode = 'classic') 
   }
   startGame(nextMode, characters, powers, null, null, firstSide, gameMode);
 }
-// Arte de cuerpo completo aprobado para la sala; el resto de personajes usa su retrato.
-// Para añadir uno: sube la imagen a assets/sala/ y agrega aquí su línea (bando-animal: ruta).
+// Ilustraciones oficiales de cuerpo completo. Las fichas circulares del tablero siguen usando assets/clay/fichas/.
+// "rana" es el identificador interno del juego; los archivos oficiales se llaman "sapo".
 const fullBodyArt = {
-  'idealista-llama': 'assets/sala/idealista-llama.webp',
-  'realista-cuy': 'assets/sala/realista-cuy.webp',
+  'idealista-cuy': 'assets/sala/personajes/idealista-cuy.webp',
+  'idealista-gallo': 'assets/sala/personajes/idealista-gallo.webp',
+  'idealista-gato': 'assets/sala/personajes/idealista-gato.webp',
+  'idealista-guacamayo': 'assets/sala/personajes/idealista-guacamayo.webp',
+  'idealista-llama': 'assets/sala/personajes/idealista-llama.webp',
+  'idealista-mono': 'assets/sala/personajes/idealista-mono.webp',
+  'idealista-rana': 'assets/sala/personajes/idealista-sapo.webp',
+  'idealista-tigrillo': 'assets/sala/personajes/idealista-tigrillo.webp',
+  'realista-cuy': 'assets/sala/personajes/realista-cuy.webp',
+  'realista-gallo': 'assets/sala/personajes/realista-gallo.webp',
+  'realista-gato': 'assets/sala/personajes/realista-gato.webp',
+  'realista-guacamayo': 'assets/sala/personajes/realista-guacamayo.webp',
+  'realista-llama': 'assets/sala/personajes/realista-llama.webp',
+  'realista-mono': 'assets/sala/personajes/realista-mono.webp',
+  'realista-rana': 'assets/sala/personajes/realista-sapo.webp',
+  'realista-tigrillo': 'assets/sala/personajes/realista-tigrillo.webp',
 };
 const defaultCharacter = side => (side === 'R' ? 'cuy' : 'llama');
 function heroArt(side, animal, portrait = false) {

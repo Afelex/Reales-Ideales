@@ -269,8 +269,8 @@ window.RealesIdealesSala = function createSala({
       option.disabled = view.pending;
       const image = element('img');
       image.alt = '';
-      image.src = heroArt(side, animal, true).src;
-      image.width = image.height = 112;
+      image.src = heroArt(side, animal).src;
+      image.width = 72; image.height = 108;
       option.append(image, element('span', 'wr-pick-name', characterName(side, animal)));
       option.addEventListener('click', () => {
         characterDialog.close();
