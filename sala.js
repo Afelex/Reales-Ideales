@@ -17,6 +17,7 @@ window.RealesIdealesSala = function createSala({
   const readyButton = byId('online-ready');
   const goButton = byId('wr-go');
   const goNote = byId('wr-go-note');
+  const aiNote = byId('wr-ai-note');
   const specialButton = byId('wr-special');
   const changeButton = byId('wr-change');
   const chatLog = byId('wr-chat-log');
@@ -162,8 +163,11 @@ window.RealesIdealesSala = function createSala({
 
   function updateGoNote() {
     if (!view) return;
-    let text = view.notice ?? '';
-    if (view.allReady) text = '';
+    const notice = view.allReady ? '' : view.notice ?? '';
+    const aiText = view.kind === 'ai' ? notice : '';
+    aiNote.hidden = !aiText;
+    if (aiNote.textContent !== aiText) aiNote.textContent = aiText;
+    let text = view.kind === 'ai' ? '' : notice;
     if (view.autoStartAt) {
       const seconds = Math.max(0, Math.ceil((view.autoStartAt - Date.now()) / 1000));
       const clock = Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
