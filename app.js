@@ -3131,11 +3131,15 @@ function startOfflineMatch(nextMode, firstSide, loadouts, gameMode = 'classic') 
   startGame(nextMode, characters, powers, null, null, firstSide, gameMode);
 }
 // Arte de cuerpo completo aprobado para la sala; el resto de personajes usa su retrato.
-const fullBodyArt = new Set(['idealista-llama', 'realista-cuy']);
+// Para añadir uno: sube la imagen a assets/sala/ y agrega aquí su línea (bando-animal: ruta).
+const fullBodyArt = {
+  'idealista-llama': 'assets/sala/idealista-llama.webp',
+  'realista-cuy': 'assets/sala/realista-cuy.webp',
+};
 const defaultCharacter = side => (side === 'R' ? 'cuy' : 'llama');
 function heroArt(side, animal, portrait = false) {
   const key = tokenFaction[side] + '-' + animal;
-  return !portrait && fullBodyArt.has(key) ? { src: 'assets/sala/' + key + '.webp', full: true }
+  return !portrait && fullBodyArt[key] ? { src: fullBodyArt[key], full: true }
     : { src: characterArt(side, animal), full: false };
 }
 const online = window.RealesIdealesOnline({

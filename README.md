@@ -2,6 +2,8 @@
 
 Juego táctico de mesa para dos personas, con demo web para jugar en línea, compartir un dispositivo o enfrentarse a la IA. Reglas vigentes: **tres poderes especiales** (ver abajo). Edad objetivo: 8 años en adelante. Duración: hasta 10 minutos por partida, pendiente de validar en mesa.
 
+> **Mejoras pendientes de la sala de espera:** [docs/MEJORAS-SALA.md](docs/MEJORAS-SALA.md) (encargos de imágenes y tareas de código, preparado para trabajar con un asistente de chat).
+
 ## Abrir la demostración
 
 Abre `index.html` en un navegador o la versión publicada en https://afelex.github.io/Reales-Ideales/. En vertical, el menú reproduce en bucle el video del gato y la llama. La portada estática se usa en horizontal y cuando se desactiva el movimiento. Pulsa **¡Jugar!** para abrir **Tutorial**, **Combate** y **Opciones** y habilitar la música. En Combate eliges bando (Realistas o Idealistas, también por moneda), poder y personaje entre ocho retratos del bando. El retrato identifica tu indicador de vida. Si los jugadores de un duelo en línea eligen el mismo bando o alguien pide la moneda, el servidor sortea los bandos. En las estadísticas puedes regresar al lobby. En las opciones del menú se puede desactivar la animación de portada.
