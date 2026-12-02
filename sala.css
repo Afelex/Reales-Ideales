@@ -32,7 +32,10 @@
 
 /* --- Botones de plastilina --- */
 #war-room .wr-btn {
-  --tone-a: #4f9cf3; --tone-b: #1f5fc4; --tone-edge: #123f86; --ink: #fff;
+  --button-art: url("assets/sala/ui/boton-azul.png");
+  --button-slice: 60 60 70 60;
+  --button-edge: 20px 20px 23.33px 20px;
+  --ink: #fff;
   position: relative;
   display: inline-flex;
   align-items: center;
@@ -40,20 +43,20 @@
   gap: .4rem;
   min-height: 52px;
   padding: .35rem .7rem;
-  border: 3px solid var(--tone-edge);
-  border-radius: 16px;
-  background: radial-gradient(120% 70% at 50% 8%, #ffffff55, transparent 55%), linear-gradient(var(--tone-a), var(--tone-b));
+  border: 3px solid transparent;
+  border-image: var(--button-art) var(--button-slice) fill / var(--button-edge) stretch;
+  background: none;
   color: var(--ink);
   font: 700 clamp(1rem, 4.3vw, 1.2rem)/1.05 var(--wr-font);
   text-shadow: var(--wr-text-stroke);
-  box-shadow: inset 0 -5px 0 #00000030, inset 0 3px 2px #ffffff70, 0 4px 0 var(--tone-edge), 0 7px 10px #5b2c1a40;
+  box-shadow: none;
   transition: transform .12s, filter .12s;
 }
-#war-room .wr-btn:not(:disabled):active { transform: translateY(3px); box-shadow: inset 0 -3px 0 #0003, 0 1px 0 var(--tone-edge); }
+#war-room .wr-btn:not(:disabled):active { transform: translateY(2px); filter: brightness(.92); }
 #war-room .wr-btn:disabled { filter: grayscale(.55) brightness(.92); opacity: .78; cursor: not-allowed; }
-#war-room .wr-btn.tone-purple { --tone-a: #b467f0; --tone-b: #7b2fc4; --tone-edge: #4f1a8c; }
-#war-room .wr-btn.tone-yellow { --tone-a: #ffe36a; --tone-b: #ffb321; --tone-edge: #c06b0b; --ink: #7a3207; text-shadow: 0 1px 0 #fff8; }
-#war-room .wr-btn.tone-green { --tone-a: #8ee35d; --tone-b: #34a831; --tone-edge: #1d6b20; --ink: #fff; }
+#war-room .wr-btn.tone-purple { --button-art: url("assets/sala/ui/boton-morado.png"); }
+#war-room .wr-btn.tone-yellow { --button-art: url("assets/sala/ui/boton-amarillo.png"); --ink: #652702; text-shadow: 0 1px 0 #fff8; }
+#war-room .wr-btn.tone-green { --button-art: url("assets/sala/ui/boton-verde.png"); }
 #war-room .wr-ready { font-size: clamp(1.25rem, 5.6vw, 1.55rem); }
 
 /* --- Participantes --- */
@@ -329,23 +332,21 @@
 .wr-vs img { display: block; width: auto; height: clamp(42px, 5.6dvh, 60px); filter: drop-shadow(0 3px 3px #0b214740); }
 .wr-vs[hidden] { display: none; }
 #war-room .wr-go {
+  --button-art: url("assets/sala/ui/boton-vamos.png");
+  --button-slice: 80 95 80 95;
+  --button-edge: 26.67px 31.67px;
   min-height: 0;
   height: clamp(44px, 5.6dvh, 60px);
   padding: .35rem 1.6rem;
-  border: 4px solid #8d1d16;
-  border-radius: 99px;
-  background: radial-gradient(100% 70% at 50% 10%, #fff8, transparent 55%), linear-gradient(#ffe066, #ff9d1c 50%, #e3402a);
-  color: #fff;
   font: 700 clamp(1.6rem, 8vw, 2.2rem)/1 var(--wr-font);
   -webkit-text-stroke: 1.5px #7a1a0b;
   paint-order: stroke fill;
   text-shadow: 0 3px 0 #7a1a0b;
-  box-shadow: inset 0 -6px 0 #0003, 0 5px 0 #8d1d16, 0 0 0 6px #ffd25a80, 0 10px 18px #8d1d1666;
   animation: wr-go 1.4s ease-in-out infinite;
 }
 #war-room .wr-go[hidden] { display: none; }
 #war-room .wr-go.waiting { height: auto; min-height: 50px; padding-block: 3px; animation: none; filter: saturate(.55); font-size: clamp(1.35rem, 6.5vw, 1.8rem); }
-@keyframes wr-go { 50% { transform: scale(1.06); box-shadow: inset 0 -6px 0 #0003, 0 5px 0 #8d1d16, 0 0 0 12px #ffd25a40, 0 10px 22px #8d1d1688; } }
+@keyframes wr-go { 50% { transform: scale(1.06); filter: drop-shadow(0 0 7px #ffd25ac0); } }
 /* El aviso ocupa el hueco libre junto al 1 VS 1: no empuja la sala hacia abajo. */
 .wr-go-note {
   position: absolute;
@@ -375,38 +376,36 @@
   top: var(--pop-y, 120px);
   left: var(--pop-x, 40%);
   z-index: 20;
-  padding: 6px;
-  border: 3px solid var(--wr-gold);
-  border-radius: 14px;
-  background: #fff7e8;
-  box-shadow: 0 6px 14px #0005;
-  transform: translate(-50%, 0);
-}
-.wr-pop::before {
-  content: ''; position: absolute; left: 50%; top: -10px;
-  border: 8px solid transparent; border-bottom-color: var(--wr-gold);
+  display: grid;
+  place-items: center;
+  width: 142px;
+  aspect-ratio: 400 / 220;
+  padding: 15px 11px 5px;
+  background: url("assets/sala/ui/globo-cambiar.png") center / contain no-repeat;
   transform: translateX(-50%);
 }
+
 .wr-pop[hidden] { display: none; }
 #war-room .wr-pop button {
   min-height: 44px;
-  padding: .3rem 1.1rem;
-  border: 2px solid #123f86;
-  border-radius: 10px;
-  background: linear-gradient(#5aa5f6, #1f5fc4);
-  color: #fff;
-  font: 700 1.05rem var(--wr-font);
+  width: 100%;
+  padding: .3rem .6rem;
+  font-size: 1.05rem;
 }
 
 /* --- Mapa --- */
 .wr-map {
   position: relative;
   margin: 0;
-  padding: 4px;
-  border: 3px solid #b9a68c;
-  border-radius: 20px;
-  background: linear-gradient(#f4ebdd, #d9c9b1);
-  box-shadow: inset 0 3px 0 #fff, inset 0 -4px 0 #0002, 0 4px 8px #6b3a2240;
+  padding: 7px;
+}
+.wr-map::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-image: url("assets/sala/ui/marco-mapa.png") 60 / 20px stretch;
+  pointer-events: none;
 }
 .wr-map-art {
   display: block;
@@ -415,60 +414,59 @@
   object-fit: cover;
   object-position: 50% 14%;
   border-radius: 13px;
-  box-shadow: inset 0 0 0 2px #0002;
 }
-.wr-map-flag { position: absolute; top: -6px; z-index: 2; width: clamp(24px, 7vw, 32px); height: auto; filter: drop-shadow(0 2px 1px #0006); }
+.wr-map-flag { position: absolute; top: 3px; z-index: 2; width: clamp(24px, 7vw, 32px); height: auto; }
 .wr-map-flag.left { left: 14px; }
 .wr-map-flag.right { right: 14px; }
 .wr-map figcaption {
-  position: absolute; left: 50%; bottom: -12px;
-  padding: 3px 18px;
-  border: 3px solid var(--wr-gold);
-  border-radius: 99px;
-  background: linear-gradient(#3a7be0, #1b4ea6);
+  position: absolute; left: 50%; bottom: -12px; z-index: 2;
+  padding: 6px 21px;
+  border-image: url("assets/sala/ui/cinta-mapa.png") 50 60 fill / 16.67px 20px stretch;
   color: #fff;
   font-size: clamp(.95rem, 4.3vw, 1.15rem);
   white-space: nowrap;
   text-shadow: var(--wr-text-stroke);
   transform: translateX(-50%);
-  box-shadow: 0 3px 0 #123f86;
 }
 
 /* --- Modos de juego --- */
 .wr-modes {
   position: relative;
+  isolation: isolate;
   min-width: 0;
-  margin: 10px 0 10px;
+  margin: 10px 0;
   padding: 4px clamp(44px, 16vw, 78px) 18px;
-  border: 4px solid #3a72d0;
-  border-radius: 22px;
-  background: linear-gradient(155deg, #3f78d830, #0b1f4c70), #23488f url("assets/ui/floral/textura-azul.webp") center / cover;
-  box-shadow: inset 0 3px 0 #ffffff40, inset 0 -5px 0 #0003, 0 5px 10px #1b2f5a40;
+  border: 4px solid transparent;
+}
+.wr-modes::before {
+  content: "";
+  position: absolute;
+  inset: -16px -4px -4px;
+  z-index: -1;
+  border-image: url("assets/sala/ui/panel-modos.png") 140 fill / 46.67px stretch;
+  pointer-events: none;
 }
 .wr-modes legend {
-  display: flex; align-items: center; gap: 6px;
+  display: flex; align-items: center; gap: 4px;
   margin-inline: auto;
-  padding: 2px 14px;
-  border-radius: 99px;
-  background: #23488f;
+  padding: 2px 9px;
+  border-image: url("assets/sala/ui/titulo-panel.png") 55 60 fill / 18.33px 20px stretch;
   color: #fff;
   font-size: clamp(1.15rem, 5.4vw, 1.5rem);
   text-shadow: 0 2px 0 #0b2147, 1px 1px 0 #0b2147;
 }
-.wr-ray { width: 14px; height: 12px; background: repeating-linear-gradient(170deg, var(--wr-gold) 0 3px, transparent 3px 5px); }
-.wr-corner { position: absolute; width: clamp(28px, 9vw, 40px); height: auto; pointer-events: none; }
-.wr-corner.tl { top: 4px; left: 4px; }
-.wr-corner.tr { top: 4px; right: 4px; transform: scaleX(-1); }
-.wr-corner.bl { bottom: 12px; left: 4px; transform: scaleY(-1); }
-.wr-corner.br { bottom: 12px; right: 4px; transform: scale(-1); }
+.wr-ray {
+  width: 24px; height: 21px;
+  background: url("assets/sala/ui/rayos-titulo.png") center / contain no-repeat;
+}
+.wr-ray:last-child { transform: scaleX(-1); }
+
 .wr-peaks {
   position: absolute; top: 50%;
-  width: clamp(34px, 11vw, 56px); aspect-ratio: 1.4;
-  background:
-    linear-gradient(135deg, #fff 0 22%, transparent 22%) 0 0 / 0 0,
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 70 50'%3E%3Cpath d='M2 48 L20 22 L28 30 L40 6 L68 48 Z' fill='%23123a7a'/%3E%3Cpath d='M8 48 L22 26 L30 34 L40 12 L62 48 Z' fill='%236ab8f0'/%3E%3Cpath d='M34 22 L40 12 L46 22 L42 20 L40 24 L37 20 Z M18 30 L22 26 L26 30 L22 29 Z' fill='%23fff'/%3E%3C/svg%3E") center / contain no-repeat;
+  width: clamp(34px, 11vw, 56px); aspect-ratio: 300 / 210;
+  background: url("assets/sala/ui/montanas-panel.png") center / contain no-repeat;
   transform: translateY(-50%);
-  filter: drop-shadow(0 2px 0 #0b2147);
+  pointer-events: none;
 }
 .wr-peaks.left { left: 6px; }
 .wr-peaks.right { right: 6px; }
@@ -477,52 +475,46 @@
   position: relative;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   min-height: 38px;
   padding: 3px 10px 3px 6px;
-  border: 2px solid #0e2a5c;
-  border-radius: 99px;
-  background: linear-gradient(#193f82, #12306a);
+  border: 2px solid transparent;
+  border-image: url("assets/sala/ui/fila-modo.png") 55 fill / 18.33px stretch;
   color: var(--wr-gold);
   font-size: clamp(.92rem, 4vw, 1.08rem);
   line-height: 1.05;
-  box-shadow: inset 0 2px 3px #0006;
   cursor: pointer;
 }
 .wr-mode input { position: absolute; opacity: 0; pointer-events: none; }
 .wr-mode:has(input:checked) {
-  border-color: var(--wr-gold);
-  background: linear-gradient(#2f6fd6, #1b4ea6);
+  border-image-source: url("assets/sala/ui/fila-modo-elegida.png");
   color: #fff;
-  box-shadow: 0 0 0 2px #ffd25a70, 0 0 12px #ffd25a90, inset 0 2px 2px #fff4;
 }
 .wr-mode:has(input:checked)::after {
-  content: '';
+  content: "";
+  flex: none;
   margin-left: auto;
   width: 20px; height: 20px;
-  border-radius: 50%;
-  background: #3fb43a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10 L9 14 L15 6' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 100%;
-  box-shadow: 0 0 0 2px #fff;
+  background: url("assets/sala/ui/marca-elegido.png") center / contain no-repeat;
+  pointer-events: none;
 }
 .wr-mode:has(input:focus-visible) { outline: 3px solid #fff; outline-offset: 2px; }
 .wr-mode:has(input:disabled) { cursor: not-allowed; }
 .wr-modes[data-locked="true"] .wr-mode:not(:has(input:checked)) { opacity: .62; }
 .wr-mode-icon { flex: none; width: 30px; height: 30px; background: center / contain no-repeat; filter: drop-shadow(0 1px 0 #0006); }
-.wr-mode[data-mode="classic"] .wr-mode-icon { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cg stroke-linecap='round'%3E%3Cpath d='M7 7 L23 23 M25 7 L9 23' stroke='%23e6e2d8' stroke-width='4'/%3E%3Cpath d='M5 21 L11 27 M27 21 L21 27' stroke='%23d08a1a' stroke-width='4'/%3E%3C/g%3E%3C/svg%3E"); }
-.wr-mode[data-mode="no-specials"] .wr-mode-icon { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M15 4 C20 10 24 13 22 20 A7 7 0 0 1 8 20 C7 15 11 13 12 9 C14 12 15 12 15 4 Z' fill='%23ff8a1e' stroke='%23b8320c' stroke-width='1.5'/%3E%3Cpath d='M15 15 C17 18 18 20 16.5 23 A3 3 0 0 1 12 22 C12 19 14 18 15 15 Z' fill='%23ffd34a'/%3E%3Cpath d='M17 17 L29 29 M29 17 L17 29' stroke='%23fff' stroke-width='6' stroke-linecap='round'/%3E%3Cpath d='M17 17 L29 29 M29 17 L17 29' stroke='%23e0302a' stroke-width='3.6' stroke-linecap='round'/%3E%3C/svg%3E"); }
-.wr-mode[data-mode="no-time"] .wr-mode-icon { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M6 3 H20 M6 27 H20' stroke='%23c98a2a' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M8 4 C8 11 13 13 13 15 C13 17 8 19 8 26 H18 C18 19 13 17 13 15 C13 13 18 11 18 4 Z' fill='%23dff1ff' stroke='%236a90b8' stroke-width='1.4'/%3E%3Cpath d='M10 25 C10 21 13 19 13 19 C13 19 16 21 16 25 Z M10.5 8 H15.5 L13 12 Z' fill='%23f2c14e'/%3E%3Cpath d='M18 17 L29 28 M29 17 L18 28' stroke='%23fff' stroke-width='6' stroke-linecap='round'/%3E%3Cpath d='M18 17 L29 28 M29 17 L18 28' stroke='%23e0302a' stroke-width='3.6' stroke-linecap='round'/%3E%3C/svg%3E"); }
-.wr-mode[data-mode="sudden-death"] .wr-mode-icon { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='13' y='2' width='6' height='4' rx='1.5' fill='%23c98a2a'/%3E%3Ccircle cx='16' cy='18' r='12' fill='%23f2a43a' stroke='%23a85a10' stroke-width='1.6'/%3E%3Ccircle cx='16' cy='18' r='9' fill='%23fff7e3'/%3E%3Cpath d='M16 18 V11 M16 18 L21 20' stroke='%23382010' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E"); }
+.wr-mode[data-mode="classic"] .wr-mode-icon { background-image: url("assets/sala/ui/icono-modo-clasico.png"); }
+.wr-mode[data-mode="no-specials"] .wr-mode-icon { background-image: url("assets/sala/ui/icono-modo-no-especiales.png"); }
+.wr-mode[data-mode="no-time"] .wr-mode-icon { background-image: url("assets/sala/ui/icono-modo-no-tiempo.png"); }
+.wr-mode[data-mode="sudden-death"] .wr-mode-icon { background-image: url("assets/sala/ui/icono-modo-muerte-subita.png"); }
 .wr-mode-note { margin: 6px 22px 0; color: #dfeaff; font-size: clamp(.78rem, 3.3vw, .88rem); font-weight: 500; line-height: 1.2; text-align: center; }
 .wr-band { position: absolute; left: 50%; bottom: -14px; width: min(74%, 22rem); height: auto; transform: translateX(-50%); filter: drop-shadow(0 2px 2px #0004); }
 
 /* --- Acciones --- */
-.wr-actions { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+.wr-actions { display: grid; grid-template-columns: 1.16fr 1fr 1fr; gap: 8px; }
 #war-room .wr-actions .wr-btn { min-width: 0; padding-inline: .4rem; font-size: clamp(.92rem, 4vw, 1.12rem); }
+#war-room #wr-change { padding-inline: 3px; gap: 4px; }
 .wr-btn-icon { flex: none; width: 30px; height: 30px; }
-.wr-btn-icon.swap {
-  border-radius: 50%;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='12' r='5.5' fill='%23ffe3c2' stroke='%237a4a20' stroke-width='1.4'/%3E%3Cpath d='M6 28 C7 20 25 20 26 28 Z' fill='%23ffe3c2' stroke='%237a4a20' stroke-width='1.4'/%3E%3Cpath d='M4 9 A12 12 0 0 1 12 3 L10 1 M28 23 A12 12 0 0 1 20 29 L22 31' fill='none' stroke='%23ffd25a' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
-}
+.wr-btn-icon.swap { width: 26px; height: 26px; background: url("assets/sala/ui/icono-cambiar-personaje.png") center / contain no-repeat; }
 .wr-btn-icon.power { display: grid; place-items: center; border: 2px solid #ffd25a; border-radius: 50%; background: #2a1846; }
 .wr-btn-icon.power img { width: 90%; height: 90%; object-fit: contain; }
 #war-room #wr-special[data-banned="true"] .wr-btn-icon.power { position: relative; }
@@ -540,31 +532,26 @@
   flex: 1 1 0;
   min-height: 98px;
   max-height: 210px;
-  padding: 7px 8px 8px 48px;
-  border: 3px solid #b9a68c;
-  border-radius: 20px;
-  background: linear-gradient(#f4ebdd, #d9c9b1);
-  box-shadow: inset 0 3px 0 #fff, 0 4px 8px #6b3a2240;
+  padding: 7px 8px 8px;
+  border: 3px solid transparent;
+  border-image: url("assets/sala/ui/marco-chat.png") 60 / 20px stretch;
 }
 .wr-chat-bubble {
-  position: absolute; top: 10px; left: 8px;
-  width: 34px; height: 28px;
-  border-radius: 12px;
-  background: radial-gradient(circle at 30% 50%, #fff 0 2.5px, transparent 3px), radial-gradient(circle at 50% 50%, #fff 0 2.5px, transparent 3px),
-    radial-gradient(circle at 70% 50%, #fff 0 2.5px, transparent 3px), linear-gradient(#4f9cf3, #1f5fc4);
-  box-shadow: 0 2px 0 #123f86;
+  position: absolute; top: 15px; left: 15px;
+  width: 31px; height: 28px;
+  background: url("assets/sala/ui/icono-chat.png") center / contain no-repeat;
+  pointer-events: none;
 }
 .wr-chat-log {
   flex: 1 1 auto;
   min-height: 40px;
   margin: 0;
-  padding: 6px 10px;
+  padding: 6px 10px 6px 40px;
+  overflow-wrap: anywhere;
   overflow-y: auto;
   overscroll-behavior: contain;
   list-style: none;
-  border-radius: 12px;
-  background: #1c3566;
-  box-shadow: inset 0 3px 4px #0007;
+  border-image: url("assets/sala/ui/panel-chat.png") 45 fill / 15px stretch;
   color: #fff;
   font-size: clamp(.85rem, 3.7vw, .95rem);
   font-weight: 500;
@@ -577,28 +564,16 @@
 .wr-chat-form[hidden] { display: none; }
 #war-room .wr-chat-form input {
   flex: 1; min-width: 0; min-height: 44px;
-  padding: 0 12px;
-  border: 2px solid #0e2a5c;
-  border-radius: 99px;
-  background: #24447e;
+  padding: 0 15px;
+  border: 2px solid transparent;
+  border-image: url("assets/sala/ui/campo-mensaje.png") 60 fill / 20px stretch;
+  background: none;
   color: #fff;
   font: 500 1rem var(--wr-font);
 }
 #war-room .wr-chat-form input::placeholder { color: #b8c8ea; font-style: italic; }
-#war-room .wr-send {
-  display: inline-flex; align-items: center; gap: 4px;
-  min-height: 44px; padding: 0 14px;
-  border: 2px solid #123f86;
-  border-radius: 99px;
-  background: linear-gradient(#5aa5f6, #1f5fc4);
-  color: #fff;
-  font: 700 .95rem var(--wr-font);
-  box-shadow: 0 3px 0 #123f86;
-}
-.wr-send span {
-  width: 20px; height: 20px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2 11 L22 3 L15 21 L11 13 Z' fill='white' stroke='%23123f86' stroke-width='1.4' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
-}
+#war-room .wr-send { width: 52px; min-height: 44px; padding: 0; }
+.wr-send span { width: 25px; height: 25px; background: url("assets/sala/ui/icono-enviar.png") center / contain no-repeat; }
 
 /* --- Barra inferior: próximo grado y salida --- */
 .wr-rankbar {
@@ -608,11 +583,9 @@
   align-items: center;
   gap: 8px;
   margin-top: auto;
-  padding: 2px 12px;
-  border: 3px solid #f0b43a;
-  border-radius: 18px;
-  background: radial-gradient(120% 80% at 50% 0, #ffffff25, transparent 60%), linear-gradient(#a52a36, #6d1426);
-  box-shadow: inset 0 -4px 0 #0003, 0 4px 8px #5b1a1a50;
+  padding: 2px 19px;
+  border: 3px solid transparent;
+  border-image: url("assets/sala/ui/barra-grado.png") 70 fill / 23.33px stretch;
 }
 .wr-next { display: grid; line-height: 1.1; }
 .wr-next small { font-size: clamp(.78rem, 3.3vw, .9rem); color: #fff; }
@@ -620,15 +593,11 @@
 #war-room .wr-exit {
   width: 44px; height: 44px; min-height: 0;
   padding: 0;
-  border: 3px solid var(--wr-gold);
-  border-radius: 12px 12px 50% 50% / 12px 12px 40% 40%;
-  background: linear-gradient(#3a7be0, #173a73);
-  box-shadow: 0 3px 0 #0b2147;
+  border: 0;
+  background: url("assets/sala/ui/boton-salir.png") center / contain no-repeat;
+  box-shadow: none;
 }
-.wr-exit span {
-  display: block; width: 26px; height: 26px; margin: auto;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M10 5 L3 12 L10 19 M4 12 H15 A5 5 0 0 1 15 22' fill='none' stroke='%23ffd25a' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
-}
+
 .wr-remaining { display: grid; gap: 3px; }
 .wr-remaining small { color: #fff; font-size: clamp(.8rem, 3.4vw, .92rem); text-align: center; }
 .wr-remaining small b { color: var(--wr-gold); }
@@ -674,20 +643,21 @@
   .wr-plate { width: min(53%, 15rem); }
   .wr-hero-art { --visible: calc(var(--hero-h) * 1.15 + var(--pop)); }
   .wr-rank { letter-spacing: -.01em; }
+  .wr-mode { gap: 5px; padding-inline: 6px; }
+  .wr-mode-icon { width: 26px; height: 26px; }
 }
 
 /* --- Selectores emergentes --- */
 #war-room .wr-dialog {
   width: min(92vw, 26rem);
   max-height: 86dvh;
-  padding: 14px;
+  padding: 17px;
   overflow: auto;
-  border: 4px solid #3a72d0;
-  border-radius: 22px;
-  background: linear-gradient(#2a58ad, #173a73);
+  border: 4px solid transparent;
+  border-image: url("assets/sala/ui/ventana.png") 130 fill / 43.33px stretch;
+  background: none;
   color: #fff;
   font-family: var(--wr-font);
-  box-shadow: 0 12px 30px #0008;
 }
 .wr-dialog::backdrop { background: #1b2540a8; }
 .wr-dialog h4 { margin: 0 0 10px; font-size: 1.35rem; text-align: center; text-shadow: 0 2px 0 #0b2147; }
@@ -697,24 +667,33 @@
 .wr-faction-tabs { display: flex; gap: 6px; justify-content: center; margin-bottom: 10px; }
 #war-room .wr-faction-tabs button {
   display: inline-flex; align-items: center; gap: 4px;
-  min-height: 44px; padding: .2rem .75rem;
-  border: 2px solid #0e2a5c; border-radius: 99px;
-  background: #12306a; color: #fff; font: 600 .98rem var(--wr-font);
+  min-height: 44px; padding: .2rem clamp(4px, 2vw, 12px);
+  border: 2px solid transparent;
+  border-image: url("assets/sala/ui/pestana.png") 60 fill / 20px stretch;
+  background: none; color: #fff; font: 600 clamp(.8rem, 3.6vw, .98rem) var(--wr-font);
 }
 #war-room .wr-faction-tabs button[hidden] { display: none; }
 .wr-faction-tabs img { width: 18px; height: auto; }
-#war-room .wr-faction-tabs [aria-pressed="true"] { border-color: var(--wr-gold); background: #2f6fd6; box-shadow: 0 0 0 2px #ffd25a80; }
-#war-room .wr-faction-tabs [data-faction="R"][aria-pressed="true"] { background: #c4392a; }
+#war-room .wr-faction-tabs [aria-pressed="true"] { border-image-source: url("assets/sala/ui/pestana-activa.png"); }
+
 .wr-pick-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
 .wr-pick-grid.powers { grid-template-columns: 1fr; }
 #war-room .wr-pick {
+  position: relative;
   display: grid; justify-items: center; gap: 2px;
-  min-height: 0; padding: 6px 4px;
-  border: 2px solid #0e2a5c; border-radius: 14px;
-  background: #12306a; color: #fff; font: 600 .9rem var(--wr-font);
+  min-height: 0; min-width: 0; padding: 6px 4px;
+  border: 2px solid transparent;
+  border-image: url("assets/sala/ui/tarjeta-personaje-idealista.png") 40 fill / 13.33px stretch;
+  background: none; color: #fff; font: 600 .9rem var(--wr-font);
 }
-#war-room .wr-pick[data-side="R"] { background: #6d1d1a; }
-#war-room .wr-pick[aria-pressed="true"] { border-color: var(--wr-gold); box-shadow: 0 0 0 3px #ffd25a90; }
+#war-room .wr-pick[data-side="R"] { border-image-source: url("assets/sala/ui/tarjeta-personaje-realista.png"); }
+#war-room .wr-pick[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-image: url("assets/sala/ui/tarjeta-personaje-elegida.png") 40 / 13.33px stretch;
+  pointer-events: none;
+}
 .wr-pick img { display: block; width: auto; height: clamp(72px, 11dvh, 90px); max-width: 100%; aspect-ratio: 2 / 3; object-fit: contain; }
 #war-room .wr-pick.power { grid-template-columns: 64px 1fr; justify-items: start; align-items: center; gap: 10px; padding: 8px 12px; text-align: left; }
 .wr-banner { display: grid; place-items: center; width: 64px; height: 64px; border: 2px solid var(--wr-gold); border-radius: 12px; background: radial-gradient(#fff3, #0003), #2a1846; }
@@ -730,10 +709,9 @@
 /* Pantallas bajas: los cuatro modos en dos columnas para que la sala quepa sin desplazamiento. */
 @media (max-height: 920px) {
   .wr-modes { padding-inline: 10px; }
-  .wr-peaks { display: none; }
+  .wr-peaks { width: 17px; }
   .wr-mode-list { grid-template-columns: 1fr 1fr; margin-inline: 14px; }
-  .wr-corner { width: 26px; }
-  .wr-mode { min-height: 44px; border-radius: 16px; font-size: clamp(.85rem, 3.6vw, 1rem); }
+  .wr-mode { min-height: 44px; font-size: clamp(.85rem, 3.6vw, 1rem); }
   .wr-mode:has(input:checked)::after { position: absolute; top: -6px; right: -4px; width: 18px; height: 18px; }
   .wr-mode-note { margin-top: 4px; }
 }
@@ -747,17 +725,19 @@
 @media (min-width: 700px) {
   #war-room { padding-top: 16px; }
 }
+@media (min-width: 700px) and (max-height: 800px) {
+  #war-room { gap: 5px; padding-top: 10px; }
+}
 #war-room .wr-go small { display: block; margin-top: 2px; font-size: .8rem; -webkit-text-stroke: 0; text-shadow: 0 1px 0 #7a1a0b; }
 
 /* Laureles dorados en la barra de grado, como en el diseño. */
 .wr-rankbar::before, .wr-rankbar::after {
   content: '';
   position: absolute; top: 50%;
-  width: 26px; height: 52px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 52'%3E%3Cpath d='M20 50 C8 40 4 26 10 4' fill='none' stroke='%23c98a1a' stroke-width='2.4' stroke-linecap='round'/%3E%3Cg fill='%23ffd25a' stroke='%23a96a0c' stroke-width='1'%3E%3Cellipse cx='15' cy='43' rx='3.4' ry='6.4' transform='rotate(-50 15 43)'/%3E%3Cellipse cx='9' cy='34' rx='3.4' ry='6.4' transform='rotate(-30 9 34)'/%3E%3Cellipse cx='6' cy='24' rx='3.2' ry='6' transform='rotate(-12 6 24)'/%3E%3Cellipse cx='7' cy='14' rx='3' ry='5.6' transform='rotate(10 7 14)'/%3E%3Cellipse cx='16' cy='36' rx='3' ry='5.6' transform='rotate(40 16 36)'/%3E%3Cellipse cx='14' cy='25' rx='3' ry='5.4' transform='rotate(30 14 25)'/%3E%3Cellipse cx='13' cy='15' rx='2.8' ry='5' transform='rotate(25 13 15)'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
-  filter: drop-shadow(0 2px 0 #5b1a1a);
+  width: 24px; height: 47px;
+  background: url("assets/sala/ui/laurel.png") center / contain no-repeat;
   transform: translateY(-50%);
   pointer-events: none;
 }
-.wr-rankbar::before { left: -12px; }
-.wr-rankbar::after { right: -12px; transform: translateY(-50%) scaleX(-1); }
+.wr-rankbar::before { left: -6px; }
+.wr-rankbar::after { right: -6px; transform: translateY(-50%) scaleX(-1); }
