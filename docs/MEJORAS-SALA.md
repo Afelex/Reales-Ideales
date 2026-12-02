@@ -14,6 +14,8 @@ Está escrito para que un asistente de chat (ChatGPT) pueda leerlo y ayudar **si
 - Reglas del proyecto para asistentes: https://raw.githubusercontent.com/Afelex/Reales-Ideales/main/CLAUDE.md
 - Reglamento y guía: https://raw.githubusercontent.com/Afelex/Reales-Ideales/main/README.md
 
+- **Encargo de piezas de interfaz en PNG** (marcos, botones, placas, paneles, iconos): https://raw.githubusercontent.com/Afelex/Reales-Ideales/main/docs/ELEMENTOS-UI-PNG.md
+
 Para leer cualquier archivo del código, usa la forma `https://raw.githubusercontent.com/Afelex/Reales-Ideales/main/<ruta>` (por ejemplo `.../main/sala.css`).
 
 ---
