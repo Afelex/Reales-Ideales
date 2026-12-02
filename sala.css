@@ -60,6 +60,7 @@
 .wr-duel { position: relative; display: grid; gap: clamp(2px, .8dvh, 8px); }
 .wr-seat {
   --hero-h: var(--wr-hero-h, clamp(72px, 9.9dvh, 150px));
+  --pop: var(--wr-pop, 0px);
   --edge: #2f6fd6; --edge-dark: #173a73;
   position: relative;
   display: grid;
@@ -83,13 +84,13 @@
   align-items: center;
   gap: 6px;
   position: relative;
-  width: min(52%, 15rem);
+  width: min(50%, 15rem);
   margin-bottom: -20px;
-  padding: 4px 12px 4px 4px;
-  border: 3px solid #e6a64a;
-  border-radius: 14px;
-  background: radial-gradient(130% 80% at 30% 0, #ffffff40, transparent 60%), linear-gradient(#f2a065, #c4603a);
-  box-shadow: inset 0 -3px 0 #0002, 0 3px 6px #6a2a1440;
+  padding: 5px 9px 5px 5px;
+  /* Pieza de plastilina en 9 partes (UI-07): esquinas de 50 px a 3× = 16,7 px. */
+  border: 1px solid transparent;
+  border-image: url("assets/sala/ui/placa-jugador.webp") 50 fill / 16px stretch;
+  filter: drop-shadow(0 3px 4px #6a2a1440);
 }
 .wr-seat[data-who="rival"] .wr-plate { justify-self: end; }
 .wr-insignia { flex: none; width: clamp(36px, 10vw, 44px); aspect-ratio: 1; filter: drop-shadow(0 2px 1px #0005); }
@@ -103,10 +104,9 @@
 .wr-badge { position: relative; flex: none; display: grid; justify-items: center; }
 .wr-level {
   margin-top: -9px;
-  padding: 0 5px;
-  border: 2px solid #f6c64a;
-  border-radius: 99px;
-  background: #173a73;
+  padding: 1px 7px;
+  border: 1px solid transparent;
+  border-image: url("assets/sala/ui/sello-nivel.webp") 28 fill / 9px stretch;
   color: var(--wr-gold);
   font-size: 12px;
   line-height: 14px;
@@ -130,16 +130,15 @@
   display: block;
   height: 14px;
   overflow: hidden;
-  border: 2px solid #6e3a17;
-  border-radius: 99px;
-  background: #4b2a19;
-  box-shadow: inset 0 2px 2px #0006;
+  border: 1px solid transparent;
+  border-image: url("assets/sala/ui/xp-carril.webp") 26 fill / 7px stretch;
 }
 .wr-xpbar[hidden] { display: none; }
+.wr-xpbar > i[hidden] { display: none; }
 .wr-xpbar > i {
-  position: absolute; inset: 0 auto 0 0;
-  border-radius: inherit;
-  background: linear-gradient(#fff3a4, #ffc727 55%, #e58f10);
+  position: absolute; inset: 1px auto 1px 1px;
+  min-width: 12px;
+  border-image: url("assets/sala/ui/xp-relleno.webp") 20 fill / 6px stretch;
   transition: width .8s cubic-bezier(.2, .8, .2, 1);
 }
 .wr-xpbar > small {
@@ -158,7 +157,11 @@
 #war-room .wr-hero {
   grid-area: hero;
   position: relative;
+  justify-self: center;
+  /* El marco es una pieza fija 3:1: el panel conserva esa proporción para no deformar las puntas. */
+  width: min(100%, calc(var(--hero-h) * 3));
   height: var(--hero-h);
+  margin-top: var(--pop);
   min-height: 0;
   padding: 0;
   border: 0;
@@ -169,17 +172,22 @@
   filter: drop-shadow(0 5px 6px #5b2c1a55);
 }
 #war-room .wr-hero:disabled { cursor: default; opacity: 1; }
-.wr-hero::before, .wr-hero-scene {
+.wr-hero::after {
   content: '';
   position: absolute;
-  clip-path: polygon(7% 0, 93% 0, 100% 50%, 93% 100%, 7% 100%, 0 50%);
-}
-.wr-hero::before {
   inset: 0;
-  background: linear-gradient(#ffffff70, transparent 40%), linear-gradient(var(--edge), var(--edge-dark));
+  z-index: 2;
+  background: url("assets/sala/ui/marco-personaje-idealista.webp") center / 100% 100% no-repeat;
+  pointer-events: none;
 }
+.wr-seat[data-side="R"] .wr-hero::after { background-image: url("assets/sala/ui/marco-personaje-realista.webp"); }
+.wr-seat[data-side="none"] .wr-hero::after { background-image: url("assets/sala/ui/marco-personaje-vacio.webp"); }
+.wr-seat[data-who="rival"] .wr-hero::after { transform: scaleX(-1); }
+/* La escena queda bajo el borde del marco: su abertura tiene las puntas al 12,5 % de cada lado. */
 .wr-hero-scene {
-  inset: 6px 7px;
+  position: absolute;
+  inset: 6% 2.5%;
+  clip-path: polygon(11% 0, 89% 0, 100% 50%, 89% 100%, 11% 100%, 0 50%);
   background:
     radial-gradient(18% 30% at 22% 30%, #e8f6ff, transparent 70%),
     radial-gradient(16% 28% at 80% 24%, #d8efff, transparent 70%),
@@ -196,10 +204,19 @@
 .wr-seat[data-side="none"] .wr-hero-scene { background: radial-gradient(80% 90% at 50% 30%, #d9b98a, #8b6a3c 80%); }
 .wr-hero-art {
   position: absolute;
-  left: 77%;
-  bottom: 4px;
-  z-index: 1;
-  height: calc(var(--hero-h) * 1.26);
+  /* Encuadre del diseño: personaje grande de cintura para arriba, que sobresale por encima del marco
+     y queda cortado en el borde inferior de su abertura (el ribete inferior mide el 11,5 % del panel).
+     Lienzos 640×960: la figura ocupa el 86 % del alto con un 7 % de margen arriba y abajo;
+     de la cabeza a la cintura se muestra el 60 % de la figura. */
+  --visible: calc(var(--hero-h) * 1.25 + var(--pop));
+  --figure-h: calc(var(--visible) / .6);
+  --art-h: calc(var(--figure-h) / .86);
+  --hidden: calc(var(--figure-h) * .4 + var(--art-h) * .07);
+  left: 79%;
+  bottom: calc(var(--hero-h) * .115 - var(--hidden));
+  z-index: 3;
+  height: var(--art-h);
+  clip-path: inset(0 0 var(--hidden) 0);
   width: auto;
   max-width: none;
   transform: translateX(-50%);
@@ -216,26 +233,26 @@
 .wr-hero-art[hidden] { display: none; }
 #war-room .wr-hero:not(:disabled):hover .wr-hero-art { transform: translateX(-50%) scale(1.03); }
 .wr-hero-flag {
-  position: absolute; top: 10px; left: 9%;
-  z-index: 2;
+  position: absolute; top: 12%; left: 10%;
+  z-index: 4;
   width: clamp(22px, 6.5vw, 30px); height: auto;
   filter: drop-shadow(0 2px 1px #0006);
 }
-.wr-seat[data-who="rival"] .wr-hero-flag { left: auto; right: 9%; }
-.wr-seat[data-who="rival"] .wr-hero-art[data-full="true"] { left: 23%; }
+.wr-seat[data-who="rival"] .wr-hero-flag { left: auto; right: 10%; }
+.wr-seat[data-who="rival"] .wr-hero-art[data-full="true"] { left: 21%; }
 .wr-hero-flag[hidden], .wr-hero-power[hidden] { display: none; }
 .wr-hero-power {
-  position: absolute; left: 9%; bottom: 8px; z-index: 2;
+  position: absolute; left: 10%; bottom: 12%; z-index: 4;
   display: grid; place-items: center;
   width: clamp(34px, 10vw, 44px); aspect-ratio: 1;
   border: 2px solid var(--wr-gold); border-radius: 50%;
   background: radial-gradient(#fff6, #0004), #2a1846;
   box-shadow: 0 2px 4px #0006;
 }
-.wr-seat[data-who="rival"] .wr-hero-power { left: auto; right: 9%; }
+.wr-seat[data-who="rival"] .wr-hero-power { left: auto; right: 10%; }
 .wr-hero-power img { width: 86%; height: 86%; object-fit: contain; }
 .wr-hero-caption {
-  position: absolute; left: 50%; bottom: -2px; z-index: 2;
+  position: absolute; left: 50%; bottom: -2px; z-index: 5;
   max-width: 76%;
   padding: 1px 10px;
   overflow: hidden;
@@ -256,17 +273,27 @@
   position: relative;
   display: grid;
   place-items: center;
-  align-self: stretch;
+  align-self: end;
+  align-content: end;
+  height: var(--hero-h);
   min-height: 0;
-  padding: 4px 10px;
-  clip-path: polygon(0 0, 78% 0, 100% 50%, 78% 100%, 0 100%, 12% 50%);
-  background: radial-gradient(90% 60% at 40% 10%, #ffffff60, transparent 60%), linear-gradient(var(--st-a), var(--st-b));
-  filter: drop-shadow(0 3px 0 var(--st-edge));
+  padding: 0 14% 15% 6%;
+  isolation: isolate;
+  filter: drop-shadow(0 3px 3px #5b2c1a40);
 }
-.wr-seat[data-who="rival"] .wr-state { clip-path: polygon(22% 0, 100% 0, 88% 50%, 100% 100%, 22% 100%, 0 50%); }
-.wr-seat[data-ready="true"] .wr-state { --st-a: #a6ec6f; --st-b: #3fb43a; --st-edge: #1f6d1f; }
-.wr-seat:is([data-empty="true"], [data-offline="true"]) .wr-state { --st-a: #d8d1c6; --st-b: #a3998c; --st-edge: #6c6359; }
-.wr-chevrons { display: flex; gap: 2px; }
+/* Pieza de plastilina con los galones incluidos; el texto se escribe en la mitad inferior. */
+.wr-state::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url("assets/sala/ui/estado-preparando.webp") center / contain no-repeat;
+}
+.wr-seat[data-who="rival"] .wr-state { padding: 0 6% 15% 14%; }
+.wr-seat[data-who="rival"] .wr-state::before { transform: scaleX(-1); }
+.wr-seat[data-ready="true"] .wr-state::before { background-image: url("assets/sala/ui/estado-listo.webp"); }
+.wr-seat:is([data-empty="true"], [data-offline="true"]) .wr-state::before { background-image: url("assets/sala/ui/estado-vacio.webp"); }
+.wr-chevrons { display: none; }
 .wr-chevrons i {
   width: clamp(16px, 5vw, 24px); aspect-ratio: .7;
   background: #fff3d6;
@@ -298,26 +325,9 @@
   pointer-events: none;
 }
 .wr-center > * { pointer-events: auto; }
-.wr-vs { position: relative; display: flex; align-items: center; gap: 6px; font: 700 clamp(1.8rem, 9vw, 2.7rem)/1 var(--wr-font); }
-.wr-vs::before, .wr-vs::after {
-  content: '';
-  position: absolute; top: 50%;
-  width: 26px; height: 30px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 30'%3E%3Cg stroke='%23ffd25a' stroke-width='4' stroke-linecap='round'%3E%3Cpath d='M22 4 L10 9 M24 15 H8 M22 26 L10 21'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
-  filter: drop-shadow(0 2px 0 #8a4b06);
-  transform: translateY(-50%);
-}
-.wr-vs::before { right: 100%; margin-right: 6px; }
-.wr-vs::after { left: 100%; margin-left: 6px; transform: translateY(-50%) scaleX(-1); }
+.wr-vs { position: relative; display: flex; align-items: center; }
+.wr-vs img { display: block; width: auto; height: clamp(42px, 5.6dvh, 60px); filter: drop-shadow(0 3px 3px #0b214740); }
 .wr-vs[hidden] { display: none; }
-.wr-vs b { color: #fff; -webkit-text-stroke: 3px var(--wr-navy); paint-order: stroke fill; text-shadow: 0 4px 0 #0b2147; }
-.wr-vs i {
-  font-style: normal;
-  background: linear-gradient(#ffe66b, #ff8a1e 55%, #e0402a);
-  -webkit-background-clip: text; background-clip: text; color: transparent;
-  -webkit-text-stroke: 2px #6b1d07;
-  filter: drop-shadow(0 3px 0 #6b1d07);
-}
 #war-room .wr-go {
   min-height: 0;
   height: clamp(44px, 5.6dvh, 60px);
@@ -622,7 +632,8 @@
 .wr-remaining { display: grid; gap: 3px; }
 .wr-remaining small { color: #fff; font-size: clamp(.8rem, 3.4vw, .92rem); text-align: center; }
 .wr-remaining small b { color: var(--wr-gold); }
-.wr-xpbar.big { height: 18px; }
+.wr-xpbar.big { height: 18px; border-image-width: 9px; }
+.wr-xpbar.big > i { border-image-width: 8px; }
 .wr-xpbar.big > small { line-height: 14px; font-size: 12px; }
 
 /* Código de sala: dentro del panel vacío del rival, sin ocupar alto. */
@@ -658,9 +669,10 @@
 }
 /* En línea el código ocupa la esquina: el bloque de estado propio baja un poco. */
 /* Nombres largos (hasta 20 letras): letra algo menor en vez de cortarlos. */
-.wr-plate-line[data-long="true"] { font-size: 13px; }
+.wr-plate-line[data-long="true"] { font-size: 12px; letter-spacing: -.01em; }
 @media (max-width: 380px) {
-  .wr-plate { width: min(57%, 15rem); }
+  .wr-plate { width: min(53%, 15rem); }
+  .wr-hero-art { --visible: calc(var(--hero-h) * 1.15 + var(--pop)); }
   .wr-rank { letter-spacing: -.01em; }
 }
 

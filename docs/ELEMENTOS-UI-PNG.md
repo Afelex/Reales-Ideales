@@ -18,6 +18,16 @@ En cada pieza se indica qué captura actual («Actual») y qué recorte del dise
 
 ---
 
+## Estado
+
+- **Fase A: entregada e integrada** (UI-01 a UI-10). Las piezas están en `assets/sala/ui/` convertidas a WebP; los PNG originales sumaban 964 KB y los WebP pesan 189 KB.
+  - Resultado: https://raw.githubusercontent.com/Afelex/Reales-Ideales/main/docs/capturas/sala-ia-390x844-fase-a.webp
+  - El personaje se muestra grande, de cintura para arriba, sobresaliendo del marco y cortado en el borde inferior de la abertura, como en el diseño.
+- **Para las fases siguientes:**
+  - Mantener el nivel de los bloques de estado y del emblema «1 VS 1», que son las piezas más logradas.
+  - En los marcos y paneles grandes, buscar un **borde más grueso y redondeado** (un «tubo» de plastilina con brillo, como el marco azul del diseño) en lugar de dos líneas finas. Si una pieza se rehace, conservar exactamente el mismo lienzo y la misma abertura.
+- **Fases B, C y D:** pendientes.
+
 ## 1. Reglas comunes para todas las piezas
 
 1. **Estilo:** plastilina artesanal en 3D suave, como los personajes oficiales: bordes redondeados y gruesos, relieve, brillo cálido arriba y sombra suave abajo, textura de modelado visible. Ornamentos dorados. Inspiración andina (grecas escalonadas, tejidos).

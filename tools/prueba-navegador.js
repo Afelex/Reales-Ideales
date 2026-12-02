@@ -150,7 +150,7 @@ async function main() {
       await page.click('#wr-change');
       await page.click('#wr-character-grid .wr-pick >> nth=4');
       assert.match(await page.textContent('#wr-me .wr-hero-caption'), /Copo · Realistas/);
-      assert.match(await page.getAttribute('#wr-me .wr-hero-art', 'src'), /assets\/sala\/realista-cuy/);
+      assert.match(await page.getAttribute('#wr-me .wr-hero-art', 'src'), /assets\/sala\/personajes\/realista-cuy/);
     });
     await step('Seleccionar un Especial', async () => {
       await page.click('#wr-special');

@@ -43,6 +43,7 @@ window.RealesIdealesSala = function createSala({
     const label = bar.querySelector('small');
     const percent = rank ? rank.progressPercent : 0;
     fill.style.width = percent + '%';
+    fill.hidden = percent === 0;
     bar.setAttribute('aria-valuenow', String(percent));
     label.textContent = !rank ? '' : rank.isMax ? 'Rango máximo'
       : number(rank.xp) + ' / ' + number(rank.nextXp) + ' XP';
@@ -208,13 +209,20 @@ window.RealesIdealesSala = function createSala({
       if (root.hidden) return;
       const shell = root.closest('.online-shell');
       root.style.setProperty('--wr-hero-h', HERO_MIN + 'px');
+      root.style.setProperty('--wr-pop', '0px');
       root.style.minHeight = '0';
       const slack = shell.clientHeight - root.offsetHeight;
       root.style.minHeight = '';
       const cap = Math.min(160, shell.clientHeight * .16);
       // Con poco alto los paneles pueden bajar hasta 60 px antes de que la sala se desplace.
-      const hero = Math.max(60, Math.min(cap, HERO_MIN + Math.floor((slack - 2) / 2)));
-      root.style.setProperty('--wr-hero-h', hero + 'px');
+      const share = Math.max(60, Math.min(cap, HERO_MIN + Math.floor((slack - 2) / 2)));
+      // El marco es 3:1: su alto no puede pasar de un tercio del ancho de su columna.
+      // El alto que sobre se usa para que el personaje sobresalga por encima del marco, como en el diseño.
+      const column = parseFloat(getComputedStyle(seats.me).gridTemplateColumns) || 0;
+      const panel = column ? Math.min(share, Math.floor(column / 3)) : share;
+      const pop = Math.min(share - panel, Math.round(panel * .9));
+      root.style.setProperty('--wr-hero-h', panel + 'px');
+      root.style.setProperty('--wr-pop', pop + 'px');
     });
   }
   window.addEventListener('resize', fit);

@@ -9,8 +9,8 @@ Está escrito para que un asistente de chat (ChatGPT) pueda leerlo y ayudar **si
 - Comparación referencia / implementación actual (412×915): https://raw.githubusercontent.com/Afelex/Reales-Ideales/main/docs/capturas/comparacion-referencia-412x915.webp
 - Retratos actuales de los 16 personajes con sus nombres: https://raw.githubusercontent.com/Afelex/Reales-Ideales/main/docs/referencias/personajes-retratos-actuales.webp
 - Personajes de cuerpo completo ya aprobados (modelo de estilo y encuadre):
-  - Llama idealista (Nube): https://raw.githubusercontent.com/Afelex/Reales-Ideales/main/assets/sala/idealista-llama.webp
-  - Cuy realista (Copo): https://raw.githubusercontent.com/Afelex/Reales-Ideales/main/assets/sala/realista-cuy.webp
+  - Llama idealista (Nube): https://raw.githubusercontent.com/Afelex/Reales-Ideales/main/assets/sala/personajes/idealista-llama.webp
+  - Cuy realista (Copo): https://raw.githubusercontent.com/Afelex/Reales-Ideales/main/assets/sala/personajes/realista-cuy.webp
 - Reglas del proyecto para asistentes: https://raw.githubusercontent.com/Afelex/Reales-Ideales/main/CLAUDE.md
 - Reglamento y guía: https://raw.githubusercontent.com/Afelex/Reales-Ideales/main/README.md
 
