@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap">
-  <link rel="stylesheet" href="sala.css?v=085-ui-fase-a">
+  <link rel="stylesheet" href="sala.css?v=086-ui-plastilina">
   <script defer src="game.js?v=080-modos"></script>
   <script defer src="ai.js?v=080-modos"></script>
   <script defer src="assets/escenario/campo-andino-casillas.js?v=021-escenario27"></script>
@@ -350,7 +350,7 @@
         </article>
           <div class="wr-center">
             <span id="wr-vs" class="wr-vs" aria-hidden="true"><img src="assets/sala/ui/emblema-1vs1.webp" alt="" width="720" height="270"></span>
-            <button id="wr-go" class="wr-go" type="button" hidden>¡¡¡Vamos!!!</button>
+            <button id="wr-go" class="wr-btn wr-go" type="button" hidden>¡¡¡Vamos!!!</button>
             <p id="wr-go-note" class="wr-go-note" role="status" hidden></p>
           </div>
         <article id="wr-rival" class="wr-seat" data-who="rival" data-side="I" data-ready="false" aria-label="Plaza rival">
@@ -377,20 +377,16 @@
         </article>
         </div>
         <div id="wr-hero-pop" class="wr-pop" role="group" aria-label="Personaje" hidden>
-          <button id="wr-pop-change" type="button">Cambiar</button>
+          <button id="wr-pop-change" class="wr-btn tone-blue" type="button">Cambiar</button>
         </div>
         <figure class="wr-map">
-          <img class="wr-map-flag left" src="assets/clay/emblemas/idealista.webp" alt="" width="68" height="94">
+          <img class="wr-map-flag left" src="assets/sala/ui/estandarte-idealista.png" alt="" width="150" height="300">
           <img class="wr-map-art" src="assets/escenario/campo-andino-poster.webp" alt="Montañas del Duelo: tablero andino de 27 casillas" width="720" height="1280" loading="lazy">
-          <img class="wr-map-flag right" src="assets/clay/emblemas/realista.webp" alt="" width="68" height="92">
+          <img class="wr-map-flag right" src="assets/sala/ui/estandarte-realista.png" alt="" width="150" height="300">
           <figcaption>Montañas del Duelo</figcaption>
         </figure>
         <fieldset id="wr-modes" class="wr-modes">
           <legend><span class="wr-ray" aria-hidden="true"></span>Modo de juego<span class="wr-ray" aria-hidden="true"></span></legend>
-          <img class="wr-corner tl" src="assets/sala/esquina-dorada.webp" alt="" width="78" height="66">
-          <img class="wr-corner tr" src="assets/sala/esquina-dorada.webp" alt="" width="78" height="66">
-          <img class="wr-corner bl" src="assets/sala/esquina-dorada.webp" alt="" width="78" height="66">
-          <img class="wr-corner br" src="assets/sala/esquina-dorada.webp" alt="" width="78" height="66">
           <span class="wr-peaks left" aria-hidden="true"></span>
           <span class="wr-peaks right" aria-hidden="true"></span>
           <div class="wr-mode-list">
@@ -413,12 +409,12 @@
           <ul id="wr-chat-log" class="wr-chat-log" aria-live="polite"></ul>
           <form id="wr-chat-form" class="wr-chat-form">
             <input id="wr-chat-input" maxlength="140" placeholder="Escribe un mensaje..." aria-label="Mensaje para la sala" autocomplete="off">
-            <button class="wr-send" type="submit" aria-label="Enviar"><span aria-hidden="true"></span>Enviar</button>
+            <button class="wr-btn tone-blue wr-send" type="submit" aria-label="Enviar" title="Enviar"><span aria-hidden="true"></span></button>
           </form>
         </section>
         <footer class="wr-rankbar">
           <div class="wr-next"><small>Próximo grado:</small><strong id="wr-next-rank"></strong></div>
-          <button id="online-leave" class="wr-exit" type="button" aria-label="Salir de la sala" title="Salir de la sala"><span aria-hidden="true"></span></button>
+          <button id="online-leave" class="wr-exit" type="button" aria-label="Salir de la sala" title="Salir de la sala"></button>
           <div class="wr-remaining"><small id="wr-remaining-text"></small><span id="wr-footer-bar" class="wr-xpbar big"><i></i><small></small></span></div>
         </footer>
         <dialog id="wr-character-dialog" class="wr-dialog" aria-labelledby="wr-character-title">

@@ -2,7 +2,7 @@
 
 const scope = new URL(self.registration.scope);
 const cachePrefix = 'reales-ideales:' + scope.href + ':';
-const cacheName = cachePrefix + 'v13';
+const cacheName = cachePrefix + 'v14';
 const entry = new URL('./', scope).href;
 
 const shell = [
@@ -25,6 +25,17 @@ const offlineFiles = new Set([
   ...art('sala', ['cordon-tejido', 'esquina-dorada', 'fondo-pastel']),
   ...art('sala/ui', ['emblema-1vs1', 'estado-listo', 'estado-preparando', 'estado-vacio', 'marco-personaje-idealista',
     'marco-personaje-realista', 'marco-personaje-vacio', 'placa-jugador', 'sello-nivel', 'xp-carril', 'xp-relleno']),
+  ...art('sala/ui', [
+    'barra-grado', 'boton-amarillo', 'boton-azul', 'boton-morado',
+    'boton-salir', 'boton-vamos', 'boton-verde', 'campo-mensaje',
+    'cinta-mapa', 'estandarte-idealista', 'estandarte-realista', 'fila-modo',
+    'fila-modo-elegida', 'globo-cambiar', 'icono-cambiar-personaje', 'icono-chat',
+    'icono-enviar', 'icono-modo-clasico', 'icono-modo-muerte-subita', 'icono-modo-no-especiales',
+    'icono-modo-no-tiempo', 'laurel', 'marca-elegido', 'marco-chat',
+    'marco-mapa', 'montanas-panel', 'panel-chat', 'panel-modos',
+    'pestana', 'pestana-activa', 'rayos-titulo', 'tarjeta-personaje-elegida',
+    'tarjeta-personaje-idealista', 'tarjeta-personaje-realista', 'titulo-panel', 'ventana',
+  ], 'png'),
   ...art('sala/personajes', [
     'idealista-cuy', 'idealista-gallo', 'idealista-gato', 'idealista-guacamayo',
     'idealista-llama', 'idealista-mono', 'idealista-sapo', 'idealista-tigrillo',
