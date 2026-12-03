@@ -973,3 +973,22 @@
 @media (prefers-reduced-motion: reduce) {
   .wr-transition-spinner { animation: none; }
 }
+
+/* Pantallas bajas (móviles con barras del navegador, portátiles de 650-760 px):
+   la sala se compacta para caber completa sin desplazarse. */
+@media (max-height: 760px) {
+  .wr-duel { padding-top: 24px; }
+  .wr-seat { --wr-seat-height: clamp(96px, 16dvh, 150px); }
+  .wr-map-art { height: 48px; }
+  .wr-modes { margin-block: 8px 4px; }
+  .wr-chat { min-height: 66px; padding-block: 5px 6px; }
+  .wr-chat-log { min-height: 30px; padding-block: 4px; }
+  .wr-chat-bubble { top: 11px; }
+}
+@media (max-height: 680px) {
+  #war-room { gap: 3px; padding-top: max(6px, env(safe-area-inset-top)); }
+  .wr-mode { min-height: 40px; }
+}
+@media (min-width: 700px) and (max-height: 680px) {
+  .wr-seat { --wr-seat-height: clamp(88px, 14dvh, 150px); }
+}

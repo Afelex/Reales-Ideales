@@ -709,3 +709,32 @@
   border-color: #ffd46e;
   background-color: #274a85;
 }
+
+/* Pantallas fijas: el lobby nunca se desplaza de arriba abajo. La cabecera y el marco
+   quedan quietos; si un formulario largo no cabe, se desplaza solo dentro de su panel. */
+.online-shell { overflow: hidden; }
+.online-plaza { flex: 1 1 auto; min-height: 0; overflow: hidden; }
+.online-directory { min-height: 0; }
+.online-banner { max-height: 30dvh; object-fit: cover; object-position: center 62%; }
+.online-setup:not([hidden]) {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.online-setup > .online-room-header {
+  position: sticky;
+  z-index: 2;
+  top: -.8rem;
+  margin: -.8rem -.8rem 0;
+  padding: .8rem .8rem .35rem;
+  background: #94492f;
+  box-shadow: 0 3px 5px #3c1f1466;
+}
+@media (max-width: 420px) {
+  .online-setup > .online-room-header { top: -.55rem; margin: -.55rem -.55rem 0; padding: .55rem .55rem .3rem; }
+}
+@media (max-width: 375px) {
+  .online-setup > .online-room-header { margin-inline: -.4rem; padding-inline: .4rem; }
+}
