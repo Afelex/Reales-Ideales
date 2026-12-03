@@ -1,0 +1,64 @@
+/* Tienda de avatares: conserva la cabecera y texturas del lobby. */
+#online-setup[data-mode="avatars"]:not([hidden]){flex:1 1 auto;gap:.55rem;align-content:start;}
+#online-setup[data-mode="avatars"]>.online-room-header{position:sticky;top:0;margin:0;padding:.35rem 0;align-items:center;box-shadow:none;}
+#online-setup[data-mode="avatars"]>.online-room-header h3{font-size:clamp(1.15rem,4.7vw,1.65rem);line-height:1.1;}
+#online-lobby .av-shop{display:grid;gap:.55rem;min-width:0;color:#fff1cf;}
+#online-lobby .av-shop[hidden]{display:none;}
+.av-shop-wallet{display:flex;justify-content:flex-end;gap:.35rem;flex-wrap:wrap;font:700 .76rem system-ui,sans-serif;}
+.av-shop-wallet span{border:1px solid #dba14b;border-radius:1rem;background:#20335c;padding:.27rem .52rem;color:#ffe3a2;}
+.av-shop-wallet b{color:#fff7e4;}
+.av-shop-top{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:.4rem;align-items:center;}
+.av-shop-preview-wrap{min-width:0;display:grid;justify-items:center;gap:.2rem;}
+.av-shop-preview{width:100%;aspect-ratio:1/1.02;position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse,#f4bf6444,transparent 65%);}
+.av-shop-frame{position:absolute;inset:17% 0 auto;width:100%;height:66%;object-fit:fill;filter:drop-shadow(0 2px 3px #442310);}
+.av-shop-hero{position:absolute;width:77%;height:90%;left:15%;bottom:2%;object-fit:contain;object-position:bottom;z-index:3;filter:drop-shadow(0 3px 3px #1e0d07aa);}
+.av-shop-layer{position:absolute;inset:0;pointer-events:none;}
+.av-shop-cape{z-index:1;display:grid;place-items:center;}
+.av-shop-cape svg{width:70%;height:70%;transform:translate(1%,16%) rotate(-12deg);}
+.av-shop-flag{z-index:2;inset:5% 50% 13% 0;transform:rotate(-13deg);}
+.av-shop-flag img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 3px #38160caa);}
+.av-shop-flag svg{position:absolute;top:30%;left:26%;width:45%;height:auto;}
+.av-shop-aura{z-index:2;inset:14% 8%;border-radius:50%;opacity:.9;}
+.av-shop-aura[data-effect]:not([data-effect=""]){animation:av-aura 2.4s ease-in-out infinite alternate;box-shadow:0 0 14px 4px var(--av-glow),inset 0 0 22px var(--av-glow);border:2px solid var(--av-glow);}
+.av-shop-aura[data-effect="fire"]{--av-glow:#ff9c41;}
+.av-shop-aura[data-effect="electric"]{--av-glow:#54dfff;border-style:dashed;}
+.av-shop-aura[data-effect="frost"]{--av-glow:#b5edff;}
+.av-shop-aura[data-effect="stars"]{--av-glow:#ffe196;border-style:dotted;}
+@keyframes av-aura{to{transform:scale(.9);opacity:.5;}}
+.av-shop-accessory{z-index:4;}
+.av-shop-wear{position:absolute;display:block;}
+.av-shop-wear svg{width:100%;height:100%;filter:drop-shadow(0 2px 1px #44251088);}
+.av-shop-wear-glasses{width:34%;left:38%;top:38%;}
+.av-shop-wear-hat{width:43%;left:33%;top:8%;}
+.av-shop-wear-bandana{width:42%;left:34%;top:55%;}
+.av-shop-wear-sticker{width:23%;right:1%;bottom:8%;transform:rotate(13deg);}
+.av-shop-deluxe{z-index:5;inset:0 auto auto 65%;width:30%;filter:drop-shadow(0 0 7px #d2a8ff);}
+.av-shop-preview[data-deluxe]:not([data-deluxe=""]){background:radial-gradient(ellipse,#bf8bff77,transparent 74%);}
+.av-shop-preview-caption{width:100%;text-align:center;font:700 clamp(.62rem,2.6vw,.88rem) Georgia,serif;padding:.25rem;background:#713b25;border:1px solid #e6b460;border-radius:1rem;}
+.av-shop-tabs{display:grid;gap:.22rem;min-width:0;}
+#online-lobby .av-shop-tabs button{display:flex;align-items:center;gap:.25rem;min-height:44px;padding:.2rem .32rem;border:2px solid #e4b759;border-radius:1.2rem;background:var(--lobby-blue);text-align:left;font-size:clamp(.7rem,3.1vw,1rem);line-height:1.05;}
+.av-shop-tabs button svg{flex:none;width:clamp(22px,7vw,33px);height:auto;}
+#online-lobby .av-shop-tabs button[aria-pressed="true"]{background:linear-gradient(#5279cf,#2148a7);border-color:#ffe59a;box-shadow:inset 0 2px 3px #fff2b388,0 0 5px #ffda72;}
+#online-lobby .av-shop-tabs button[data-category="deluxe"]{background:linear-gradient(115deg,#7848a4,#162b56);border-color:#f0c570;}
+.av-shop-selects{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem;}
+#online-lobby .av-shop-selects select{font-size:.83rem;min-height:44px;}
+.av-shop-section{border:1px solid #e1aa57;border-radius:1rem;padding:.42rem;background:#a54d2d55;min-width:0;}
+.av-shop-heading{margin:0 auto .35rem;display:flex;align-items:center;justify-content:center;gap:.4rem;color:#fff2d1;background:url("assets/ui/floral/sala-entrar.webp") center/100% 100% no-repeat;padding:.4rem .8rem;width:min(100%,18rem);min-height:44px;font:700 1.06rem Georgia,serif;}
+.av-shop-heading svg{width:27px;height:27px;}
+.av-shop-desc{font-size:.76rem;text-align:center;margin:.2rem 0 .55rem;line-height:1.25;}
+.av-shop-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.42rem;}
+.av-shop-card{display:grid;grid-template-rows:auto minmax(2.05em,auto) auto auto;align-items:center;justify-items:stretch;min-width:0;gap:.16rem;border:1px solid #d7a34e;border-radius:.75rem;padding:.3rem;background:var(--lobby-blue);text-align:center;}
+.av-shop-card[data-active="true"]{outline:2px solid #ffdd84;outline-offset:-2px;}
+#online-lobby .av-shop-thumb{position:relative;display:grid;place-items:center;width:100%;min-height:60px;height:clamp(60px,17vw,120px);border:0;background:transparent;box-shadow:none;padding:0;}
+.av-shop-thumb img{display:block;width:100%;height:100%;object-fit:contain;min-height:0;}
+.av-shop-thumb>svg{width:58%;height:80%;filter:drop-shadow(0 2px 3px #11152d);}
+.av-shop-flag-mark{position:absolute;top:24%;left:42%;width:23%;}
+.av-shop-flag-mark svg{display:block;width:100%;}
+.av-shop-card strong{font:700 clamp(.76rem,3.1vw,1rem)/1.1 Georgia,serif;overflow-wrap:anywhere;}
+.av-shop-card small{font:600 .69rem system-ui,sans-serif;color:#ffda8c;}
+#online-lobby .av-shop-action{background:url("assets/ui/floral/sala-entrar.webp") center/100% 100% no-repeat;border:0;box-shadow:none;padding:.25rem .4rem;font-size:.8rem;min-height:44px;}
+#online-lobby .av-shop-clear{justify-self:center;background:var(--lobby-blue);min-height:44px;font-size:.78rem;}
+.av-shop-notice,.av-shop-disclaimer{font-size:.72rem;line-height:1.35;text-align:center;margin:0;color:#ffecd0;}
+.av-shop-notice{min-height:2.5em;}
+@media(max-width:350px){.av-shop-top{gap:.22rem;}.av-shop-tabs button span{overflow-wrap:anywhere;}.av-shop-card{padding:.22rem;}}
+@media(prefers-reduced-motion:reduce){.av-shop-aura{animation:none!important;}}
