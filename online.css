@@ -738,3 +738,81 @@
 @media (max-width: 375px) {
   .online-setup > .online-room-header { margin-inline: -.4rem; padding-inline: .4rem; }
 }
+
+
+/* Crear partida: ventana flotante limitada a la zona de salas.
+   El chat y el dock quedan fuera de la superposición, activos y sin moverse. */
+.online-room-zone {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+}
+.online-room-zone > .online-rooms {
+  max-height: 100%;
+  box-sizing: border-box;
+  overflow-y: auto;
+}
+.online-room-zone.has-create-popup > .online-rooms {
+  filter: brightness(.58);
+  pointer-events: none;
+}
+#online-setup.online-create-popup:not([hidden]) {
+  position: absolute;
+  z-index: 4;
+  inset: .18rem .15rem auto;
+  max-height: calc(100% - .36rem);
+  min-height: 0;
+  margin: 0;
+  padding: .65rem;
+  box-sizing: border-box;
+  overflow: auto;
+  border: 2px solid #e4b36d;
+  border-radius: 1rem;
+  box-shadow: 0 9px 20px #30180eb5, inset 0 1px 3px #ffd6a07a;
+  background: var(--lobby-brown);
+}
+#online-setup.online-create-popup > .online-room-header {
+  top: -.65rem;
+  margin: -.65rem -.65rem 0;
+  padding: .5rem .65rem .35rem;
+  align-items: center;
+}
+.online-mode-buttons {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-rows: 1fr;
+  gap: .4rem;
+  width: max-content;
+  max-width: 100%;
+  justify-self: center;
+}
+#online-lobby .online-mode-buttons > button {
+  width: 100%;
+  min-height: 44px;
+  box-sizing: border-box;
+}
+.online-mode-choices .online-arena-preview {
+  gap: .3rem;
+  margin: .15rem 0 0;
+  text-align: center;
+}
+.online-mode-choices .online-arena-preview img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1200 / 234;
+  object-fit: contain;
+  border: 1px solid #dba560;
+  border-radius: .45rem;
+  box-sizing: border-box;
+}
+.online-mode-choices .online-arena-preview figcaption {
+  font-size: clamp(.85rem, 3.4vw, 1.05rem);
+}
+.online-directory > :is(.online-social, .online-dock) { flex: none; }
+.online-shell:has(.online-create-popup:not([hidden])) .online-status[data-error="true"]:not([hidden]) { display: block; }
+@media (max-height: 680px) {
+  .online-shell:has(.online-create-popup:not([hidden])) .online-banner {
+    max-height: 20dvh;
+  }
+}
