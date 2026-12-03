@@ -2,7 +2,7 @@
 
 const scope = new URL(self.registration.scope);
 const cachePrefix = 'reales-ideales:' + scope.href + ':';
-const cacheName = cachePrefix + 'v19';
+const cacheName = cachePrefix + 'v20';
 const entry = new URL('./', scope).href;
 
 const shell = [
@@ -38,7 +38,7 @@ const offlineFiles = new Set([
   ], 'png'),
   ...art('sala/duelo', ['montanas-del-duelo']),
   ...art('sala/duelo', ['cambiar-especial', 'cambiar-personaje', 'cinta-versus', 'estado-amarillo',
-    'estado-verde', 'liston', 'panel-idealista', 'panel-realista', 'salir'], 'png'),
+    'estado-verde', 'estado-flechas', 'liston', 'panel-idealista', 'panel-realista', 'salir'], 'png'),
   ...art('sala/marcos', ['idealista', 'realista'].flatMap(side =>
     ['rayos', 'castillo', 'fuego', 'espacio', 'sol', 'luna'].map(theme => side + '-' + theme))),
   ...art('sala/personajes', [
