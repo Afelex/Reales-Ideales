@@ -100,8 +100,16 @@ window.RealesIdealesSala = function createSala({
       if (art.getAttribute('src') !== source.src) art.src = source.src;
       art.dataset.full = String(source.full);
     }
-    flag.hidden = !side;
-    if (side) flag.src = 'assets/clay/emblemas/' + (side === 'I' ? 'idealista' : 'realista') + '.webp';
+    const flagSide = side ?? (own ? 'R' : view.me.side === 'I' ? 'R' : 'I');
+    const emblem = 'assets/clay/emblemas/' + (flagSide === 'I' ? 'idealista' : 'realista') + '.webp';
+    const flagArt = flag.querySelector('img');
+    if (flagArt.getAttribute('src') !== emblem) flagArt.src = emblem;
+    const flagLabel = 'Elegir ' + sides[flagSide];
+    flag.dataset.faction = flagSide;
+    flag.disabled = view.factionLocked || view.pending || !view.factionChoices.includes(flagSide);
+    flag.setAttribute('aria-label', flagLabel);
+    flag.setAttribute('aria-pressed', String(flagSide === view.me.side));
+    flag.title = flag.disabled ? sides[flagSide] : flagLabel;
     const name = known ? characterName(side, player.character) : '';
     caption.textContent = !side ? (player.empty ? 'Plaza libre' : 'Bando por definir')
       : name + ' · ' + sides[side];
@@ -304,16 +312,16 @@ window.RealesIdealesSala = function createSala({
   });
   byId('wr-pop-change').addEventListener('click', openCharacters);
   changeButton.addEventListener('click', openCharacters);
-  root.addEventListener('click', event => { if (!pop.contains(event.target)) closePop(); });
+  root.addEventListener('click', event => {
+    if (!pop.contains(event.target)) closePop();
+    const factionButton = event.target.closest('.wr-hero-flag, #wr-faction-tabs button');
+    if (factionButton && !factionButton.disabled) onFaction(factionButton.dataset.faction);
+  });
   root.addEventListener('keydown', event => { if (event.key === 'Escape' && !pop.hidden) { event.stopPropagation(); closePop(); } });
   specialButton.addEventListener('click', () => {
     if (!view || specialButton.disabled) return;
     renderSpecialGrid();
     specialDialog.showModal();
-  });
-  byId('wr-faction-tabs').addEventListener('click', event => {
-    const faction = event.target.closest('button')?.dataset.faction;
-    if (faction && !view.factionLocked) onFaction(faction);
   });
   for (const input of modeInputs) {
     input.addEventListener('change', () => { if (input.checked) onMode(input.value); });

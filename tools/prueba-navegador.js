@@ -87,12 +87,6 @@ async function openAiRoom(page) {
   await page.waitForSelector('#war-room:not([hidden])');
 }
 
-async function pickFaction(page, faction) {
-  await page.click('#wr-me .wr-hero');
-  await page.click('#wr-pop-change');
-  await page.click(`#wr-faction-tabs [data-faction="${faction}"]`);
-}
-
 async function startAi(page, mode) {
   await page.click(`label[data-mode="${mode}"]`);
   await page.click('#wr-go');
@@ -129,15 +123,15 @@ async function main() {
       assert.equal(await page.isVisible('#online-mode-ai'), false, 'la sala no repite Contra la IA');
       assert.equal(await page.isVisible('.online-header'), false, 'la sala no muestra el logo');
     });
-    await step('Elegir Idealistas y Realistas cambia el bando de la IA', async () => {
-      await pickFaction(page, 'I');
-      await page.keyboard.press('Escape');
+    await step('Los estandartes eligen Realistas e Idealistas y actualizan el bando de la IA', async () => {
+      await page.getByRole('button', { name: 'Elegir Realistas', exact: true }).click();
+      assert.equal(await page.getAttribute('#wr-me', 'data-side'), 'R');
+      await page.getByRole('button', { name: 'Elegir Idealistas', exact: true }).click();
       assert.equal(await page.getAttribute('#wr-rival', 'data-side'), 'R');
-      await pickFaction(page, 'R');
+      await page.getByRole('button', { name: 'Elegir Realistas', exact: true }).click();
       assert.equal(await page.getAttribute('#wr-me', 'data-side'), 'R');
       assert.equal(await page.getAttribute('#wr-rival', 'data-side'), 'I');
       assert.match(await page.textContent('#wr-rival .wr-hero-caption'), /Nube · Idealistas/);
-      await page.click('#wr-character-grid .wr-pick >> nth=7');
       await page.screenshot({ path: path.join(shots, 'e2e-ia-realistas.png') });
     });
     await step('Cambiar de personaje con la ventana emergente', async () => {
@@ -277,9 +271,9 @@ async function main() {
       assert.ok(await token(guest));
     });
     await step('Sincronización de bandos, personajes y modos', async () => {
-      await pickFaction(guest, 'R');
-      await guest.keyboard.press('Escape');
+      await guest.getByRole('button', { name: 'Elegir Realistas', exact: true }).click();
       await host.waitForFunction(() => document.getElementById('wr-rival').dataset.side === 'R', null, { timeout: 8000 });
+      assert.equal(await guest.getByRole('button', { name: 'Elegir Realistas', exact: true }).isDisabled(), true);
       await guest.click('#wr-change');
       await guest.click('#wr-character-grid .wr-pick >> nth=7');
       await host.waitForFunction(() => /Misu/.test(document.querySelector('#wr-rival .wr-hero-caption').textContent), null, { timeout: 8000 });

@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap">
-  <link rel="stylesheet" href="sala.css?v=089-duelo">
+  <link rel="stylesheet" href="sala.css?v=090-estandartes">
   <script defer src="game.js?v=080-modos"></script>
   <script defer src="ai.js?v=080-modos"></script>
   <script defer src="assets/escenario/campo-andino-casillas.js?v=021-escenario27"></script>
@@ -24,8 +24,8 @@
   <script defer src="tutorial.js?v=073-misiones"></script>
   <script defer src="progression.js?v=002-insignias"></script>
   <script defer src="marcos.js?v=089-duelo"></script>
-  <script defer src="sala.js?v=089-duelo"></script>
-  <script defer src="online.js?v=089-duelo"></script>
+  <script defer src="sala.js?v=090-estandartes"></script>
+  <script defer src="online.js?v=090-estandartes"></script>
   <script defer src="app.js?v=084-personajes"></script>
   <script defer src="pwa.js?v=1"></script>
 </head>
@@ -349,8 +349,10 @@
           </div>
           <button class="wr-hero" type="button" aria-haspopup="dialog">
             <span class="wr-hero-portrait"><img class="wr-hero-art" src="assets/sala/personajes/realista-cuy.webp" alt="" width="640" height="960"></span>
-            <img class="wr-hero-flag" src="assets/clay/emblemas/realista.webp" alt="" width="68" height="94">
             <span class="wr-hero-caption online-sr"></span>
+          </button>
+          <button class="wr-hero-flag" type="button" data-faction="R" aria-label="Elegir Realistas" aria-pressed="false">
+            <img src="assets/clay/emblemas/realista.webp" alt="" width="68" height="94">
           </button>
           <div class="wr-state">
             <span class="wr-start-hint" aria-hidden="true" hidden>Presiona para empezar</span>
@@ -375,8 +377,10 @@
           </div>
           <button class="wr-hero" type="button" aria-haspopup="dialog">
             <span class="wr-hero-portrait"><img class="wr-hero-art" src="assets/sala/personajes/idealista-llama.webp" alt="" width="640" height="960"></span>
-            <img class="wr-hero-flag" src="assets/clay/emblemas/idealista.webp" alt="" width="68" height="94">
             <span class="wr-hero-caption online-sr"></span>
+          </button>
+          <button class="wr-hero-flag" type="button" data-faction="I" aria-label="Elegir Idealistas" aria-pressed="false">
+            <img src="assets/clay/emblemas/idealista.webp" alt="" width="68" height="94">
           </button>
           <div class="wr-state" role="status"><b class="wr-state-text">Espera</b></div>
         </article>

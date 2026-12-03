@@ -528,7 +528,7 @@ window.RealesIdealesOnline = function createOnline({ characterArt, heroArt, powe
     const hostReady = room.players.some(player => player.host && player.ready);
     const factionPick = choosing ? faction.choice : null;
     const notice = localNotice || (!rivalServer?.name ? 'Esperando rival. Pulsa Invitar.'
-      : choosing ? (faction.choice ? 'Tu rival elige bando.' : 'Toca tu personaje y elige bando.')
+      : choosing ? (faction.choice ? 'Tu rival elige bando.' : 'Toca un estandarte para elegir bando.')
         : !rivalServer.connected ? 'Tu rival está reconectando…'
           : hostReady && !meServer.host && !meServer.ready ? 'El anfitrión está listo.' : '');
     sala.render({

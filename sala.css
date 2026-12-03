@@ -136,16 +136,31 @@
   max-width: 58%;
   object-fit: contain;
 }
-.wr-hero-art[hidden], .wr-hero-flag[hidden], .wr-hero-power[hidden] { display: none; }
-.wr-hero-flag {
+.wr-hero-art[hidden], .wr-hero-power[hidden] { display: none; }
+#war-room .wr-hero-flag {
   position: absolute;
-  top: 10%;
-  left: 10%;
+  z-index: 3;
+  top: 7%;
+  left: 6%;
+  display: grid;
+  place-items: center;
+  width: max(44px, 11%);
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  box-shadow: none;
+  cursor: pointer;
+}
+#war-room .wr-seat[data-who="rival"] .wr-hero-flag { left: auto; right: 6%; }
+#war-room .wr-hero-flag:disabled { opacity: 1; cursor: default; }
+.wr-hero-flag img {
   width: clamp(23px, 7vw, 38px);
   height: auto;
   filter: drop-shadow(0 2px 2px #0006);
 }
-.wr-seat[data-who="rival"] .wr-hero-flag { left: auto; right: 10%; }
+.wr-hero-flag:not(:disabled):hover img { filter: drop-shadow(0 0 4px #ffdb76); }
 
 .wr-plate {
   position: absolute;
@@ -220,21 +235,21 @@
 }
 .wr-host-chip[hidden], .wr-level[hidden] { display: none; }
 
+/* Los fondos de estado quedan tras el marco; el control sigue encima para recibir pulsaciones. */
 .wr-state {
   position: absolute;
-  z-index: 2;
   inset: 11% 0 6% auto;
   display: grid;
   place-items: end center;
   width: 27%;
   min-width: 0;
-  isolation: isolate;
+  pointer-events: none;
 }
 .wr-seat[data-who="rival"] .wr-state { inset-inline: 0 auto; }
 .wr-state::before {
   content: "";
   position: absolute;
-  z-index: -1;
+  z-index: 0;
   inset: 0;
   background: url("assets/sala/duelo/estado-amarillo.png") center / 100% 100% no-repeat;
 }
@@ -249,6 +264,8 @@
 }
 .wr-seat:is([data-empty="true"], [data-offline="true"]) .wr-state::before { filter: grayscale(.8); }
 #war-room .wr-state-control, .wr-state-text {
+  position: relative;
+  z-index: 2;
   display: grid;
   align-content: end;
   justify-items: center;
@@ -266,12 +283,14 @@
   box-shadow: none;
   overflow-wrap: anywhere;
 }
+#war-room .wr-state-control { pointer-events: auto; }
 #war-room .wr-state-control[hidden], .wr-start-hint[hidden],
 #war-room .wr-unready[hidden] { display: none; }
 #war-room .wr-state-control:disabled { cursor: wait; opacity: .74; }
 #war-room .wr-state-control:not(:disabled):active { transform: translateY(1px); }
 .wr-start-hint {
   position: absolute;
+  z-index: 2;
   right: 1px;
   bottom: calc(100% + 1px);
   width: max-content;

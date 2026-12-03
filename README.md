@@ -35,7 +35,7 @@ Al publicar cambios en los archivos del juego o en su arte, actualiza la versió
 
 Pulsa **Combate → Crear partida** y elige **Contra la IA** o **Contra otro jugador**. Ambas opciones abren la misma **sala de espera** de Montañas del Duelo (`sala.js`, `sala.css`), diseñada en vertical:
 
-- **Participantes:** tarjetas enfrentadas con el nombre del perfil, insignia, bando, personaje y poder elegido. El icono azul abre el selector de personaje y bando. También se puede abrir al tocar el retrato.
+- **Participantes:** tarjetas enfrentadas con el nombre del perfil, insignia, bando, personaje y poder elegido. Los estandartes permiten elegir Realistas o Idealistas. El icono azul y el retrato abren el selector de personaje.
 - **Mapa:** Montañas del Duelo, el único escenario jugable.
 - **Modo de juego** (uno a la vez; solo lo elige el anfitrión): **Clásico** (poderes, 10 minutos y relojes de decisión), **No Especiales** (sin poderes para ningún bando, tampoco la IA), **No Tiempo** (sin reloj general ni relojes de decisión; se mantienen las 12 rondas de la mesa) y **Muerte súbita de 1 minuto** (60 s con reloj visible y el desempate habitual). Los modos viven en `MODES` de `game.js`.
 - **Botones:** el icono morado de tu tarjeta abre **Especial**. El extremo derecho confirma la selección o inicia el combate, según el estado de la sala.
