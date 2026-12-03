@@ -197,6 +197,18 @@
   justify-content: center;
   gap: .4rem;
 }
+/* Los cuatro botones de «Salas» comparten ancho: en una rejilla de contenido
+   las columnas 1fr toman la medida del más ancho («Entrar a la sala»). */
+.online-room-buttons {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .4rem;
+  width: max-content;
+  max-width: 100%;
+  margin-inline: auto;
+}
+.online-room-buttons > :is(.online-main-actions, .online-filters) { display: contents; }
+#online-lobby .online-room-buttons button { width: 100%; }
 #online-lobby :is(.online-main-actions, .online-filters, .online-chat, .online-mode-choices) button {
   --button-edge: 1.45rem;
   display: inline-flex;
