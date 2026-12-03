@@ -531,6 +531,11 @@ window.RealesIdealesOnline = function createOnline({ characterArt, heroArt, powe
     renderFrameOptions();
   });
 
+  const shopRoot = byId("avatar-shop");
+  const avatarShop = window.RealesIdealesAvatarShop({root:shopRoot,frames,heroArt,roster,defaultCharacter,characterName,
+    getEquipped:()=>savedFrame,
+    onEquip: id=>{savedFrame=selectedFrame=frames.normalize(id);try{localStorage.setItem(nameKey+"-marco",savedFrame);}catch{/* sin almacenamiento */}}});
+
   function showSetup(mode) {
     if (mode === 'ai') {
       openAiRoom();
@@ -549,8 +554,10 @@ window.RealesIdealesOnline = function createOnline({ characterArt, heroArt, powe
     }
     const pickingMode = mode === 'mode';
     const offline = mode === 'local';
+    const shopping = mode === 'avatars';
+    shopRoot.hidden = !shopping;
     modeChoices.hidden = !pickingMode;
-    byId('online-name-label').hidden = nameInput.hidden = pickingMode || offline;
+    byId('online-name-label').hidden = nameInput.hidden = pickingMode || offline || shopping;
     createForm.hidden = mode !== 'create';
     offlineForm.hidden = !offline;
     joinForm.hidden = mode !== 'code';
@@ -560,20 +567,21 @@ window.RealesIdealesOnline = function createOnline({ characterArt, heroArt, powe
     frameField.hidden = mode !== 'profile';
     setupTitle.textContent = {
       mode: 'Crear partida', create: 'Contra otro jugador', code: 'Entrar con código',
-      join: 'Entrar a la sala', profile: 'Mi perfil', local: 'En este dispositivo',
+      join: 'Entrar a la sala', profile: 'Mi perfil', avatars: 'Tienda de avatares', local: 'En este dispositivo',
     }[mode];
     if (offline) {
       selectOfflineFaction('I', true);
       onPrepare();
     }
-    profileRankCard.hidden = mode !== 'profile';
+    profileRankCard.hidden = mode !== 'profile' && !shopping;
+    if (shopping) { avatarShop.open(createFaction); appendRankDisplay(profileRankCard, getProgressProfile().xp); setup.scrollTop = 0; }
     if (mode === 'profile') {
       selectedFrame = savedFrame;
       frameSide.value = createFaction;
       renderFrameOptions();
       appendRankDisplay(profileRankCard, getProgressProfile().xp);
     }
-    (pickingMode ? aiChoice : offline ? setupTitle : nameInput).focus({ preventScroll: true });
+    (pickingMode ? aiChoice : offline || shopping ? setupTitle : nameInput).focus({ preventScroll: true });
     if (offline || mode === 'create') lobby.querySelector('.online-shell').scrollTop = 0;
   }
   async function joinListing() {

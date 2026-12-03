@@ -16,6 +16,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap">
   <link rel="stylesheet" href="sala.css?v=096-pantalla-fija">
+  <link rel="stylesheet" href="avatar-shop.css?v=1">
   <script defer src="game.js?v=080-modos"></script>
   <script defer src="ai.js?v=080-modos"></script>
   <script defer src="assets/escenario/campo-andino-casillas.js?v=021-escenario27"></script>
@@ -25,7 +26,8 @@
   <script defer src="progression.js?v=002-insignias"></script>
   <script defer src="marcos.js?v=089-duelo"></script>
   <script defer src="sala.js?v=093-transiciones"></script>
-  <script defer src="online.js?v=093-transiciones"></script>
+  <script defer src="avatar-shop.js?v=1"></script>
+  <script defer src="online.js?v=097-avatares"></script>
   <script defer src="app.js?v=093-transiciones"></script>
   <script defer src="pwa.js?v=1"></script>
 </head>
@@ -230,6 +232,7 @@
         <div id="online-menu-items" class="online-menu-items" hidden>
           <button id="online-settings" type="button">Opciones</button>
           <button data-online-panel="profile" type="button">Mi perfil</button>
+          <button data-online-panel="avatars" type="button">Tienda de avatares</button>
           <button type="button" disabled>Power User</button>
           <button data-online-panel="code" type="button">Entrar con código</button>
           <button id="play-local" type="button">Jugar en este dispositivo</button>
@@ -276,7 +279,7 @@
             <button type="button" disabled title="Disponible en una próxima actualización"><img src="assets/ui/floral/conejo-amigos.webp" alt="" width="192" height="192"><span>Amigos</span></button>
             <button type="button" disabled title="Disponible en una próxima actualización"><img src="assets/ui/floral/conejo-reportar.webp" alt="" width="192" height="192"><span>Reportar</span></button>
             <button type="button" disabled title="Disponible en una próxima actualización"><img src="assets/ui/floral/conejo-logros.webp" alt="" width="192" height="192"><span>Logros</span></button>
-            <button data-online-panel="profile" type="button"><img src="assets/ui/floral/conejo-avatar.webp" alt="" width="192" height="192"><span>Avatar</span></button>
+            <button data-online-panel="avatars" type="button"><img src="assets/ui/floral/conejo-avatar.webp" alt="" width="192" height="192"><span>Avatares</span></button>
             <button type="button" disabled title="Disponible en una próxima actualización"><img src="assets/ui/floral/conejo-clasificacion.webp" alt="" width="192" height="192"><span>Clasificación</span></button>
           </nav>
         </div>
@@ -331,6 +334,7 @@
             </select>
             <div id="online-frame-options" class="online-frame-options" role="group" aria-label="Modelos de marco"></div>
           </fieldset>
+          <div id="avatar-shop" class="av-shop" hidden></div>
           <div id="online-profile-rank" class="online-rank-display" hidden></div>
           <button id="online-save-name" class="online-blue" type="button" hidden>Guardar perfil</button>
         </section>
