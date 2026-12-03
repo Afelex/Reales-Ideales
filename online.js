@@ -1,6 +1,7 @@
 'use strict';
 
 const progression = window.RealesIdealesProgression;
+const ROOM_CODE = /^[A-Z2-9]{4,5}$/;
 
 window.RealesIdealesOnline = function createOnline({ characterArt, heroArt, powerArt, characterName, sides, roster, powers, modes, defaultCharacter,
   onMatch, onNotice, onLost, createLoadout, onOffline, onPrepare, onSettings, getProgressProfile }) {
@@ -743,10 +744,10 @@ window.RealesIdealesOnline = function createOnline({ characterArt, heroArt, powe
   function resume() {
     try {
       const saved = JSON.parse(sessionStorage.getItem(sessionKey) ?? 'null');
-      if (saved && /^[A-Z2-9]{5}$/.test(saved.code) && typeof saved.token === 'string') rememberSeat(saved);
+      if (saved && ROOM_CODE.test(saved.code) && typeof saved.token === 'string') rememberSeat(saved);
     } catch { /* sin almacenamiento */ }
     const invitation = new URL(location.href).searchParams.get('sala')?.toUpperCase();
-    if (seat || /^[A-Z2-9]{5}$/.test(invitation ?? '')) {
+    if (seat || ROOM_CODE.test(invitation ?? '')) {
       if (invitation) codeInput.value = invitation;
       open();
       if (!seat) showSetup('code');

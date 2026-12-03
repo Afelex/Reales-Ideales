@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap">
-  <link rel="stylesheet" href="sala.css?v=091-flechas">
+  <link rel="stylesheet" href="sala.css?v=092-plaza-libre">
   <script defer src="game.js?v=080-modos"></script>
   <script defer src="ai.js?v=080-modos"></script>
   <script defer src="assets/escenario/campo-andino-casillas.js?v=021-escenario27"></script>
@@ -25,7 +25,7 @@
   <script defer src="progression.js?v=002-insignias"></script>
   <script defer src="marcos.js?v=089-duelo"></script>
   <script defer src="sala.js?v=090-estandartes"></script>
-  <script defer src="online.js?v=090-estandartes"></script>
+  <script defer src="online.js?v=092-codigo"></script>
   <script defer src="app.js?v=084-personajes"></script>
   <script defer src="pwa.js?v=1"></script>
 </head>
@@ -310,7 +310,7 @@
           </form>
           <form id="online-join-form">
             <label for="online-code">Código de invitación</label>
-            <input id="online-code" maxlength="5" pattern="[a-zA-Z2-9]{5}" placeholder="Código" required autocapitalize="characters" autocomplete="off" spellcheck="false">
+            <input id="online-code" maxlength="5" pattern="[a-zA-Z2-9]{4,5}" placeholder="Código de sala" required autocapitalize="characters" autocomplete="off" spellcheck="false">
             <button class="online-blue" type="submit">Entrar a la sala</button>
           </form>
           <button id="online-join-confirm" class="online-blue" type="button" hidden>Entrar a la sala</button>

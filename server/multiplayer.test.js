@@ -53,6 +53,8 @@ test('dos jugadores comparten tablero, cada uno recibe solo su mano y el servido
   const { call } = await serverFor(t);
   const room = await openRoom(call);
   const { blue, red, path } = room;
+  assert.match(blue.room.code, /^[A-HJ-NP-Z2-9]{4}$/);
+  assert.equal(red.room.code, blue.room.code);
   assert.equal(blue.side, 'I');
   assert.equal(red.side, 'R');
   assert.equal((await call()).rooms[0].players.length, 2);
@@ -350,5 +352,5 @@ test('el estado del servidor anuncia las funciones de la sala', async t => {
   const { base } = await serverFor(t);
   const health = await (await fetch(base + 'health')).json();
   assert.equal(health.status, 'ok');
-  assert.deepEqual(health.features, ['modos', 'anfitrion', 'inicio-automatico', 'chat-sala']);
+  assert.deepEqual(health.features, ['modos', 'anfitrion', 'inicio-automatico', 'chat-sala', 'codigos-4']);
 });

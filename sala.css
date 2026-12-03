@@ -81,7 +81,7 @@
   --wr-side-art: url("assets/sala/duelo/panel-realista.png");
   --wr-accent: #7d201f;
 }
-.wr-seat[data-side="none"] {
+.wr-seat[data-side="none"], .wr-seat[data-empty="true"] {
   --wr-side-art: url("assets/sala/ui/marco-personaje-vacio.webp");
   --wr-accent: #76513a;
 }
@@ -111,6 +111,16 @@
 .wr-seat:is([data-who="me"][data-side="I"], [data-who="rival"][data-side="R"]) .wr-hero::before,
 .wr-seat[data-who="rival"][data-frame] .wr-hero::before { transform: scaleX(-1); }
 .wr-seat[data-who="me"][data-frame] .wr-hero::before { transform: none; }
+/* El marco conserva el bisel y esta base cubre la abertura de la plaza libre. */
+.wr-seat[data-empty="true"] .wr-hero::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: radial-gradient(ellipse at 46% 32%, #eee3ca, #cdbf9f);
+  clip-path: polygon(9% 9%, 91% 9%, 97% 49%, 91% 91%, 9% 91%, 3% 49%);
+  pointer-events: none;
+}
 .wr-hero-portrait {
   position: absolute;
   inset: -34px 0 6% 0;
@@ -698,8 +708,9 @@
 .wr-code {
   position: absolute;
   z-index: 4;
-  top: 31%;
-  left: 35%;
+  top: 43%;
+  left: 59%;
+  transform: translate(-50%, -50%);
   display: flex; align-items: center; gap: 6px;
   margin: 0;
   padding: 0 0 0 10px;

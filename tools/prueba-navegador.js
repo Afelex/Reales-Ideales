@@ -256,19 +256,22 @@ async function main() {
         body: JSON.stringify(b) });
       return response.status;
     }, [code, command, body]);
-    await step('Crear una sala con dos clientes independientes', async () => {
+    await step('Crear una sala e ingresar desde otro cliente con el código de cuatro caracteres', async () => {
       await openCombat(host);
       await host.click('[data-online-panel="mode"]');
       await host.click('#online-mode-player');
       await host.waitForSelector('#war-room:not([hidden]) #wr-code:not([hidden])');
       code = (await host.textContent('#online-room-code')).trim();
+      assert.match(code, /^[A-HJ-NP-Z2-9]{4}$/);
+      await host.screenshot({ path: path.join(shots, 'e2e-online-plaza-libre.png') });
       await openCombat(guest);
       await guest.click('#online-menu');
       await guest.click('[data-online-panel="code"]');
-      await guest.fill('#online-code', code);
+      await guest.fill('#online-code', code.toLowerCase());
       await guest.click('#online-join-form button');
       await guest.waitForSelector('#war-room:not([hidden])');
       assert.ok(await token(guest));
+      await host.waitForSelector('#wr-code', { state: 'hidden' });
     });
     await step('Sincronización de bandos, personajes y modos', async () => {
       await guest.getByRole('button', { name: 'Elegir Realistas', exact: true }).click();

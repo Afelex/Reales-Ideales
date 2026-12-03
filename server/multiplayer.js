@@ -22,7 +22,9 @@ const ARENAS = new Set(['condor', 'estandartes', 'llama-valle', 'terrazas']);
 const PRESENCE_MS = 15_000;
 const CHAT_HISTORY = 30;
 const LOBBY_CAPACITY = 250;
-const ROOM_CODE = /^[A-Z2-9]{5}$/;
+const ROOM_CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const ROOM_CODE_LENGTH = 4;
+const ROOM_CODE = /^[A-Z2-9]{4,5}$/;
 const FACTIONS = [...SIDES, 'coin'];
 const DEFAULT_ORIGINS = ['https://afelex.github.io', 'https://reales-ideales.afelx.chatgpt.site'];
 
@@ -329,7 +331,7 @@ function createMultiplayerServer({ now = Date.now, origins = process.env.ALLOWED
     const url = new URL(request.url, 'http://localhost');
     const { method } = request;
     // `features` permite comprobar desde fuera qué versión del servidor está desplegada.
-    if (method === 'GET' && url.pathname === '/api/health') return { status: 'ok', features: ['modos', 'anfitrion', 'inicio-automatico', 'chat-sala'] };
+    if (method === 'GET' && url.pathname === '/api/health') return { status: 'ok', features: ['modos', 'anfitrion', 'inicio-automatico', 'chat-sala', 'codigos-4'] };
     const data = method === 'POST' ? await readBody(request) : null;
     const time = now();
     sweep(time);
@@ -343,8 +345,8 @@ function createMultiplayerServer({ now = Date.now, origins = process.env.ALLOWED
         if (rooms.size >= MAX_ROOMS) fail(503, 'El vestíbulo está lleno. Inténtalo en un momento.');
         let code;
         do {
-          const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-          code = Array.from({ length: 5 }, () => alphabet[randomInt(alphabet.length)]).join('');
+          code = Array.from({ length: ROOM_CODE_LENGTH },
+            () => ROOM_CODE_ALPHABET[randomInt(ROOM_CODE_ALPHABET.length)]).join('');
         } while (rooms.has(code));
         const room = { code, name: label(data.name, 32) || 'Sala de ' + label(data.playerName, 20),
           arena: ARENAS.has(data.arena) ? data.arena : null, game: null, players: {}, version: 0,
