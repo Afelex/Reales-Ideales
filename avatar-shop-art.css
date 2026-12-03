@@ -1,0 +1,30 @@
+/* Arte de plastilina: tienda de avatares, fase 1. */
+#online-lobby .av-shop-tabs button, #online-lobby .av-shop-action, #online-lobby .av-shop-clear {
+  border:0 solid transparent;border-radius:0;background:none;box-shadow:none;
+  border-image:url('assets/avatars/ui/boton-azul.webp') 48 70 fill / 13px 23px stretch;
+  filter:drop-shadow(0 2px 2px #32190d80);text-shadow:0 1px 2px #1e1431;
+}
+#online-lobby .av-shop-tabs button {padding:.22rem .7rem;min-height:46px;gap:.25rem;}
+#online-lobby .av-shop-tabs button[aria-pressed='true'] {border-image-source:url('assets/avatars/ui/boton-activo.webp');background:none;box-shadow:none;}
+#online-lobby .av-shop-tabs button[data-category='deluxe'] {border-image-source:url('assets/avatars/ui/boton-deluxe.webp');background:none;}
+#online-lobby .av-shop-tabs button[data-category='deluxe'][aria-pressed='true'] {filter:drop-shadow(0 0 5px #ffda76);}
+.av-shop [data-category='fondos'] {--av-icon:url('assets/avatars/ui/icono-fondos.webp');}
+.av-shop [data-category='banderas'] {--av-icon:url('assets/avatars/ui/icono-banderas.webp');}
+.av-shop [data-category='efectos'] {--av-icon:url('assets/avatars/ui/icono-efectos.webp');}
+.av-shop [data-category='accesorios'] {--av-icon:url('assets/avatars/ui/icono-accesorios.webp');}
+.av-shop [data-category='deluxe'] {--av-icon:url('assets/avatars/ui/icono-deluxe.webp');}
+.av-shop-tabs button > svg,.av-shop-heading > svg {display:none;}
+.av-shop-tabs button::before,.av-shop-heading::before {content:'';flex:none;width:clamp(24px,7.4vw,42px);height:32px;background:var(--av-icon) center/contain no-repeat;}
+.av-shop-heading {background:none;border:0 solid transparent;border-image:url('assets/avatars/ui/placa-titulo.webp') 58 100 fill / 15px 30px stretch;min-height:60px;padding:.65rem 1.9rem .45rem;}
+.av-shop-heading::before {width:30px;height:27px;}
+.av-shop-card {border:0 solid transparent;border-radius:.75rem;background:none;border-image:url('assets/avatars/ui/tarjeta-azul.webp') 42 fill / 15px stretch;padding:.6rem .52rem;}
+.av-shop-card[data-active='true'] {outline:none;filter:drop-shadow(0 0 3px #ffe18a);}
+.av-shop-card[data-active='true'] .av-shop-thumb {outline:2px solid #ffe18a;outline-offset:-2px;border-radius:.5rem;}
+#online-lobby .av-shop-action {border-image-source:url('assets/avatars/ui/boton-activo.webp');padding-inline:1.1rem;}
+#online-lobby .av-shop-clear {border-image-source:url('assets/avatars/ui/placa-bronce.webp');padding-inline:1rem;}
+.av-shop-preview-caption {border:0 solid transparent;background:none;border-image:url('assets/avatars/ui/placa-bronce.webp') 45 70 fill / 11px 19px stretch;padding:.5rem .3rem;}
+.av-shop-wallet span {display:inline-flex;align-items:center;gap:.2rem;border:0 solid transparent;border-radius:0;background:none;border-image:url('assets/avatars/ui/placa-bronce.webp') 45 70 fill / 10px 17px stretch;padding:.45rem .65rem;}
+.av-shop-wallet span::before {content:'';width:21px;height:21px;background:var(--av-currency) center/contain no-repeat;}
+.av-shop-wallet span:first-child {--av-currency:url('assets/avatars/ui/gema.webp');}
+.av-shop-wallet span:nth-child(2) {--av-currency:url('assets/avatars/ui/moneda.webp');}
+@media(max-width:350px) {#online-lobby .av-shop-tabs button {padding-inline:.5rem;}.av-shop-card {padding-inline:.4rem;}}
