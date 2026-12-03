@@ -2,7 +2,7 @@
 
 const scope = new URL(self.registration.scope);
 const cachePrefix = 'reales-ideales:' + scope.href + ':';
-const cacheName = cachePrefix + 'v18';
+const cacheName = cachePrefix + 'v19';
 const entry = new URL('./', scope).href;
 
 const shell = [
