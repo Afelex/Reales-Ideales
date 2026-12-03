@@ -111,7 +111,10 @@
         card.dataset.active=String(active);
         const thumb=document.createElement('button'); thumb.type='button'; thumb.className='av-shop-thumb';
         thumb.setAttribute('aria-label','Vista previa: '+item.name); thumb.setAttribute('aria-pressed',String(active));
-        if(item.art || item.flag) {
+        if(category==='deluxe') {
+          const img=document.createElement('img'); img.src=heroArt(side,animal).src; img.alt=''; thumb.append(img);
+          const mark=document.createElement('span'); mark.className='av-shop-deluxe-mark'; mark.innerHTML=icon(item.icon); thumb.append(mark);
+        } else if(item.art || item.flag) {
           const img=document.createElement('img'); img.src=item.flag?flagArt(side):item.art; img.alt=''; thumb.append(img);
           if(item.flag && item.id!=='estandarte') { const mark=document.createElement('span'); mark.className='av-shop-flag-mark'; mark.innerHTML=icon(item.icon); thumb.append(mark); }
         } else thumb.innerHTML=icon(item.icon);
@@ -147,7 +150,7 @@
       btn.addEventListener('click',()=>{category=id; renderGrid();}); tabs.append(btn);
     }
     sideSelect.addEventListener('change',()=>{side=sideSelect.value; renderCharacters(); renderPreview(); renderGrid();});
-    charSelect.addEventListener('change',()=>{animal=charSelect.value; renderPreview();});
+    charSelect.addEventListener('change',()=>{animal=charSelect.value; renderPreview(); if(category==='deluxe') renderGrid();});
     q('.av-shop-clear').addEventListener('click',()=>{layers={}; frame=getEquipped(); say('Vista previa restablecida.'); renderPreview(); renderGrid();});
     return {open(initialSide){side=initialSide==='R'?'R':'I'; animal=defaultCharacter(side); sideSelect.value=side; category='fondos'; frame=getEquipped(); layers={}; say('Selecciona un artículo para probarlo.'); renderCharacters(); renderPreview(); renderGrid();}};
   };
