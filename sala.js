@@ -17,7 +17,8 @@ window.RealesIdealesSala = function createSala({
   const readyButton = byId('online-ready');
   const goButton = byId('wr-go');
   const goNote = byId('wr-go-note');
-  const aiNote = byId('wr-ai-note');
+  const unreadyButton = byId('wr-unready');
+  const startHint = root.querySelector('.wr-start-hint');
   const specialButton = byId('wr-special');
   const changeButton = byId('wr-change');
   const chatLog = byId('wr-chat-log');
@@ -74,19 +75,19 @@ window.RealesIdealesSala = function createSala({
       insignia.innerHTML = rank ? progression.badgeSvg(rank.level) : '';
     }
     const levelNode = node.querySelector('.wr-level');
-    levelNode.textContent = rank ? 'Nvl. ' + rank.level : '';
+    levelNode.textContent = rank ? String(rank.level) : '';
     levelNode.hidden = !rank;
     node.querySelector('.wr-rank').textContent = player.ai ? 'Rival automático'
       : player.empty ? 'Plaza libre' : rank?.name ?? '';
     node.querySelector('.wr-host-chip').hidden = !player.host || view.kind === 'ai' || Boolean(player.empty);
-    node.querySelector('.wr-plate').title = player.empty || player.ai ? ''
+    node.querySelector('.wr-plate-line').title = player.empty || player.ai ? ''
       : player.name + (rank ? ' · Nivel ' + rank.level + ' · ' + rank.name : '');
     const bar = node.querySelector('.wr-xpbar');
     bar.hidden = !rank;
     fillXpBar(bar, rank);
-    const nameText = player.empty ? 'Esperando rival…' : player.name;
+    const nameText = player.empty ? 'Plaza libre' : player.name;
     node.querySelector('.wr-name-text').textContent = nameText;
-    node.querySelector('.wr-plate-line').dataset.long = String(nameText.length > 12);
+    node.querySelector('.wr-plate-line').dataset.long = String(nameText.length > 10);
 
     const hero = node.querySelector('.wr-hero');
     const art = node.querySelector('.wr-hero-art');
@@ -99,8 +100,16 @@ window.RealesIdealesSala = function createSala({
       if (art.getAttribute('src') !== source.src) art.src = source.src;
       art.dataset.full = String(source.full);
     }
-    flag.hidden = !side;
-    if (side) flag.src = 'assets/clay/emblemas/' + (side === 'I' ? 'idealista' : 'realista') + '.webp';
+    const flagSide = side ?? (own ? 'R' : view.me.side === 'I' ? 'R' : 'I');
+    const emblem = 'assets/clay/emblemas/' + (flagSide === 'I' ? 'idealista' : 'realista') + '.webp';
+    const flagArt = flag.querySelector('img');
+    if (flagArt.getAttribute('src') !== emblem) flagArt.src = emblem;
+    const flagLabel = 'Elegir ' + sides[flagSide];
+    flag.dataset.faction = flagSide;
+    flag.disabled = view.factionLocked || view.pending || !view.factionChoices.includes(flagSide);
+    flag.setAttribute('aria-label', flagLabel);
+    flag.setAttribute('aria-pressed', String(flagSide === view.me.side));
+    flag.title = flag.disabled ? sides[flagSide] : flagLabel;
     const name = known ? characterName(side, player.character) : '';
     caption.textContent = !side ? (player.empty ? 'Plaza libre' : 'Bando por definir')
       : name + ' · ' + sides[side];
@@ -111,18 +120,18 @@ window.RealesIdealesSala = function createSala({
       powerBadge.querySelector('img').src = powerArt(player.power);
       powerBadge.title = powers[player.power].name;
     }
-    hero.disabled = !own || view.pending;
+    hero.disabled = !own || view.pending || player.ready;
     hero.setAttribute('aria-label', own
       ? (name ? 'Tu personaje: ' + name + '. Pulsa para cambiar' : 'Elige tu personaje')
       : (name ? 'Personaje rival: ' + name : 'Plaza rival'));
     hero.setAttribute('aria-expanded', String(own && !pop.hidden));
 
-    const stateText = player.empty ? 'Plaza libre'
-      : player.connected === false ? 'Reconectando…'
-        : player.ready ? '¡Listo!' : 'Preparando';
-    node.querySelector('.wr-state-text').textContent = stateText;
-    node.querySelector('.wr-state').setAttribute('aria-label',
-      (own ? 'Tu estado: ' : 'Estado del rival: ') + stateText);
+    if (!own) {
+      const stateText = player.empty ? 'Libre' : player.connected === false ? 'Sin conexión'
+        : player.ready ? 'Listo' : 'Espera';
+      node.querySelector('.wr-state-text').textContent = stateText;
+      node.querySelector('.wr-state').setAttribute('aria-label', 'Estado del rival: ' + stateText);
+    }
   }
 
   function renderModes() {
@@ -138,45 +147,33 @@ window.RealesIdealesSala = function createSala({
   function renderActions() {
     const me = view.me;
     const specials = modes[view.mode].specials;
-    readyButton.textContent = me.ready ? '¡Listo!' : 'Empezar';
-    readyButton.classList.toggle('tone-green', Boolean(me.ready));
-    readyButton.classList.toggle('tone-yellow', !me.ready);
-    readyButton.setAttribute('aria-pressed', String(Boolean(me.ready)));
-    readyButton.title = me.ready ? 'Pulsa para cancelar y cambiar tu selección' : 'Confirma tu selección';
-    readyButton.setAttribute('aria-label', me.ready ? '¡Listo! Pulsa para cancelar' : 'Empezar: confirmar selección');
-    readyButton.disabled = view.pending || !view.canReady;
+    const canStart = view.canStart;
     const locked = view.pending || me.ready;
+    readyButton.hidden = canStart;
+    readyButton.textContent = me.ready ? (view.allReady ? 'Listo' : 'Espera')
+      : view.canReady ? 'Confirmar' : 'Espera';
+    readyButton.setAttribute('aria-pressed', String(Boolean(me.ready)));
+    readyButton.title = me.ready ? 'Pulsa para cancelar tu confirmación' : 'Confirma tu selección';
+    readyButton.setAttribute('aria-label', me.ready ? readyButton.textContent + ': cancelar confirmación'
+      : view.canReady ? 'Confirmar selección' : 'Espera a elegir bando');
+    readyButton.disabled = view.pending || !view.canReady;
+    goButton.hidden = !canStart;
+    goButton.disabled = !canStart || view.pending;
+    startHint.hidden = !canStart || view.pending;
+    unreadyButton.hidden = view.kind !== 'online' || !canStart;
+    unreadyButton.disabled = view.pending;
     changeButton.disabled = locked;
     specialButton.disabled = locked || !specials || !me.side;
     specialButton.dataset.banned = String(!specials);
-    specialButton.querySelector('img').src = powerArt(specials && me.power ? me.power : 'random');
     const note = byId('wr-special-note');
     note.textContent = specials ? 'Elige Fuego Victorioso, Asalto Eléctrico, Escarcha Especial o Aleatorio.'
       : 'No Especiales: los poderes están desactivados para ambos bandos.';
-
-    goButton.hidden = !view.allReady;
-    root.querySelector('#wr-vs').hidden = view.allReady;
-    goButton.disabled = !view.canStart || view.pending;
-    goButton.replaceChildren('¡¡¡Vamos!!!');
-    if (!view.canStart) {
-      const hint = document.createElement('small');
-      hint.textContent = 'Lo inicia el anfitrión';
-      goButton.setAttribute('aria-label', '¡¡¡Vamos!!! Lo inicia el anfitrión');
-      goButton.append(hint);
-    }
-    goButton.classList.toggle('waiting', !view.canStart);
-    goButton.setAttribute('aria-label', view.canStart ? '¡¡¡Vamos!!! Iniciar combate'
-      : 'Ambos están listos. Solo el anfitrión puede iniciar');
     updateGoNote();
   }
 
   function updateGoNote() {
     if (!view) return;
-    const notice = view.allReady ? '' : view.notice ?? '';
-    const aiText = view.kind === 'ai' ? notice : '';
-    aiNote.hidden = !aiText;
-    if (aiNote.textContent !== aiText) aiNote.textContent = aiText;
-    let text = view.kind === 'ai' ? '' : notice;
+    let text = view.notice || (view.allReady && !view.canStart ? 'El anfitrión inicia el combate.' : '');
     if (view.autoStartAt) {
       const seconds = Math.max(0, Math.ceil((view.autoStartAt - Date.now()) / 1000));
       const clock = Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
@@ -188,6 +185,7 @@ window.RealesIdealesSala = function createSala({
   }
 
   function renderChat() {
+    chatForm.hidden = !view.chat;
     const signature = JSON.stringify(view.messages);
     if (signature === chatSignature) return;
     chatSignature = signature;
@@ -199,7 +197,6 @@ window.RealesIdealesSala = function createSala({
       return line;
     }));
     if (follow) chatLog.scrollTop = chatLog.scrollHeight;
-    chatForm.hidden = !view.chat;
   }
 
   function renderFooter() {
@@ -211,35 +208,6 @@ window.RealesIdealesSala = function createSala({
     else text.append('Faltan ', element('b', '', number(rank.remaining) + ' XP'));
     fillXpBar(byId('wr-footer-bar'), rank);
   }
-
-  // Ajuste de proporciones: los paneles de personaje se quedan con el alto libre de la pantalla,
-  // como en el diseño aprobado; en pantallas bajas conservan su tamaño mínimo y la sala se desplaza.
-  const HERO_MIN = 72;
-  let fitFrame = 0;
-  function fit() {
-    cancelAnimationFrame(fitFrame);
-    fitFrame = requestAnimationFrame(() => {
-      if (root.hidden) return;
-      const shell = root.closest('.online-shell');
-      root.style.setProperty('--wr-hero-h', HERO_MIN + 'px');
-      root.style.setProperty('--wr-pop', '0px');
-      root.style.minHeight = '0';
-      const slack = shell.clientHeight - root.offsetHeight;
-      root.style.minHeight = '';
-      const cap = Math.min(160, shell.clientHeight * .16);
-      // Con poco alto los paneles pueden bajar hasta 60 px antes de que la sala se desplace.
-      const share = Math.max(60, Math.min(cap, HERO_MIN + Math.floor((slack - 2) / 2)));
-      // El marco es 3:1: su alto no puede pasar de un tercio del ancho de su columna.
-      // El alto que sobre se usa para que el personaje sobresalga por encima del marco, como en el diseño.
-      const column = parseFloat(getComputedStyle(seats.me).gridTemplateColumns) || 0;
-      const panel = column ? Math.min(share, Math.floor(column / 3)) : share;
-      const pop = Math.min(share - panel, Math.round(panel * .9));
-      root.style.setProperty('--wr-hero-h', panel + 'px');
-      root.style.setProperty('--wr-pop', pop + 'px');
-    });
-  }
-  window.addEventListener('resize', fit);
-  window.visualViewport?.addEventListener('resize', fit);
 
   function render(next) {
     view = next;
@@ -258,7 +226,6 @@ window.RealesIdealesSala = function createSala({
     clearInterval(countdown);
     if (view.autoStartAt) countdown = setInterval(updateGoNote, 500);
     if (characterDialog.open) renderCharacterGrid();
-    fit();
   }
 
   function closePop() {
@@ -345,21 +312,22 @@ window.RealesIdealesSala = function createSala({
   });
   byId('wr-pop-change').addEventListener('click', openCharacters);
   changeButton.addEventListener('click', openCharacters);
-  root.addEventListener('click', event => { if (!pop.contains(event.target)) closePop(); });
+  root.addEventListener('click', event => {
+    if (!pop.contains(event.target)) closePop();
+    const factionButton = event.target.closest('.wr-hero-flag, #wr-faction-tabs button');
+    if (factionButton && !factionButton.disabled) onFaction(factionButton.dataset.faction);
+  });
   root.addEventListener('keydown', event => { if (event.key === 'Escape' && !pop.hidden) { event.stopPropagation(); closePop(); } });
   specialButton.addEventListener('click', () => {
     if (!view || specialButton.disabled) return;
     renderSpecialGrid();
     specialDialog.showModal();
   });
-  byId('wr-faction-tabs').addEventListener('click', event => {
-    const faction = event.target.closest('button')?.dataset.faction;
-    if (faction && !view.factionLocked) onFaction(faction);
-  });
   for (const input of modeInputs) {
     input.addEventListener('change', () => { if (input.checked) onMode(input.value); });
   }
   readyButton.addEventListener('click', () => onReady());
+  unreadyButton.addEventListener('click', () => onReady());
   goButton.addEventListener('click', () => { if (view?.canStart) onStart(); });
   chatForm.addEventListener('submit', event => {
     event.preventDefault();
@@ -378,7 +346,6 @@ window.RealesIdealesSala = function createSala({
       root.hidden = false;
       root.closest('dialog')?.setAttribute('data-view', 'sala');
       byId('wr-title').focus({ preventScroll: true });
-      fit();
       root.closest('.online-shell').scrollTop = 0;
     },
     hide() {

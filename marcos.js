@@ -14,7 +14,7 @@
   const art = (side, theme) => {
     const faction = side === 'R' ? 'realista' : 'idealista';
     const key = normalize(theme);
-    return key === 'clasico' ? 'assets/sala/ui/marco-personaje-' + faction + '.webp'
+    return key === 'clasico' ? 'assets/sala/duelo/panel-' + faction + '.png'
       : 'assets/sala/marcos/' + faction + '-' + key + '.webp';
   };
   const frames = Object.freeze({ themes, normalize, art });
