@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap">
-  <link rel="stylesheet" href="sala.css?v=088-marcos">
+  <link rel="stylesheet" href="sala.css?v=089-sala">
   <script defer src="game.js?v=080-modos"></script>
   <script defer src="ai.js?v=080-modos"></script>
   <script defer src="assets/escenario/campo-andino-casillas.js?v=021-escenario27"></script>
@@ -24,8 +24,8 @@
   <script defer src="tutorial.js?v=073-misiones"></script>
   <script defer src="progression.js?v=002-insignias"></script>
   <script defer src="marcos.js?v=088-marcos"></script>
-  <script defer src="sala.js?v=088-marcos"></script>
-  <script defer src="online.js?v=088-marcos"></script>
+  <script defer src="sala.js?v=089-sala"></script>
+  <script defer src="online.js?v=089-sala"></script>
   <script defer src="app.js?v=084-personajes"></script>
   <script defer src="pwa.js?v=1"></script>
 </head>
@@ -334,59 +334,68 @@
         </section>
         <section id="war-room" class="war-room" aria-labelledby="wr-title" hidden>
         <h3 id="wr-title" class="online-sr" tabindex="-1">Sala de espera</h3>
-        <p id="wr-code" class="wr-code" hidden>Sala <strong id="online-room-code"></strong> <button id="online-invite" type="button" class="wr-mini" aria-label="Copiar invitación"><span aria-hidden="true"></span>Invitar</button></p>
         <div class="wr-duel">
-        <article id="wr-me" class="wr-seat" data-who="me" data-side="I" data-ready="false" aria-label="Tu plaza">
-          <div class="wr-plate">
-            <b class="wr-host-chip" hidden>Anfitrión</b>
-            <span class="wr-badge"><span class="wr-insignia" aria-hidden="true"></span><b class="wr-level"></b></span>
-            <div class="wr-plate-copy">
-              <p class="wr-plate-line"><span class="wr-name-text"></span></p>
-              <p class="wr-rank"></p>
-              <span class="wr-xpbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Experiencia hacia el siguiente grado"><i></i><small></small></span>
+          <article id="wr-me" class="wr-seat" data-who="me" data-side="I" data-ready="false" aria-label="Tu plaza">
+            <div class="wr-plate">
+              <span class="wr-badge"><span class="wr-insignia" aria-hidden="true"></span><b class="wr-level"></b></span>
+              <div class="wr-plate-copy">
+                <div class="wr-plate-heading">
+                  <p class="wr-plate-line"></p>
+                  <b class="wr-host-chip" hidden>Anfitrión</b>
+                </div>
+                <p class="wr-rank"></p>
+                <span class="wr-xpbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Experiencia hacia el siguiente grado"><i></i><small></small></span>
+              </div>
             </div>
-          </div>
-          <button class="wr-hero" type="button" aria-haspopup="dialog">
-            <span class="wr-hero-scene" aria-hidden="true"></span>
-            <img class="wr-hero-art" src="assets/sala/personajes/idealista-llama.webp" alt="" width="640" height="960">
-            <img class="wr-hero-flag" src="assets/clay/emblemas/idealista.webp" alt="" width="68" height="94">
-            <span class="wr-hero-power" hidden><img src="assets/poderes/fire.webp" alt="" width="352" height="352"></span>
-            <span class="wr-hero-caption"></span>
-          </button>
-          <div class="wr-state" role="status">
-            <span class="wr-chevrons" aria-hidden="true"><i></i><i></i></span>
-            <b class="wr-state-text">Preparando</b>
-          </div>
-        </article>
-          <div class="wr-center">
-            <span id="wr-vs" class="wr-vs" aria-hidden="true"><img src="assets/sala/ui/emblema-1vs1.webp" alt="" width="720" height="270"></span>
-            <button id="wr-go" class="wr-btn wr-go" type="button" hidden>¡¡¡Vamos!!!</button>
-            <p id="wr-go-note" class="wr-go-note" role="status" hidden></p>
-          </div>
-        <article id="wr-rival" class="wr-seat" data-who="rival" data-side="I" data-ready="false" aria-label="Plaza rival">
-          <div class="wr-plate">
-            <b class="wr-host-chip" hidden>Anfitrión</b>
-            <span class="wr-badge"><span class="wr-insignia" aria-hidden="true"></span><b class="wr-level"></b></span>
-            <div class="wr-plate-copy">
-              <p class="wr-plate-line"><span class="wr-name-text"></span></p>
-              <p class="wr-rank"></p>
-              <span class="wr-xpbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Experiencia hacia el siguiente grado"><i></i><small></small></span>
+            <div class="wr-state" role="status"><b class="wr-state-text">Preparando</b></div>
+            <button class="wr-hero" type="button" aria-haspopup="dialog">
+              <span class="wr-hero-scene" aria-hidden="true"></span>
+              <span class="wr-hero-portrait"><img class="wr-hero-art" alt="" width="640" height="960" hidden></span>
+              <span class="wr-hero-details">
+                <b class="wr-hero-caption"></b>
+                <span class="wr-hero-faction" hidden>
+                  <img class="wr-hero-flag" alt="" width="68" height="94">
+                  <span class="wr-faction-name"></span>
+                </span>
+                <span class="wr-hero-power" hidden>
+                  <span class="wr-power-icon"><img alt="" width="352" height="352"></span>
+                  <b class="wr-power-name"></b>
+                </span>
+              </span>
+            </button>
+          </article>
+          <article id="wr-rival" class="wr-seat" data-who="rival" data-side="I" data-ready="false" aria-label="Plaza rival">
+            <div class="wr-plate">
+              <span class="wr-badge"><span class="wr-insignia" aria-hidden="true"></span><b class="wr-level"></b></span>
+              <div class="wr-plate-copy">
+                <div class="wr-plate-heading">
+                  <p class="wr-plate-line"></p>
+                  <b class="wr-host-chip" hidden>Anfitrión</b>
+                </div>
+                <p class="wr-rank"></p>
+                <span class="wr-xpbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Experiencia hacia el siguiente grado"><i></i><small></small></span>
+              </div>
             </div>
-          </div>
-          <button class="wr-hero" type="button" aria-haspopup="dialog">
-            <span class="wr-hero-scene" aria-hidden="true"></span>
-            <img class="wr-hero-art" src="assets/sala/personajes/idealista-llama.webp" alt="" width="640" height="960">
-            <img class="wr-hero-flag" src="assets/clay/emblemas/idealista.webp" alt="" width="68" height="94">
-            <span class="wr-hero-power" hidden><img src="assets/poderes/fire.webp" alt="" width="352" height="352"></span>
-            <span class="wr-hero-caption"></span>
-          </button>
-          <div class="wr-state" role="status">
-            <span class="wr-chevrons" aria-hidden="true"><i></i><i></i></span>
-            <b class="wr-state-text">Preparando</b>
-          </div>
-          <p id="wr-ai-note" class="wr-ai-note" role="status" hidden></p>
-        </article>
+            <div class="wr-state" role="status"><b class="wr-state-text">Preparando</b></div>
+            <div class="wr-hero">
+              <span class="wr-hero-scene" aria-hidden="true"></span>
+              <span class="wr-hero-portrait"><img class="wr-hero-art" alt="" width="640" height="960" hidden></span>
+              <span class="wr-hero-details">
+                <b class="wr-hero-caption"></b>
+                <span class="wr-hero-faction" hidden>
+                  <img class="wr-hero-flag" alt="" width="68" height="94">
+                  <span class="wr-faction-name"></span>
+                </span>
+                <span class="wr-hero-power" hidden>
+                  <span class="wr-power-icon"><img alt="" width="352" height="352"></span>
+                  <b class="wr-power-name"></b>
+                </span>
+              </span>
+            </div>
+            <p id="wr-code" class="wr-code" hidden>Sala <strong id="online-room-code"></strong> <button id="online-invite" type="button" class="wr-mini" aria-label="Copiar invitación"><span aria-hidden="true"></span>Invitar</button></p>
+          </article>
         </div>
+        <p id="wr-go-note" class="wr-go-note" role="status" hidden></p>
         <div id="wr-hero-pop" class="wr-pop" role="group" aria-label="Personaje" hidden>
           <button id="wr-pop-change" class="wr-btn tone-blue" type="button">Cambiar</button>
         </div>
@@ -414,6 +423,7 @@
           <button id="wr-special" class="wr-btn tone-purple" type="button" aria-haspopup="dialog" aria-describedby="wr-special-note"><span class="wr-btn-icon power" aria-hidden="true"><img src="assets/poderes/fire.webp" alt="" width="352" height="352"></span><span>Especial</span></button>
           <button id="online-ready" class="wr-btn tone-yellow wr-ready" type="button" aria-pressed="false">Empezar</button>
         </div>
+        <button id="wr-go" class="wr-btn wr-go" type="button" hidden>¡¡¡Vamos!!!</button>
         <p id="wr-special-note" class="online-sr">Este modo no permite poderes especiales.</p>
         <section class="wr-chat" aria-label="Mensajes de la sala">
           <span class="wr-chat-bubble" aria-hidden="true"></span>

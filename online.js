@@ -126,14 +126,13 @@ window.RealesIdealesOnline = function createOnline({ characterArt, heroArt, powe
       kind: 'ai', mode: aiRoom.mode, me, rival, canEditMode: true, canReady: true,
       allReady: aiRoom.ready, canStart: aiRoom.ready, pending: false,
       factionChoices: ['I', 'R'], factionLocked: false, factionNote: '',
-      messages: aiRoom.messages, chat: false, notice: aiRoom.ready ? '' : 'La IA está lista.',
+      messages: aiRoom.messages, chat: false,
     };
   }
   function openAiRoom() {
     aiRoom = { side: createFaction, character: defaultCharacter(createFaction), power: 'fire',
       ready: false, mode: aiRoom?.mode ?? 'classic', messages: [] };
-    systemNote('Sala contra la IA en Montañas del Duelo.');
-    systemNote('La IA (' + sides[opposite(aiRoom.side)] + ') está ¡Lista!');
+    systemNote('Sala contra la IA.');
     showSala();
     sala.render(aiView());
   }
@@ -536,10 +535,9 @@ window.RealesIdealesOnline = function createOnline({ characterArt, heroArt, powe
     const allReady = !choosing && Boolean(meServer?.ready && rivalServer?.ready);
     const hostReady = room.players.some(player => player.host && player.ready);
     const factionPick = choosing ? faction.choice : null;
-    const notice = localNotice || (!rivalServer?.name ? 'Esperando rival. Pulsa Invitar.'
+    const notice = localNotice || (!rivalServer?.name ? ''
       : choosing ? (faction.choice ? 'Tu rival elige bando.' : 'Toca tu personaje y elige bando.')
-        : !rivalServer.connected ? 'Tu rival está reconectando…'
-          : hostReady && !meServer.host && !meServer.ready ? 'El anfitrión está listo.' : '');
+        : hostReady && !meServer.host && !meServer.ready ? 'El anfitrión está listo.' : '');
     sala.render({
       kind: 'online', mode: room.mode ?? 'classic', me, rival, code: room.code,
       canEditMode: Boolean(meServer?.host), canReady: !choosing || Boolean(faction?.choice), allReady,
