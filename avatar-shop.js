@@ -54,7 +54,7 @@
     deluxe:'Conceptos de lujo: apariencias completas de máxima rareza.'
   };
   window.RealesIdealesAvatarShop = function ({root,frames,heroArt,roster,defaultCharacter,characterName,onEquip,getEquipped}) {
-    root.innerHTML = '<div class="av-shop-wallet"><span>◆ Gemas <b>—</b></span><span>● Monedas <b>—</b></span></div>'+
+    root.innerHTML = '<div class="av-shop-wallet"><span>Gemas <b>—</b></span><span>Monedas <b>—</b></span></div>'+
       '<div class="av-shop-top"><div class="av-shop-preview-wrap"><div class="av-shop-preview" aria-label="Vista previa de tu avatar">'+
       '<img class="av-shop-frame" alt=""><div class="av-shop-layer av-shop-cape"></div><div class="av-shop-layer av-shop-flag"></div>'+
       '<div class="av-shop-layer av-shop-aura"></div><img class="av-shop-hero" alt=""><div class="av-shop-layer av-shop-accessory"></div><div class="av-shop-layer av-shop-deluxe"></div>'+
@@ -102,6 +102,7 @@
     }
     function renderGrid() {
       for(const btn of tabs.children) btn.setAttribute('aria-pressed',String(btn.dataset.category===category));
+      q('.av-shop-heading').dataset.category=category;
       q('.av-shop-heading').innerHTML=icon(categories.find(c=>c[0]===category)[2])+'<span>'+categories.find(c=>c[0]===category)[1]+'</span>';
       q('.av-shop-desc').textContent=descriptions[category];
       grid.replaceChildren();
