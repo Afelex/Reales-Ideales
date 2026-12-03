@@ -33,7 +33,7 @@ Al publicar cambios en los archivos del juego o en su arte, actualiza la versió
 
 ## Combate
 
-Pulsa **Combate → Crear partida** y elige **Contra la IA** o **Contra otro jugador**. Ambas opciones abren la misma **sala de espera** de Montañas del Duelo (`sala.js`, `sala.css`), diseñada en vertical:
+Pulsa **Combate → Crear partida** y elige **Contra la IA** o **Contra otro jugador**. Ambas opciones preparan sus recursos y abren la misma **sala de espera** de Montañas del Duelo (`sala.js`, `sala.css`), diseñada en vertical:
 
 - **Participantes:** tarjetas enfrentadas con el nombre del perfil, insignia, bando, personaje y poder elegido. Los estandartes permiten elegir Realistas o Idealistas. El icono azul y el retrato abren el selector de personaje.
 - **Mapa:** Montañas del Duelo, el único escenario jugable.
@@ -43,7 +43,7 @@ Pulsa **Combate → Crear partida** y elige **Contra la IA** o **Contra otro jug
 
 **Contra la IA:** el jugador elige bando, personaje, poder y modo. La IA ocupa el bando contrario con su personaje predeterminado y un poder al azar permitido. **Empezar** inicia el combate con un toque. Funciona sin Railway.
 
-**Contra otro jugador:** con un nombre guardado la sala se crea al instante. Si falta, se pide al crearla. Mientras la plaza rival está libre, su tarjeta muestra el código y el botón **Invitar**. El rival entra desde **Salas** o con la invitación. Cada jugador puede **Confirmar** en cuanto elige bando. Si ambos eligen el mismo o alguien elige la moneda, se sortean los bandos. **Empezar** aparece para el anfitrión cuando ambos están listos. Railway valida quién cambia el modo e inicia el combate. Cambiar el modo requiere que ambos vuelvan a confirmar. Si el anfitrión está listo y el invitado conectado sigue sin confirmar tras 120 segundos, la sala inicia el combate con valores válidos. La cuenta regresiva se muestra en pantalla. Si el invitado todavía no eligió bando, recibe el contrario al del anfitrión o el que determine la moneda. Las consultas automáticas no cuentan como actividad. El inicio automático requiere que el invitado esté conectado.
+**Contra otro jugador:** con un nombre guardado la sala se crea al instante. Si falta, se pide al crearla. Mientras la plaza rival está libre, su tarjeta crema muestra el código de cuatro caracteres y el botón **Invitar**. El rival entra desde **Salas** o con la invitación. Cada jugador puede **Confirmar** en cuanto elige bando. Si ambos eligen el mismo o alguien elige la moneda, se sortean los bandos. Cuando ambos pulsan **Listo** aparece una cuenta regresiva compartida de tres segundos. Cualquiera puede cancelarla y volver a **En espera**. Al terminar la cuenta, el duelo comienza cuando ambos clientes han preparado los recursos. Railway valida quién cambia el modo y coordina el inicio. Cambiar el modo requiere que ambos vuelvan a confirmar. Si el anfitrión está listo y el invitado conectado sigue sin confirmar tras 120 segundos, la sala inicia el combate con valores válidos. La cuenta regresiva se muestra en pantalla. Si el invitado todavía no eligió bando, recibe el contrario al del anfitrión o el que determine la moneda. Las consultas automáticas no cuentan como actividad. El inicio automático requiere que el invitado esté conectado.
 
 La sala se adapta a la pantalla. En pantallas bajas se puede desplazar para acceder al chat y al pie.
 

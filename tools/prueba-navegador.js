@@ -256,19 +256,22 @@ async function main() {
         body: JSON.stringify(b) });
       return response.status;
     }, [code, command, body]);
-    await step('Crear una sala con dos clientes independientes', async () => {
+    await step('Crear una sala e ingresar desde otro cliente con el código de cuatro caracteres', async () => {
       await openCombat(host);
       await host.click('[data-online-panel="mode"]');
       await host.click('#online-mode-player');
       await host.waitForSelector('#war-room:not([hidden]) #wr-code:not([hidden])');
       code = (await host.textContent('#online-room-code')).trim();
+      assert.match(code, /^[A-HJ-NP-Z2-9]{4}$/);
+      await host.screenshot({ path: path.join(shots, 'e2e-online-plaza-libre.png') });
       await openCombat(guest);
       await guest.click('#online-menu');
       await guest.click('[data-online-panel="code"]');
-      await guest.fill('#online-code', code);
+      await guest.fill('#online-code', code.toLowerCase());
       await guest.click('#online-join-form button');
       await guest.waitForSelector('#war-room:not([hidden])');
       assert.ok(await token(guest));
+      await host.waitForSelector('#wr-code', { state: 'hidden' });
     });
     await step('Sincronización de bandos, personajes y modos', async () => {
       await guest.getByRole('button', { name: 'Elegir Realistas', exact: true }).click();
@@ -290,26 +293,22 @@ async function main() {
       assert.equal(await post(guest, 'mode', { mode: 'classic' }), 403);
       assert.equal(await post(guest, 'start', {}), 403);
     });
-    await step('Ambos deben confirmar; Empezar solo aparece para el anfitrión', async () => {
+    await step('Ambos ven la cuenta, el invitado cancela y al confirmar de nuevo se inicia el duelo', async () => {
       await host.click('#online-ready');
-      await host.waitForTimeout(900);
-      assert.equal(await host.isVisible('#wr-go'), false);
+      await host.waitForFunction(() => document.getElementById('online-ready').textContent === 'Listo');
       expectedHttpErrors += 1;
       assert.equal(await post(host, 'start', {}), 409);
       await guest.click('#online-ready');
-      await host.waitForSelector('#wr-go:visible', { timeout: 8000 });
-      await guest.waitForFunction(() => document.querySelector('#online-ready').textContent === 'Listo', null, { timeout: 8000 });
-      assert.equal(await guest.isVisible('#wr-go'), false);
-      assert.equal(await host.isVisible('#wr-unready'), true);
-      await host.click('#wr-unready');
-      await host.waitForFunction(() => document.querySelector('#online-ready').textContent === 'Confirmar');
-      await host.click('#online-ready');
-      await host.waitForSelector('#wr-go:visible', { timeout: 8000 });
-      assert.equal(await guest.evaluate(() => document.body.classList.contains('playing')), false);
-      await host.screenshot({ path: path.join(shots, 'e2e-online-anfitrion-listos.png') });
-      await guest.screenshot({ path: path.join(shots, 'e2e-online-invitado-listos.png') });
-      await host.click('#wr-go', { force: true });
-      await Promise.all([host, guest].map(p => p.waitForFunction(() => document.body.classList.contains('playing'), null, { timeout: 8000 })));
+      await Promise.all([host, guest].map(p => p.waitForSelector('#online-transition[data-countdown="true"]')));
+      await guest.screenshot({ path: path.join(shots, 'e2e-online-cuenta-3-2-1.png') });
+      await guest.click('#wr-transition-cancel');
+      await Promise.all([host, guest].map(p => p.waitForSelector('#online-transition', { state: 'hidden' })));
+      assert.equal(await guest.textContent('#online-ready'), 'En espera');
+      assert.equal(await host.textContent('#online-ready'), 'Listo');
+      assert.equal(await host.evaluate(() => document.body.classList.contains('playing')), false);
+      await guest.click('#online-ready');
+      await Promise.all([host, guest].map(p => p.waitForSelector('#online-transition[data-countdown="true"]')));
+      await Promise.all([host, guest].map(p => p.waitForFunction(() => document.body.classList.contains('playing'), null, { timeout: 12_000 })));
       const [a, b] = await Promise.all([appState(host), appState(guest)]);
       assert.equal(a.mode, 'no-specials');
       assert.equal(b.mode, 'no-specials');

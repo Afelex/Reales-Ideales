@@ -1,11 +1,16 @@
 'use strict';
 
 const progression = window.RealesIdealesProgression;
+const ROOM_CODE = /^[A-Z2-9]{4,5}$/;
 
 window.RealesIdealesOnline = function createOnline({ characterArt, heroArt, powerArt, characterName, sides, roster, powers, modes, defaultCharacter,
-  onMatch, onNotice, onLost, createLoadout, onOffline, onPrepare, onSettings, getProgressProfile }) {
+  onMatch, onNotice, onLost, createLoadout, onOffline, onPrepare, prepareRoom, prepareMatch, onSettings, getProgressProfile }) {
   const byId = id => document.getElementById(id);
   const lobby = byId('online-lobby');
+  const transition = byId('online-transition');
+  const transitionTitle = byId('wr-transition-title');
+  const transitionCount = byId('wr-transition-count');
+  const transitionCancel = byId('wr-transition-cancel');
   const directory = byId('online-directory');
   const setup = byId('online-setup');
   const modeChoices = byId('online-mode-choices');
@@ -69,6 +74,10 @@ window.RealesIdealesOnline = function createOnline({ characterArt, heroArt, powe
   let rivalMissing = false;
   let roomMessages = [];
   let snapshotAutoStart = null;
+  let snapshotCountdown = null;
+  let roomEntry = null;
+  let matchEntry = null;
+  let readyFlow = null;
 
   let savedName = '';
   let savedAvatar = 'otorongo';
@@ -112,6 +121,110 @@ window.RealesIdealesOnline = function createOnline({ characterArt, heroArt, powe
     onLeave: () => back(),
     onInvite: invite,
   });
+  function showTransition(title, count = 0) {
+    transition.dataset.countdown = String(count > 0);
+    if (transitionTitle.textContent !== title) transitionTitle.textContent = title;
+    transitionCount.hidden = transitionCancel.hidden = !count;
+    transitionCancel.disabled = pending;
+    if (count && transitionCount.textContent !== String(count)) transitionCount.textContent = count;
+    if (!transition.open) transition.showModal();
+  }
+
+  function closeTransition() {
+    if (transition.open) transition.close();
+    transitionCount.hidden = transitionCancel.hidden = true;
+  }
+
+  function enterPreparedRoom(players, render) {
+    if (roomEntry) return;
+    showTransition('Cargando sala…');
+    const entry = roomEntry = prepareRoom(players);
+    entry.then(() => {
+      if (roomEntry !== entry) return;
+      roomEntry = null;
+      showSala();
+      closeTransition();
+      render();
+    });
+  }
+
+  function clearReadyFlow() {
+    if (readyFlow) clearInterval(readyFlow.timer);
+    readyFlow = null;
+  }
+
+  function syncReadyFlow() {
+    if (!snapshotCountdown) {
+      if (readyFlow) {
+        clearReadyFlow();
+        closeTransition();
+      }
+      return;
+    }
+    if (snapshotCountdown.id !== readyFlow?.id) {
+      clearReadyFlow();
+      const flow = readyFlow = { id: snapshotCountdown.id, deadline: snapshotCountdown.at + serverOffset };
+      flow.timer = setInterval(tickReadyFlow, 100);
+    }
+    tickReadyFlow();
+  }
+
+  function tickReadyFlow() {
+    const flow = readyFlow;
+    if (!flow) return;
+    const count = Math.min(3, Math.ceil((flow.deadline - Date.now()) / 1000));
+    if (count > 0) {
+      showTransition('¡Listo!', count);
+      return;
+    }
+    showTransition(flow.sent ? 'Esperando al rival…' : 'Cargando partida…');
+    if (!flow.assets) {
+      flow.assets = prepareMatch().then(() => { flow.prepared = true; });
+    }
+    if (!flow.prepared || flow.sending || flow.sent || !seat || Date.now() < (flow.retryAt ?? 0)) return;
+    flow.sending = true;
+    request('/' + seat.code + '/loaded', { countdown: flow.id }).then(snapshot => {
+      if (readyFlow !== flow) return;
+      flow.sent = true;
+      accept(snapshot);
+    }).catch(() => {
+      flow.retryAt = Date.now() + 700;
+    }).finally(() => { flow.sending = false; });
+  }
+
+  function playOnlineSnapshot(snapshot) {
+    if (matchEntry) {
+      matchEntry.snapshot = snapshot;
+      return;
+    }
+    if (!lobby.open) {
+      onMatch(snapshot);
+      return;
+    }
+    const prepared = readyFlow?.assets;
+    clearReadyFlow();
+    roomEntry = null;
+    showTransition('Cargando partida…');
+    const entry = matchEntry = { snapshot };
+    (prepared ?? prepareMatch()).then(() => {
+      if (matchEntry !== entry) return;
+      matchEntry = null;
+      closeTransition();
+      lobby.close();
+      onMatch(entry.snapshot);
+    });
+  }
+
+  function cancelReadyFlow() {
+    if (readyFlow && Date.now() < readyFlow.deadline && !pending) toggleReady();
+  }
+
+  transitionCancel.addEventListener('click', cancelReadyFlow);
+  transition.addEventListener('cancel', event => {
+    event.preventDefault();
+    cancelReadyFlow();
+  });
+
   function systemNote(text) {
     aiRoom.messages.push({ system: true, text });
     if (aiRoom.messages.length > 30) aiRoom.messages.shift();
@@ -134,8 +247,8 @@ window.RealesIdealesOnline = function createOnline({ characterArt, heroArt, powe
       mode: aiRoom?.mode ?? 'classic', messages: [] };
     systemNote('Sala contra la IA en Montañas del Duelo.');
     systemNote('La IA (' + sides[opposite(aiRoom.side)] + ') está ¡Lista!');
-    showSala();
-    sala.render(aiView());
+    const { me, rival } = aiView();
+    enterPreparedRoom([me, rival], () => sala.render(aiView()));
   }
   function showSala() {
     directory.hidden = true;
@@ -143,12 +256,10 @@ window.RealesIdealesOnline = function createOnline({ characterArt, heroArt, powe
     setupMode = '';
     lobby.dataset.view = 'sala';
     message('');
-    if (!sala.visible) {
-      sala.show();
-      onPrepare();
-    }
+    if (!sala.visible) sala.show();
   }
   function hideSala() {
+    roomEntry = null;
     sala.hide();
     delete lobby.dataset.view;
     aiRoom = null;
@@ -201,14 +312,19 @@ window.RealesIdealesOnline = function createOnline({ characterArt, heroArt, powe
     clearTimeout(previewTimer);
     updateRoom('ready', { ...currentLoadout(), ready: !me.ready });
   }
-  function startCombat() {
+  async function startCombat() {
     if (aiRoom) {
       const aiSide = opposite(aiRoom.side);
       const loadouts = {
         [aiRoom.side]: { character: aiRoom.character, power: aiRoom.power },
         [aiSide]: { character: defaultCharacter(aiSide), power: 'random' },
       };
-      const { side, mode } = aiRoom;
+      const current = aiRoom;
+      const { side, mode } = current;
+      showTransition('Cargando partida…');
+      await prepareMatch();
+      if (aiRoom !== current) return;
+      closeTransition();
       closeLobby();
       onOffline('ai', side, loadouts, mode);
       return;
@@ -499,12 +615,6 @@ window.RealesIdealesOnline = function createOnline({ characterArt, heroArt, powe
   }
   function renderRoom() {
     if (!seat || !room) return;
-    const entering = !sala.visible;
-    showSala();
-    if (entering) {
-      onPrepare();
-      sala.show();
-    }
     const choosing = Boolean(faction && !faction.assignment);
     const meServer = room.players.find(player => player.side === seat.side);
     const rivalServer = room.players.find(player => player.side !== seat.side);
@@ -524,6 +634,11 @@ window.RealesIdealesOnline = function createOnline({ characterArt, heroArt, powe
       me.side = ['I', 'R'].includes(faction.choice) ? faction.choice : null;
       if (me.side && !roster[me.side].includes(me.character)) me.character = defaultCharacter(me.side);
     }
+    if (!sala.visible) {
+      const firstCharacter = me.host && !me.side ? { ...me, side: createFaction, character: mine.character } : me;
+      enterPreparedRoom([firstCharacter, rival], renderRoom);
+      return;
+    }
     const allReady = !choosing && Boolean(meServer?.ready && rivalServer?.ready);
     const hostReady = room.players.some(player => player.host && player.ready);
     const factionPick = choosing ? faction.choice : null;
@@ -534,7 +649,7 @@ window.RealesIdealesOnline = function createOnline({ characterArt, heroArt, powe
     sala.render({
       kind: 'online', mode: room.mode ?? 'classic', me, rival, code: room.code,
       canEditMode: Boolean(meServer?.host), canReady: !choosing || Boolean(faction?.choice), allReady,
-      canStart: allReady && Boolean(meServer?.host) && Boolean(rivalServer?.connected), pending,
+      canStart: !snapshotCountdown && allReady && Boolean(meServer?.host) && Boolean(rivalServer?.connected), pending,
       factionChoices: ['I', 'R', 'coin'], factionLocked: !choosing || Boolean(faction?.choice), factionPick,
       factionNote: choosing ? (faction.choice ? 'Elegiste ' + (faction.choice === 'coin' ? 'la moneda' : sides[faction.choice])
         + '. Si coinciden o alguien elige la moneda, se sortea.' : 'Elige tu bando. Si coinciden, la moneda decide.')
@@ -543,6 +658,7 @@ window.RealesIdealesOnline = function createOnline({ characterArt, heroArt, powe
       messages: (roomMessages ?? []).map(entry => ({ ...entry, own: !entry.system && entry.name === meServer?.name })),
       chat: true, notice,
     });
+    syncReadyFlow();
   }
   function accept(snapshot) {
     if (!seat || snapshot.room.code !== seat.code || snapshot.version < version) return;
@@ -552,11 +668,13 @@ window.RealesIdealesOnline = function createOnline({ characterArt, heroArt, powe
     room = snapshot.room;
     roomMessages = snapshot.messages ?? [];
     snapshotAutoStart = snapshot.autoStartAt ?? null;
+    snapshotCountdown = snapshot.countdown ?? null;
     if (snapshot.serverTime) serverOffset = Date.now() - snapshot.serverTime;
-    if (snapshot.game && snapshot.version > version) {
-      version = snapshot.version;
-      if (lobby.open) lobby.close();
-      onMatch(snapshot);
+    const changedGame = snapshot.game && snapshot.version > version;
+    version = snapshot.version;
+    if (changedGame) {
+      snapshot.receivedAt = Date.now();
+      playOnlineSnapshot(snapshot);
     } else if (room.state === 'waiting') renderRoom();
     if (room.state === 'playing') {
       const missing = room.players.some(player => player.side !== seat.side && !player.connected);
@@ -620,7 +738,10 @@ window.RealesIdealesOnline = function createOnline({ characterArt, heroArt, powe
     preview = null;
     localNotice = '';
     roomMessages = [];
-    snapshotAutoStart = null;
+    snapshotAutoStart = snapshotCountdown = null;
+    roomEntry = matchEntry = null;
+    clearReadyFlow();
+    closeTransition();
     version = -1;
     rivalMissing = false;
     resetPoll();
@@ -641,10 +762,11 @@ window.RealesIdealesOnline = function createOnline({ characterArt, heroArt, powe
     const loadout = code ? undefined : { character: defaultCharacter(createFaction), power: 'fire' };
     resetPoll();
     setPending(true);
+    showTransition('Cargando sala…');
     const attempt = generation;
     try {
       const snapshot = await request(code ? '/' + code + '/join' : '', {
-        playerName: name, name: byId('online-room-name').value, factions: true, mode: 'classic',
+        playerName: name, name: byId('online-room-name').value, factions: true, mode: 'classic', transitions: true,
         xp: getProgressProfile().xp, frame: savedFrame,
       });
       if (attempt !== generation) {
@@ -666,6 +788,7 @@ window.RealesIdealesOnline = function createOnline({ characterArt, heroArt, powe
       if (attempt === generation) message(error.message, true);
     } finally {
       setPending(false);
+      if (!seat && attempt === generation) closeTransition();
       if (attempt === generation) nextPoll(seat ? 700 : 3500);
     }
   }
@@ -743,10 +866,10 @@ window.RealesIdealesOnline = function createOnline({ characterArt, heroArt, powe
   function resume() {
     try {
       const saved = JSON.parse(sessionStorage.getItem(sessionKey) ?? 'null');
-      if (saved && /^[A-Z2-9]{5}$/.test(saved.code) && typeof saved.token === 'string') rememberSeat(saved);
+      if (saved && ROOM_CODE.test(saved.code) && typeof saved.token === 'string') rememberSeat(saved);
     } catch { /* sin almacenamiento */ }
     const invitation = new URL(location.href).searchParams.get('sala')?.toUpperCase();
-    if (seat || /^[A-Z2-9]{5}$/.test(invitation ?? '')) {
+    if (seat || ROOM_CODE.test(invitation ?? '')) {
       if (invitation) codeInput.value = invitation;
       open();
       if (!seat) showSetup('code');

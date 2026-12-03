@@ -1266,11 +1266,17 @@ function plazaCells() {
   return cells;
 }
 const scenes = window.RealesIdealesEscenarios ?? {};
+let preparedArenaVideo = null;
 const BOARD_THEMES = {
   andes: {
     geometry: () => ({ width: scenes.andes.width, height: scenes.andes.height, crop: 200, cells: withBounds(structuredClone(scenes.andes.cells)) }),
     fullscreen: true,
     art() {
+      if (preparedArenaVideo) {
+        const video = preparedArenaVideo;
+        preparedArenaVideo = null;
+        return video;
+      }
       const video = document.createElement('video');
       video.className = 'board-video';
       video.dataset.src = 'assets/escenario/campo-andino.mp4';
@@ -2904,7 +2910,7 @@ function restoreOnlineDuel() {
   }
 }
 function receiveOnlineMatch(snapshot) {
-  snapshot.receivedAt = Date.now();
+  snapshot.receivedAt ??= Date.now();
   if (mode !== 'online') {
     startGame('online', snapshot.game.characters, {}, null, snapshot);
     return;
@@ -3165,6 +3171,8 @@ const online = window.RealesIdealesOnline({
   onLost: () => returnToMenu(byId('play-online')),
   onOffline: startOfflineMatch,
   onPrepare: warmMatchAssets,
+  prepareRoom: prepareRoomAssets,
+  prepareMatch: prepareMatchAssets,
   onSettings: openSettings,
 });
 byId('play-online').addEventListener('click', () => online.open());
@@ -3206,6 +3214,74 @@ const matchArtwork = [
   ...Object.entries(rules.ROSTER).flatMap(([side, roster]) => roster.map(animal =>
     characterArt(side, animal))),
 ];
+const roomArtwork = [
+  'assets/sala/fondo-pastel.webp',
+  ...['panel-idealista', 'panel-realista', 'estado-amarillo', 'estado-verde', 'estado-flechas',
+    'cinta-versus', 'cambiar-especial', 'cambiar-personaje', 'liston', 'salir']
+    .map(name => 'assets/sala/duelo/' + name + '.png'),
+  'assets/sala/duelo/montanas-del-duelo.webp',
+  ...['panel-modos', 'marco-mapa', 'cinta-mapa', 'titulo-panel', 'rayos-titulo',
+    'fila-modo', 'fila-modo-elegida', 'marca-elegido', 'icono-modo-clasico', 'icono-modo-no-tiempo',
+    'icono-modo-no-especiales', 'icono-modo-muerte-subita', 'panel-chat', 'marco-chat',
+    'icono-chat', 'icono-enviar', 'campo-mensaje', 'barra-grado', 'laurel', 'boton-verde']
+    .map(name => 'assets/sala/ui/' + name + '.png'),
+  'assets/sala/ui/marco-personaje-vacio.webp',
+  'assets/sala/ui/xp-carril.webp', 'assets/sala/ui/xp-relleno.webp',
+  'assets/clay/emblemas/idealista.webp', 'assets/clay/emblemas/realista.webp',
+];
+const decodedArtwork = new Map();
+function prepareArtwork(sources) {
+  const entries = sources.map(src => {
+    if (decodedArtwork.has(src)) return decodedArtwork.get(src);
+    const image = new Image();
+    image.src = src;
+    const ready = image.decode().catch(() => { decodedArtwork.delete(src); });
+    decodedArtwork.set(src, ready);
+    return ready;
+  });
+  // Los fallos de red conservan los fondos y recursos de respaldo de la interfaz.
+  let timer;
+  const loads = Promise.race([Promise.all(entries), new Promise(resolve => { timer = setTimeout(resolve, 8000); })])
+    .finally(() => clearTimeout(timer));
+  return Promise.all([loads, new Promise(resolve => setTimeout(resolve, 240))]);
+}
+function prepareRoomAssets(players) {
+  const characterArtwork = players.flatMap(player => player?.side && player.character ? [
+    heroArt(player.side, player.character).src,
+    window.RealesIdealesMarcos.art(player.side, player.frame),
+    ...(player.power ? [powerArt(player.power)] : []),
+  ] : []);
+  return prepareArtwork([...roomArtwork, ...characterArtwork]);
+}
+function prepareArenaFrame() {
+  if (saveData() || reducedMotion() || !navigator.onLine) return Promise.resolve();
+  const video = board.querySelector('.board-video') ?? (preparedArenaVideo ??= BOARD_THEMES.andes.art());
+  if (video.readyState >= 2 || video.error) return Promise.resolve();
+  return new Promise(resolve => {
+    const finish = () => {
+      clearTimeout(timer);
+      video.removeEventListener('loadeddata', finish);
+      video.removeEventListener('error', finish);
+      resolve();
+    };
+    const timer = setTimeout(finish, 4500);
+    video.addEventListener('loadeddata', finish, { once: true });
+    video.addEventListener('error', finish, { once: true });
+    video.preload = 'auto';
+    if (!video.hasAttribute('src')) video.src = video.dataset.src;
+  });
+}
+function prepareMatchAssets() {
+  warmMatchAssets();
+  const artwork = prepareArtwork([
+    ...matchArtwork, ...['atacar', 'mover', 'casilla-azul', 'casilla-roja', 'casilla-verde', 'lupa', 'opciones',
+      'fuego', 'moneda'].map(hudArt),
+    'assets/v014/cartas-aprobadas.webp', 'assets/v014/exploracion.webp',
+    'assets/v014/canon.webp', 'assets/v014/canon-idealista.webp',
+    'assets/clay/dorso-idealista.webp', 'assets/clay/dorso-realista.webp',
+  ]);
+  return Promise.all([artwork, prepareArenaFrame()]);
+}
 let matchAssetsWarmed = false;
 function warmMatchAssets() {
   if (matchAssetsWarmed || saveData()) return;
