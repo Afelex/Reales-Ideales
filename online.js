@@ -118,20 +118,20 @@ window.RealesIdealesOnline = function createOnline({ characterArt, heroArt, powe
   }
   function aiView() {
     const me = { name: savedName || 'Tú', xp: getProgressProfile().xp, side: aiRoom.side,
-      character: aiRoom.character, power: aiRoom.power, frame: savedFrame, ready: aiRoom.ready, host: true };
+      character: aiRoom.character, power: aiRoom.power, frame: savedFrame, ready: false, host: true };
     const rivalSide = opposite(aiRoom.side);
     const rival = { name: 'IA', ai: true, side: rivalSide, character: defaultCharacter(rivalSide),
       power: 'random', ready: true, xp: null };
     return {
       kind: 'ai', mode: aiRoom.mode, me, rival, canEditMode: true, canReady: true,
-      allReady: aiRoom.ready, canStart: aiRoom.ready, pending: false,
+      allReady: true, canStart: true, pending: false,
       factionChoices: ['I', 'R'], factionLocked: false, factionNote: '',
-      messages: aiRoom.messages, chat: false, notice: aiRoom.ready ? '' : 'La IA está lista.',
+      messages: aiRoom.messages, chat: false, notice: '',
     };
   }
   function openAiRoom() {
     aiRoom = { side: createFaction, character: defaultCharacter(createFaction), power: 'fire',
-      ready: false, mode: aiRoom?.mode ?? 'classic', messages: [] };
+      mode: aiRoom?.mode ?? 'classic', messages: [] };
     systemNote('Sala contra la IA en Montañas del Duelo.');
     systemNote('La IA (' + sides[opposite(aiRoom.side)] + ') está ¡Lista!');
     showSala();
@@ -155,7 +155,6 @@ window.RealesIdealesOnline = function createOnline({ characterArt, heroArt, powe
   }
   function changeLoadout(change) {
     if (aiRoom) {
-      if (aiRoom.ready) return;
       Object.assign(aiRoom, change);
       sala.render(aiView());
       return;
@@ -174,7 +173,7 @@ window.RealesIdealesOnline = function createOnline({ characterArt, heroArt, powe
   }
   function chooseFaction(choice) {
     if (aiRoom) {
-      if (aiRoom.ready || choice === aiRoom.side || !['I', 'R'].includes(choice)) return;
+      if (choice === aiRoom.side || !['I', 'R'].includes(choice)) return;
       rememberFaction(choice);
       Object.assign(aiRoom, { side: choice, character: defaultCharacter(choice) });
       systemNote('Juegas con los ' + sides[choice] + '. La IA dirige a los ' + sides[opposite(choice)] + '.');
@@ -189,21 +188,14 @@ window.RealesIdealesOnline = function createOnline({ characterArt, heroArt, powe
     if (!modes[next]) return;
     if (aiRoom) {
       if (aiRoom.mode === next) return;
-      const reconfirm = aiRoom.ready;
-      Object.assign(aiRoom, { mode: next, ready: false });
-      systemNote('Modo de juego: ' + modes[next].name + '.' + (reconfirm ? ' Confirma de nuevo con Empezar.' : ''));
+      aiRoom.mode = next;
+      systemNote('Modo de juego: ' + modes[next].name + '.');
       sala.render(aiView());
       return;
     }
     updateRoom('mode', { mode: next });
   }
   function toggleReady() {
-    if (aiRoom) {
-      aiRoom.ready = !aiRoom.ready;
-      systemNote(aiRoom.ready ? 'Estás ¡Listo! Pulsa ¡¡¡Vamos!!! para empezar.' : 'Cancelaste ¡Listo! para cambiar tu selección.');
-      sala.render(aiView());
-      return;
-    }
     if (!seat || !room || pending || faction && !faction.assignment && !faction.choice) return;
     const me = room.players.find(player => player.side === seat.side);
     clearTimeout(previewTimer);
@@ -211,7 +203,6 @@ window.RealesIdealesOnline = function createOnline({ characterArt, heroArt, powe
   }
   function startCombat() {
     if (aiRoom) {
-      if (!aiRoom.ready) return;
       const aiSide = opposite(aiRoom.side);
       const loadouts = {
         [aiRoom.side]: { character: aiRoom.character, power: aiRoom.power },

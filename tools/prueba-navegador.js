@@ -95,8 +95,7 @@ async function pickFaction(page, faction) {
 
 async function startAi(page, mode) {
   await page.click(`label[data-mode="${mode}"]`);
-  await page.click('#online-ready');
-  await page.click('#wr-go', { force: true });
+  await page.click('#wr-go');
   await page.waitForFunction(() => document.body.classList.contains('playing') && !document.getElementById('match-intro').dataset.cue);
 }
 
@@ -123,7 +122,7 @@ async function main() {
   const browser = await chromium.launch();
   try {
     // === Contra la IA ===
-    const page = await newPage(browser, { progress: 0 });
+    const page = await newPage(browser, { name: 'Alfredo', progress: 0 });
     await step('Portada, ¡Jugar!, menú principal, Combate y Crear partida contra la IA', async () => {
       assert.equal(await page.isVisible('#inicio'), true);
       await openAiRoom(page);
@@ -165,17 +164,15 @@ async function main() {
         assert.equal(await page.isDisabled('#wr-special'), mode === 'no-specials');
       }
     });
-    await step('Empezar → ¡Listo! → aparece ¡¡¡Vamos!!! (y cambiar el modo pide confirmar de nuevo)', async () => {
-      assert.equal(await page.isVisible('#wr-go'), false);
-      await page.click('#online-ready');
-      assert.equal((await page.textContent('#online-ready')).trim(), '¡Listo!');
+    await step('La sala contra la IA muestra el nombre y arranca con un solo botón', async () => {
+      assert.equal((await page.textContent('#wr-me .wr-name-text')).trim(), 'Alfredo');
+      assert.equal((await page.textContent('#wr-rival .wr-name-text')).trim(), 'IA');
+      assert.equal(await page.isVisible('#online-ready'), false);
       assert.equal(await page.isVisible('#wr-go'), true);
-      await page.click('label[data-mode="no-time"]');
-      assert.equal((await page.textContent('#online-ready')).trim(), 'Empezar');
-      assert.equal(await page.isVisible('#wr-go'), false);
-      await page.click('label[data-mode="classic"]');
-      await page.click('#online-ready');
-      await page.screenshot({ path: path.join(shots, 'e2e-ia-vamos.png') });
+      assert.equal((await page.textContent('#wr-go')).trim(), 'Empezar');
+      assert.equal(await page.isVisible('.wr-start-hint'), true);
+      assert.equal(await page.locator('.wr-map-flag').count(), 0);
+      await page.screenshot({ path: path.join(shots, 'e2e-ia-sala-duelo.png') });
     });
     await step('Clásico: el combate empieza con el personaje, el poder y 10 minutos', async () => {
       await page.click('#wr-go', { force: true });
@@ -299,7 +296,7 @@ async function main() {
       assert.equal(await post(guest, 'mode', { mode: 'classic' }), 403);
       assert.equal(await post(guest, 'start', {}), 403);
     });
-    await step('Ambos deben estar listos; ¡¡¡Vamos!!! solo responde al anfitrión', async () => {
+    await step('Ambos deben confirmar; Empezar solo aparece para el anfitrión', async () => {
       await host.click('#online-ready');
       await host.waitForTimeout(900);
       assert.equal(await host.isVisible('#wr-go'), false);
@@ -307,8 +304,13 @@ async function main() {
       assert.equal(await post(host, 'start', {}), 409);
       await guest.click('#online-ready');
       await host.waitForSelector('#wr-go:visible', { timeout: 8000 });
-      await guest.waitForSelector('#wr-go:visible', { timeout: 8000 });
-      assert.equal(await guest.isDisabled('#wr-go'), true);
+      await guest.waitForFunction(() => document.querySelector('#online-ready').textContent === 'Listo', null, { timeout: 8000 });
+      assert.equal(await guest.isVisible('#wr-go'), false);
+      assert.equal(await host.isVisible('#wr-unready'), true);
+      await host.click('#wr-unready');
+      await host.waitForFunction(() => document.querySelector('#online-ready').textContent === 'Confirmar');
+      await host.click('#online-ready');
+      await host.waitForSelector('#wr-go:visible', { timeout: 8000 });
       assert.equal(await guest.evaluate(() => document.body.classList.contains('playing')), false);
       await host.screenshot({ path: path.join(shots, 'e2e-online-anfitrion-listos.png') });
       await guest.screenshot({ path: path.join(shots, 'e2e-online-invitado-listos.png') });
