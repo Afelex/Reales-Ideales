@@ -197,6 +197,18 @@
   justify-content: center;
   gap: .4rem;
 }
+/* Los cuatro botones de «Salas» comparten ancho: en una rejilla de contenido
+   las columnas 1fr toman la medida del más ancho («Entrar a la sala»). */
+.online-room-buttons {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .4rem;
+  width: max-content;
+  max-width: 100%;
+  margin-inline: auto;
+}
+.online-room-buttons > :is(.online-main-actions, .online-filters) { display: contents; }
+#online-lobby .online-room-buttons button { width: 100%; }
 #online-lobby :is(.online-main-actions, .online-filters, .online-chat, .online-mode-choices) button {
   --button-edge: 1.45rem;
   display: inline-flex;
@@ -696,4 +708,33 @@
 #online-lobby .online-frame-options button[aria-pressed="true"] {
   border-color: #ffd46e;
   background-color: #274a85;
+}
+
+/* Pantallas fijas: el lobby nunca se desplaza de arriba abajo. La cabecera y el marco
+   quedan quietos; si un formulario largo no cabe, se desplaza solo dentro de su panel. */
+.online-shell { overflow: hidden; }
+.online-plaza { flex: 1 1 auto; min-height: 0; overflow: hidden; }
+.online-directory { min-height: 0; }
+.online-banner { max-height: 30dvh; object-fit: cover; object-position: center 62%; }
+.online-setup:not([hidden]) {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.online-setup > .online-room-header {
+  position: sticky;
+  z-index: 2;
+  top: -.8rem;
+  margin: -.8rem -.8rem 0;
+  padding: .8rem .8rem .35rem;
+  background: #94492f;
+  box-shadow: 0 3px 5px #3c1f1466;
+}
+@media (max-width: 420px) {
+  .online-setup > .online-room-header { top: -.55rem; margin: -.55rem -.55rem 0; padding: .55rem .55rem .3rem; }
+}
+@media (max-width: 375px) {
+  .online-setup > .online-room-header { margin-inline: -.4rem; padding-inline: .4rem; }
 }
