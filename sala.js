@@ -51,6 +51,23 @@ window.RealesIdealesSala = function createSala({
       : number(rank.xp) + ' / ' + number(rank.nextXp) + ' XP';
   }
 
+  // Cosméticos equipados en la tienda de avatares: capas detrás y delante del personaje.
+  function renderCosmetics(node, side, value, full) {
+    const cosm = window.RealesIdealesCosmeticos;
+    const look = side ? cosm.normalize(value) : cosm.normalize({});
+    const key = side + ':' + JSON.stringify(look);
+    const back = node.querySelector('.wr-cosm.cosm-back');
+    const front = node.querySelector('.wr-cosm.cosm-front');
+    back.dataset.full = front.dataset.full = String(Boolean(full));
+    if (back.dataset.key === key) return;
+    back.dataset.key = key;
+    const layers = cosm.layers(side, look);
+    back.innerHTML = layers.back;
+    front.innerHTML = layers.front;
+    const worn = cosm.describe(look);
+    node.querySelector('.wr-hero-art').alt = worn.length ? 'Con ' + worn.join(', ') : '';
+  }
+
   function renderSeat(node, player, { own }) {
     const side = player.side;
     node.dataset.side = side ?? 'none';
@@ -100,6 +117,7 @@ window.RealesIdealesSala = function createSala({
       if (art.getAttribute('src') !== source.src) art.src = source.src;
       art.dataset.full = String(source.full);
     }
+    renderCosmetics(node, known ? side : null, player.cosmetics, known && heroArt(side, player.character).full);
     const flagSide = side ?? (own ? 'R' : view.me.side === 'I' ? 'R' : 'I');
     const emblem = 'assets/clay/emblemas/' + (flagSide === 'I' ? 'idealista' : 'realista') + '.webp';
     const flagArt = flag.querySelector('img');

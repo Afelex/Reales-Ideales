@@ -2,12 +2,12 @@
 
 const scope = new URL(self.registration.scope);
 const cachePrefix = 'reales-ideales:' + scope.href + ':';
-const cacheName = cachePrefix + 'v23';
+const cacheName = cachePrefix + 'v24';
 const entry = new URL('./', scope).href;
 
 const shell = [
   './', 'manifest.webmanifest', 'pwa.js', 'app.js', 'game.js', 'ai.js', 'combat-fx.js',
-  'fx.js', 'tutorial.js', 'progression.js', 'marcos.js', 'sala.js', 'online.js', 'avatar-shop.js', 'avatar-shop.css', 'styles.css', 'online.css', 'sala.css', 'tutorial.css',
+  'fx.js', 'tutorial.js', 'progression.js', 'marcos.js', 'sala.js', 'cosmeticos.js', 'online.js', 'avatar-shop.js', 'avatar-shop.css', 'styles.css', 'online.css', 'sala.css', 'tutorial.css',
 ];
 const art = (folder, names, extension = 'webp') => names.map(name => `assets/${folder}/${name}.${extension}`);
 const animals = ['cuy', 'gallo', 'gato', 'guacamayo', 'llama', 'mono', 'rana', 'tigrillo'];

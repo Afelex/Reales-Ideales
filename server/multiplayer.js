@@ -6,6 +6,7 @@ const rules = require('../game');
 const { decisionSide } = require('../ai');
 const progression = require('../progression');
 const frames = require('../marcos');
+const cosmetics = require('../cosmeticos');
 
 const SIDES = ['I', 'R'];
 const POWERS = Object.keys(rules.POWERS);
@@ -134,7 +135,7 @@ function publicRoom(room, now) {
       return {
         side, name: player.name, ready: player.ready, character: player.character, host: Boolean(player.host),
         power: room.mode === 'no-specials' ? null : player.power, frame: player.frame,
-        xp: rank.xp, level: rank.level, rank: rank.name, nextXp: rank.nextXp,
+        cosmetics: player.cosmetics, xp: rank.xp, level: rank.level, rank: rank.name, nextXp: rank.nextXp,
         remainingXp: rank.remaining, progressPercent: rank.progressPercent, isMax: rank.isMax,
         connected: isConnected(player, now),
       };
@@ -324,7 +325,7 @@ function createMultiplayerServer({ now = Date.now, origins = process.env.ALLOWED
       name, token: randomBytes(24).toString('base64url'), ready: false, seenAt: time, faction: null,
       transitions: body.transitions === true,
       character: DEFAULT_CHARACTER[side], power: 'fire', frame: frames.normalize(body.frame),
-      xp: progression.normalizeXp(body.xp), host: !SIDES.some(key => room.players[key]),
+      cosmetics: cosmetics.normalize(body.cosmetics), xp: progression.normalizeXp(body.xp), host: !SIDES.some(key => room.players[key]),
       joinedAt: time, activeAt: time, readyAt: null, lastMessage: null,
     };
     roomNote(room, name + (room.players[side].host ? ' creó la sala.' : ' entró a la sala.'), time);
