@@ -145,6 +145,17 @@ test('el directorio solo muestra salas creadas y conserva la ilustración del re
   assert.deepEqual((await call()).rooms, []);
 });
 
+test('los cosméticos del avatar se validan y el rival los ve en la sala', async t => {
+  const { call } = await serverFor(t);
+  const host = await call('', { playerName: 'Killa', name: 'Estilo',
+    cosmetics: { bandera: 'sol', efecto: 'hack', accesorios: ['cape', 'glasses', 'cape', 'jetpack'], deluxe: 'crown' } });
+  const guest = await call('/' + host.room.code + '/join', { playerName: 'Inti', cosmetics: 'no' });
+  const seen = guest.room.players.find(player => player.name === 'Killa');
+  assert.deepEqual(seen.cosmetics, { bandera: 'sol', efecto: null, accesorios: ['glasses', 'cape'], deluxe: 'crown' });
+  const plain = guest.room.players.find(player => player.name === 'Inti');
+  assert.deepEqual(plain.cosmetics, { bandera: null, efecto: null, accesorios: [], deluxe: null });
+});
+
 test('el chat se comparte entre sesiones y la presencia caduca al salir del vestíbulo', async t => {
   const { call, advance } = await serverFor(t);
   const lobby = body => call('', body, undefined, 'lobby');

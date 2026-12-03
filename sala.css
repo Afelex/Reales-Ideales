@@ -150,6 +150,26 @@
   object-fit: contain;
 }
 .wr-hero-art[hidden], .wr-hero-power[hidden] { display: none; }
+/* Cosméticos de la tienda: misma caja que el arte de cuerpo entero (2:3). */
+.wr-cosm {
+  position: absolute;
+  top: -7%;
+  left: 73%;
+  width: min(63%, calc(var(--wr-seat-height) * 1.68));
+  aspect-ratio: 2 / 3;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.wr-seat[data-who="rival"] .wr-cosm { left: 26%; }
+.wr-cosm:empty { display: none; }
+/* El retrato recorta los bordes: aura y brillo más estrechos, emblema Deluxe junto a la cabeza. */
+.wr-cosm .cosm-aura { inset: 6% 9% 0; }
+.wr-cosm .cosm-deluxe-glow { inset: 4% 11% 0; }
+.wr-cosm .cosm-deluxe { top: 28%; left: 0; right: auto; width: 22%; height: 15%; }
+/* En el asiento rival el personaje mira al otro lado: estandarte y emblema van a la derecha. */
+.wr-seat[data-who="rival"] .wr-cosm .cosm-flag { left: auto; right: -20%; transform: rotate(12deg); }
+.wr-seat[data-who="rival"] .wr-cosm .cosm-deluxe { left: auto; right: -2%; top: 58%; }
+.wr-seat[data-who="rival"] .wr-cosm .cosm-wear-sticker { right: auto; left: 26%; }
 #war-room .wr-hero-flag {
   position: absolute;
   z-index: 3;

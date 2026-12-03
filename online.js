@@ -83,10 +83,13 @@ window.RealesIdealesOnline = function createOnline({ characterArt, heroArt, powe
   let savedAvatar = 'otorongo';
   let savedFrame = 'clasico';
   let selectedFrame = savedFrame;
+  const cosmetics = window.RealesIdealesCosmeticos;
+  let savedCosmetics = cosmetics.normalize({});
   try {
     savedName = localStorage.getItem(nameKey) ?? '';
     savedAvatar = localStorage.getItem(nameKey + '-avatar') === 'llama' ? 'llama' : 'otorongo';
     savedFrame = frames.normalize(localStorage.getItem(nameKey + '-marco'));
+    savedCosmetics = cosmetics.normalize(JSON.parse(localStorage.getItem(nameKey + '-cosmeticos') || '{}'));
   } catch { /* sin almacenamiento */ }
   nameInput.value = savedName;
   avatar.value = savedAvatar;
@@ -231,7 +234,7 @@ window.RealesIdealesOnline = function createOnline({ characterArt, heroArt, powe
   }
   function aiView() {
     const me = { name: savedName || 'Tú', xp: getProgressProfile().xp, side: aiRoom.side,
-      character: aiRoom.character, power: aiRoom.power, frame: savedFrame, ready: false, host: true };
+      character: aiRoom.character, power: aiRoom.power, frame: savedFrame, cosmetics: savedCosmetics, ready: false, host: true };
     const rivalSide = opposite(aiRoom.side);
     const rival = { name: 'IA', ai: true, side: rivalSide, character: defaultCharacter(rivalSide),
       power: 'random', ready: true, xp: null };
@@ -532,9 +535,20 @@ window.RealesIdealesOnline = function createOnline({ characterArt, heroArt, powe
   });
 
   const shopRoot = byId("avatar-shop");
-  const avatarShop = window.RealesIdealesAvatarShop({root:shopRoot,frames,heroArt,roster,defaultCharacter,characterName,
-    getEquipped:()=>savedFrame,
-    onEquip: id=>{savedFrame=selectedFrame=frames.normalize(id);try{localStorage.setItem(nameKey+"-marco",savedFrame);}catch{/* sin almacenamiento */}}});
+  const avatarShop = window.RealesIdealesAvatarShop({
+    root: shopRoot, frames, heroArt, roster, defaultCharacter, characterName,
+    getEquipped: () => savedFrame,
+    onEquip: id => {
+      savedFrame = selectedFrame = frames.normalize(id);
+      try { localStorage.setItem(nameKey + '-marco', savedFrame); } catch { /* sin almacenamiento */ }
+    },
+    getCosmetics: () => savedCosmetics,
+    onCosmetics: value => {
+      savedCosmetics = cosmetics.normalize(value);
+      try { localStorage.setItem(nameKey + '-cosmeticos', JSON.stringify(savedCosmetics)); } catch { /* sin almacenamiento */ }
+    },
+    getRank: () => progression.getProgress(getProgressProfile().xp),
+  });
 
   function showSetup(mode) {
     if (mode === 'ai') {
@@ -574,7 +588,11 @@ window.RealesIdealesOnline = function createOnline({ characterArt, heroArt, powe
       onPrepare();
     }
     profileRankCard.hidden = mode !== 'profile' && !shopping;
-    if (shopping) { avatarShop.open(createFaction); appendRankDisplay(profileRankCard, getProgressProfile().xp); setup.scrollTop = 0; }
+    if (shopping) {
+      avatarShop.open(createFaction);
+      appendRankDisplay(profileRankCard, getProgressProfile().xp);
+      setup.scrollTop = 0;
+    }
     if (mode === 'profile') {
       selectedFrame = savedFrame;
       frameSide.value = createFaction;
@@ -632,6 +650,7 @@ window.RealesIdealesOnline = function createOnline({ characterArt, heroArt, powe
         name: player.name, xp: player.xp ?? 0, host: player.host, ready: player.ready,
         connected: player.connected, side: choosing ? null : player.side,
         frame: own ? savedFrame : frames.normalize(player.frame),
+        cosmetics: own ? savedCosmetics : cosmetics.normalize(player.cosmetics),
         character: own && !player.ready ? mine.character : player.character,
         power: own && !player.ready ? mine.power : player.power,
       };
@@ -775,7 +794,7 @@ window.RealesIdealesOnline = function createOnline({ characterArt, heroArt, powe
     try {
       const snapshot = await request(code ? '/' + code + '/join' : '', {
         playerName: name, name: byId('online-room-name').value, factions: true, mode: 'classic', transitions: true,
-        xp: getProgressProfile().xp, frame: savedFrame,
+        xp: getProgressProfile().xp, frame: savedFrame, cosmetics: savedCosmetics,
       });
       if (attempt !== generation) {
         request('/' + snapshot.room.code + '/leave', {}, snapshot.token).catch(() => {});

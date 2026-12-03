@@ -53,6 +53,8 @@ La sala se adapta a la pantalla. En pantallas bajas se puede desplazar para acce
 
 En el menú de tres rayas puedes editar tu perfil, entrar con un código o jugar en el mismo dispositivo. El chat y la lista de conectados usan el nombre y el avatar del perfil.
 
+El botón **Avatares** del lobby (y «Tienda de avatares» en el menú) abre la tienda. Allí pruebas y equipas fondos, estandartes, efectos, accesorios y modelos Deluxe; todo es gratis mientras la tienda está en prueba. Lo equipado se guarda en el dispositivo y se ve en la sala de espera, también para el rival en línea. Es solo decorativo: no cambia ninguna regla.
+
 Railway ejecuta `server/multiplayer.js`, que valida los turnos, sincroniza el tablero y envía a cada jugador su propia reserva. Las salas se guardan en memoria de una sola instancia. Una recarga de la pestaña permite volver a la partida durante el período de reconexión de 75 segundos. Un reinicio o un nuevo despliegue del servidor cierra las salas activas.
 
 Para probar el modo en local, ejecuta `npm start` en la raíz y sirve esta misma carpeta con `python3 -m http.server 8000` en otra terminal. Abre `http://localhost:8000` en dos sesiones de navegador independientes. Railway usa el puerto asignado en `PORT` y comprueba `/api/health`.
@@ -151,7 +153,7 @@ La partida dura como máximo **10 minutos** (reloj «Faltan» junto a la llama) 
 
 ## Monedas
 
-Cada partida empieza con cero monedas por bando. Un combate potente da **10 monedas** a cada participante que cumpla la condición: fuerza final de 3 o más, usar un poder especial o activar un Golpe decisivo. Cada baja causada por una victoria, incluida la segunda baja de un combo, da **20 más**; los empates no dan monedas por bajas. Los saldos se ven en el HUD (botón de moneda) y en las estadísticas. No influyen en la victoria, no se compran con dinero real y todavía no hay cartera permanente ni tienda.
+Cada partida empieza con cero monedas por bando. Un combate potente da **10 monedas** a cada participante que cumpla la condición: fuerza final de 3 o más, usar un poder especial o activar un Golpe decisivo. Cada baja causada por una victoria, incluida la segunda baja de un combo, da **20 más**; los empates no dan monedas por bajas. Los saldos se ven en el HUD (botón de moneda) y en las estadísticas. No influyen en la victoria, no se compran con dinero real y todavía no hay cartera permanente. La tienda de avatares no usa monedas por ahora.
 
 ## Escenario «Montañas del Duelo»
 
