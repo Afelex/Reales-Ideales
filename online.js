@@ -21,6 +21,10 @@ window.RealesIdealesOnline = function createOnline({ characterArt, heroArt, powe
   const menu = byId('online-menu');
   const menuItems = byId('online-menu-items');
   const avatar = byId('online-avatar');
+  const frames = window.RealesIdealesMarcos;
+  const frameField = byId('online-frame-field');
+  const frameSide = byId('online-frame-side');
+  const frameOptions = byId('online-frame-options');
   const chatForm = byId('online-chat-form');
   const chatInput = byId('online-chat-message');
   const chatLog = byId('online-chat-log');
@@ -68,9 +72,12 @@ window.RealesIdealesOnline = function createOnline({ characterArt, heroArt, powe
 
   let savedName = '';
   let savedAvatar = 'otorongo';
+  let savedFrame = 'clasico';
+  let selectedFrame = savedFrame;
   try {
     savedName = localStorage.getItem(nameKey) ?? '';
     savedAvatar = localStorage.getItem(nameKey + '-avatar') === 'llama' ? 'llama' : 'otorongo';
+    savedFrame = frames.normalize(localStorage.getItem(nameKey + '-marco'));
   } catch { /* sin almacenamiento */ }
   nameInput.value = savedName;
   avatar.value = savedAvatar;
@@ -111,7 +118,7 @@ window.RealesIdealesOnline = function createOnline({ characterArt, heroArt, powe
   }
   function aiView() {
     const me = { name: savedName || 'Tú', xp: getProgressProfile().xp, side: aiRoom.side,
-      character: aiRoom.character, power: aiRoom.power, ready: aiRoom.ready, host: true };
+      character: aiRoom.character, power: aiRoom.power, frame: savedFrame, ready: aiRoom.ready, host: true };
     const rivalSide = opposite(aiRoom.side);
     const rival = { name: 'IA', ai: true, side: rivalSide, character: defaultCharacter(rivalSide),
       power: 'random', ready: true, xp: null };
@@ -391,6 +398,32 @@ window.RealesIdealesOnline = function createOnline({ characterArt, heroArt, powe
     menuItems.hidden = !open;
     menu.setAttribute('aria-expanded', String(open));
   }
+  function renderFrameOptions() {
+    for (const button of frameOptions.children) {
+      button.dataset.side = frameSide.value;
+      button.querySelector('img').src = frames.art(frameSide.value, button.dataset.frame);
+      button.setAttribute('aria-pressed', String(button.dataset.frame === selectedFrame));
+    }
+  }
+  for (const [id, label] of Object.entries(frames.themes)) {
+    const button = element('button');
+    button.type = 'button';
+    button.dataset.frame = id;
+    const img = element('img');
+    img.alt = '';
+    img.width = 120;
+    img.height = 40;
+    button.append(img, element('span', '', label));
+    frameOptions.append(button);
+  }
+  frameSide.addEventListener('change', renderFrameOptions);
+  frameOptions.addEventListener('click', event => {
+    const button = event.target.closest('button');
+    if (!button) return;
+    selectedFrame = frames.normalize(button.dataset.frame);
+    renderFrameOptions();
+  });
+
   function showSetup(mode) {
     if (mode === 'ai') {
       openAiRoom();
@@ -417,6 +450,7 @@ window.RealesIdealesOnline = function createOnline({ characterArt, heroArt, powe
     joinConfirm.hidden = mode !== 'join';
     byId('online-save-name').hidden = mode !== 'profile';
     byId('online-avatar-field').hidden = mode !== 'profile';
+    frameField.hidden = mode !== 'profile';
     setupTitle.textContent = {
       mode: 'Crear partida', create: 'Contra otro jugador', code: 'Entrar con código',
       join: 'Entrar a la sala', profile: 'Mi perfil', local: 'En este dispositivo',
@@ -426,7 +460,12 @@ window.RealesIdealesOnline = function createOnline({ characterArt, heroArt, powe
       onPrepare();
     }
     profileRankCard.hidden = mode !== 'profile';
-    if (mode === 'profile') appendRankDisplay(profileRankCard, getProgressProfile().xp);
+    if (mode === 'profile') {
+      selectedFrame = savedFrame;
+      frameSide.value = createFaction;
+      renderFrameOptions();
+      appendRankDisplay(profileRankCard, getProgressProfile().xp);
+    }
     (pickingMode ? aiChoice : offline ? setupTitle : nameInput).focus({ preventScroll: true });
     if (offline || mode === 'create') lobby.querySelector('.online-shell').scrollTop = 0;
   }
@@ -483,6 +522,7 @@ window.RealesIdealesOnline = function createOnline({ characterArt, heroArt, powe
       : {
         name: player.name, xp: player.xp ?? 0, host: player.host, ready: player.ready,
         connected: player.connected, side: choosing ? null : player.side,
+        frame: own ? savedFrame : frames.normalize(player.frame),
         character: own && !player.ready ? mine.character : player.character,
         power: own && !player.ready ? mine.power : player.power,
       };
@@ -614,7 +654,7 @@ window.RealesIdealesOnline = function createOnline({ characterArt, heroArt, powe
     try {
       const snapshot = await request(code ? '/' + code + '/join' : '', {
         playerName: name, name: byId('online-room-name').value, factions: true, mode: 'classic',
-        xp: getProgressProfile().xp,
+        xp: getProgressProfile().xp, frame: savedFrame,
       });
       if (attempt !== generation) {
         request('/' + snapshot.room.code + '/leave', {}, snapshot.token).catch(() => {});
@@ -762,6 +802,8 @@ window.RealesIdealesOnline = function createOnline({ characterArt, heroArt, powe
   byId('online-setup-back').addEventListener('click', back);
   byId('online-save-name').addEventListener('click', () => {
     if (!playerName()) return;
+    savedFrame = selectedFrame;
+    try { localStorage.setItem(nameKey + '-marco', savedFrame); } catch { /* sin almacenamiento */ }
     showSetup('');
     resetPoll();
     nextPoll(0);

@@ -2,12 +2,12 @@
 
 const scope = new URL(self.registration.scope);
 const cachePrefix = 'reales-ideales:' + scope.href + ':';
-const cacheName = cachePrefix + 'v14';
+const cacheName = cachePrefix + 'v16';
 const entry = new URL('./', scope).href;
 
 const shell = [
   './', 'manifest.webmanifest', 'pwa.js', 'app.js', 'game.js', 'ai.js', 'combat-fx.js',
-  'fx.js', 'tutorial.js', 'progression.js', 'sala.js', 'online.js', 'styles.css', 'online.css', 'sala.css', 'tutorial.css',
+  'fx.js', 'tutorial.js', 'progression.js', 'marcos.js', 'sala.js', 'online.js', 'styles.css', 'online.css', 'sala.css', 'tutorial.css',
 ];
 const art = (folder, names, extension = 'webp') => names.map(name => `assets/${folder}/${name}.${extension}`);
 const animals = ['cuy', 'gallo', 'gato', 'guacamayo', 'llama', 'mono', 'rana', 'tigrillo'];
@@ -36,6 +36,8 @@ const offlineFiles = new Set([
     'pestana', 'pestana-activa', 'rayos-titulo', 'tarjeta-personaje-elegida',
     'tarjeta-personaje-idealista', 'tarjeta-personaje-realista', 'titulo-panel', 'ventana',
   ], 'png'),
+  ...art('sala/marcos', ['idealista', 'realista'].flatMap(side =>
+    ['rayos', 'castillo', 'fuego', 'espacio', 'sol', 'luna'].map(theme => side + '-' + theme))),
   ...art('sala/personajes', [
     'idealista-cuy', 'idealista-gallo', 'idealista-gato', 'idealista-guacamayo',
     'idealista-llama', 'idealista-mono', 'idealista-sapo', 'idealista-tigrillo',
