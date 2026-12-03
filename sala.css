@@ -8,7 +8,10 @@
 #online-lobby[data-view="sala"] .online-header,
 #online-lobby[data-view="sala"] .online-status { display: none; }
 #online-lobby[data-view="sala"] .online-plaza { background: none; }
-#online-lobby[data-view="sala"] .online-shell { width: min(100%, 30rem); }
+/* La concha ocupa toda la ventana para que la cinta VERSUS cruce de borde a borde;
+   la sala mantiene su columna de 30rem. */
+#online-lobby[data-view="sala"] .online-shell { width: 100%; overflow-x: hidden; }
+#online-lobby[data-view="sala"] #war-room { width: min(100%, 30rem); margin-inline: auto; }
 
 #war-room {
   --wr-font: "Fredoka", "Baloo 2", ui-rounded, "Arial Rounded MT Bold", "Trebuchet MS", system-ui, sans-serif;
@@ -391,19 +394,91 @@
   background: linear-gradient(45deg, transparent 45%, #ff3b30 46% 54%, transparent 55%);
 }
 
+/* Cinta VERSUS: pantalla LED de borde a borde. El texto y las barras de «no pasar»
+   avanzan de izquierda a derecha bajo una rejilla fija de puntos; algunos puntos parpadean. */
 .wr-versus {
+  --led-pitch: 3px;
+  --led-on: #ffc828;
+  --led-off: #4a2f12;
   position: relative;
-  height: clamp(22px, 3.2dvh, 34px);
-  margin: -3px -3px;
-  background: url("assets/sala/duelo/cinta-versus.png") center / 100% 100% no-repeat;
-  color: #382312;
-  font: 700 clamp(12px, 4vw, 19px)/1 var(--wr-font);
-  letter-spacing: .025em;
+  z-index: 1;
+  height: clamp(26px, 3.6dvh, 38px);
+  margin: -2px calc(-1 * max(10px, env(safe-area-inset-right))) -2px calc(-1 * max(10px, env(safe-area-inset-left)));
+  overflow: hidden;
+  border-block: 3px solid #e7a91c;
+  background: #170c04;
+  box-shadow: 0 2px 0 #6b3d0c, 0 -2px 0 #6b3d0c, inset 0 0 10px #000c;
 }
-.wr-versus span { position: absolute; top: 50%; transform: translate(-50%, -50%); }
-.wr-versus span:nth-child(1) { left: 21%; }
-.wr-versus span:nth-child(2) { left: 46%; }
-.wr-versus span:nth-child(3) { left: 71%; }
+.wr-versus::before, .wr-versus::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+/* LEDs apagados. */
+.wr-versus::before {
+  background: radial-gradient(circle, var(--led-off) 42%, transparent 50%) 0 0 / var(--led-pitch) var(--led-pitch);
+}
+/* Chispas: puntos sueltos que se encienden y apagan sobre la rejilla. */
+.wr-versus::after {
+  --p: var(--led-pitch);
+  background:
+    radial-gradient(circle at calc(var(--p) / 2) calc(var(--p) / 2), #fff1b8 calc(var(--p) * .4), transparent calc(var(--p) * .5)) calc(var(--p) * 4) 0 / calc(var(--p) * 37) calc(var(--p) * 5),
+    radial-gradient(circle at calc(var(--p) / 2) calc(var(--p) / 2), var(--led-on) calc(var(--p) * .4), transparent calc(var(--p) * .5)) calc(var(--p) * 19) calc(var(--p) * 2) / calc(var(--p) * 53) calc(var(--p) * 7),
+    radial-gradient(circle at calc(var(--p) / 2) calc(var(--p) / 2), #ffe27a calc(var(--p) * .4), transparent calc(var(--p) * .5)) calc(var(--p) * 31) var(--p) / calc(var(--p) * 29) calc(var(--p) * 6);
+  background-repeat: repeat;
+  animation: wr-led-twinkle 1.6s steps(1, end) infinite;
+}
+.wr-led-glow {
+  position: absolute;
+  inset: 0;
+  filter: drop-shadow(0 0 2px #ffb300) drop-shadow(0 0 5px #ff8a0088);
+}
+.wr-led-screen {
+  position: absolute;
+  inset: 0;
+  -webkit-mask: radial-gradient(circle, #000 45%, transparent 52%) 0 0 / var(--led-pitch) var(--led-pitch);
+  mask: radial-gradient(circle, #000 45%, transparent 52%) 0 0 / var(--led-pitch) var(--led-pitch);
+}
+.wr-led-track {
+  display: flex;
+  width: max-content;
+  height: 100%;
+  animation: wr-led-scroll 28s linear infinite;
+}
+.wr-led-run { display: flex; align-items: center; height: 100%; }
+.wr-led-run b {
+  padding-inline: .45em;
+  color: var(--led-on);
+  font: 700 clamp(18px, 2.9dvh, 27px)/1 var(--wr-font);
+  letter-spacing: .1em;
+}
+/* Barras diagonales de cinta de «no pasar». */
+.wr-led-run i {
+  width: 2.1em;
+  height: 72%;
+  margin-inline: .35em;
+  font-size: clamp(18px, 2.9dvh, 27px);
+  background: repeating-linear-gradient(115deg, var(--led-on) 0 .3em, transparent .3em .62em);
+}
+/* En pantallas anchas la cinta sale de la columna y cruza toda la ventana. */
+@media (min-width: 700px) {
+  .wr-versus { margin-inline: calc(50% - 50vw); }
+}
+@keyframes wr-led-scroll { from { transform: translateX(-50%); } to { transform: translateX(0); } }
+@keyframes wr-led-twinkle {
+  0%   { opacity: 1; }
+  12%  { opacity: .25; background-position: calc(var(--p) * 9) 0, calc(var(--p) * 41) var(--p), calc(var(--p) * 2) calc(var(--p) * 3); }
+  27%  { opacity: .9; background-position: calc(var(--p) * 22) var(--p), calc(var(--p) * 7) calc(var(--p) * 4), calc(var(--p) * 17) 0; }
+  41%  { opacity: 0; }
+  55%  { opacity: 1; background-position: calc(var(--p) * 30) calc(var(--p) * 3), calc(var(--p) * 28) 0, calc(var(--p) * 11) calc(var(--p) * 4); }
+  73%  { opacity: .5; background-position: calc(var(--p) * 13) calc(var(--p) * 2), calc(var(--p) * 47) calc(var(--p) * 5), calc(var(--p) * 24) var(--p); }
+  88%  { opacity: 1; background-position: calc(var(--p) * 35) calc(var(--p) * 4), calc(var(--p) * 3) calc(var(--p) * 3), calc(var(--p) * 6) calc(var(--p) * 2); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wr-led-track, .wr-versus::after { animation: none; }
+  .wr-led-track { transform: translateX(-25%); }
+}
 .wr-go-note {
   align-self: center;
   margin: 0;
