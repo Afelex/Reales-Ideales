@@ -150,8 +150,7 @@ window.RealesIdealesSala = function createSala({
     const canStart = view.canStart;
     const locked = view.pending || me.ready;
     readyButton.hidden = canStart;
-    readyButton.textContent = me.ready ? (view.allReady ? 'Listo' : 'Espera')
-      : view.canReady ? 'Confirmar' : 'Espera';
+    readyButton.textContent = me.ready ? 'Listo' : 'En espera';
     readyButton.setAttribute('aria-pressed', String(Boolean(me.ready)));
     readyButton.title = me.ready ? 'Pulsa para cancelar tu confirmación' : 'Confirma tu selección';
     readyButton.setAttribute('aria-label', me.ready ? readyButton.textContent + ': cancelar confirmación'

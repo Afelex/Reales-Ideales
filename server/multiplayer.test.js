@@ -32,10 +32,10 @@ async function serverFor(t) {
   return { call, advance: ms => { time += ms; }, wait, base };
 }
 
-async function openRoom(call, factions = false) {
-  const blue = await call('', { playerName: 'Alfredo', name: 'Duelo en los Andes', factions });
+async function openRoom(call, factions = false, transitions = false) {
+  const blue = await call('', { playerName: 'Alfredo', name: 'Duelo en los Andes', factions, transitions });
   const path = '/' + blue.room.code;
-  const red = await call(path + '/join', { playerName: 'Rival' });
+  const red = await call(path + '/join', { playerName: 'Rival', transitions });
   return { blue, red, path };
 }
 
@@ -348,9 +348,58 @@ test('el invitado inactivo que no eligió bando recibe el contrario y valores po
   assert.equal(started.game.players.I.hand.length, 3);
 });
 
+test('ambos confirman, cualquiera cancela y el reloj del combate espera a las dos cargas', async t => {
+  const { call, advance } = await serverFor(t);
+  const { blue, red, path } = await openRoom(call, false, true);
+  const ready = (token, value) => call(path + '/ready', { ready: value, character: 'cuy', power: 'fire' }, token);
+  const load = (token, countdown) => call(path + '/loaded', { countdown }, token);
+  assert.equal((await ready(blue.token, true)).countdown, null);
+  const first = await ready(red.token, true);
+  assert.equal(first.countdown.at - first.serverTime, 3000);
+  assert.deepEqual((await call(path, undefined, blue.token)).countdown, first.countdown);
+  assert.equal((await call(path + '/start', {}, blue.token)).room.state, 'waiting');
+  assert.equal((await load(blue.token, first.countdown.id)).status, 409);
+  advance(1000);
+  const cancelled = await ready(red.token, false);
+  assert.equal(cancelled.countdown, null);
+  assert.equal(cancelled.room.players.find(player => player.side === blue.side).ready, true);
+  assert.equal(cancelled.room.players.find(player => player.side === red.side).ready, false);
+  const next = await ready(red.token, true);
+  assert.notEqual(next.countdown.id, first.countdown.id);
+  advance(3000);
+  assert.equal((await ready(blue.token, false)).status, 409);
+  assert.equal((await load(red.token, first.countdown.id)).status, 409);
+  const firstLoaded = await load(blue.token, next.countdown.id);
+  assert.equal(firstLoaded.startedAt, null);
+  assert.equal(firstLoaded.deadline, null);
+  assert.equal((await load(blue.token, next.countdown.id)).game, null);
+  advance(1500);
+  const started = await load(red.token, next.countdown.id);
+  assert.equal(started.room.state, 'playing');
+  assert.equal(started.countdown, null);
+  assert.equal(started.startedAt, started.serverTime);
+  assert.equal(started.deadline - started.startedAt, 600_000);
+  assert.equal((await call(path, undefined, blue.token)).startedAt, started.startedAt);
+});
+
+test('si falta una carga la sala vuelve a la espera sin iniciar combate', async t => {
+  const { call, wait, advance } = await serverFor(t);
+  const { blue, red, path } = await openRoom(call, false, true);
+  const ready = { ready: true, character: 'cuy', power: 'fire' };
+  await call(path + '/ready', ready, blue.token);
+  const { countdown } = await call(path + '/ready', ready, red.token);
+  advance(3000);
+  await call(path + '/loaded', { countdown: countdown.id }, blue.token);
+  await wait(25_000, [blue.token, red.token], path);
+  const snapshot = await call(path, undefined, blue.token);
+  assert.equal(snapshot.game, null);
+  assert.equal(snapshot.countdown, null);
+  assert.ok(snapshot.room.players.every(player => !player.ready));
+});
+
 test('el estado del servidor anuncia las funciones de la sala', async t => {
   const { base } = await serverFor(t);
   const health = await (await fetch(base + 'health')).json();
   assert.equal(health.status, 'ok');
-  assert.deepEqual(health.features, ['modos', 'anfitrion', 'inicio-automatico', 'chat-sala', 'codigos-4']);
+  assert.deepEqual(health.features, ['modos', 'anfitrion', 'inicio-automatico', 'chat-sala', 'codigos-4', 'cuenta-regresiva']);
 });

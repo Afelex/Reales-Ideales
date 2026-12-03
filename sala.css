@@ -834,3 +834,67 @@
 }
 .wr-rankbar::before { left: -6px; }
 .wr-rankbar::after { right: -6px; transform: translateY(-50%) scaleX(-1); }
+
+/* Pantallas de carga y confirmación del duelo. */
+.wr-transition {
+  width: min(86vw, 22rem);
+  max-width: none;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: #fff9e7;
+  font-family: "Fredoka", "Arial Rounded MT Bold", system-ui, sans-serif;
+}
+.wr-transition::backdrop { background: #101b31d6; }
+.wr-transition-card {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  padding: 22px 24px;
+  border: 3px solid transparent;
+  border-image: url("assets/sala/ui/panel-chat.png") 60 fill / 18px stretch;
+  background: #122c4f;
+  border-radius: 22px;
+  text-align: center;
+}
+#wr-transition-title { margin: 0; font-size: 1.45rem; }
+.wr-transition[data-countdown="true"] #wr-transition-title {
+  padding: 8px 24px;
+  border: 4px solid transparent;
+  border-image: url("assets/sala/ui/boton-verde.png") 52 fill / 17px stretch;
+  font-size: 1.65rem;
+  text-shadow: 0 2px 2px #244916;
+}
+#wr-transition-count {
+  margin: 0;
+  min-width: 1ch;
+  color: #ffda69;
+  font-size: clamp(3rem, 16vw, 5.4rem);
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+#wr-transition-cancel {
+  min-height: 44px;
+  padding: 6px 24px;
+  border: 2px solid #e1b35c;
+  border-radius: 14px;
+  background: linear-gradient(#9e4438, #6b261e);
+  color: inherit;
+  font: 600 1rem "Fredoka", system-ui, sans-serif;
+}
+#wr-transition-cancel:disabled { opacity: .64; }
+.wr-transition-spinner {
+  width: 28px;
+  height: 28px;
+  border: 3px solid #ffffff44;
+  border-top-color: #ffda69;
+  border-radius: 50%;
+  animation: wr-loading .85s linear infinite;
+}
+.wr-transition[data-countdown="true"] .wr-transition-spinner,
+.wr-transition [hidden] { display: none; }
+@keyframes wr-loading { to { transform: rotate(1turn); } }
+@media (prefers-reduced-motion: reduce) {
+  .wr-transition-spinner { animation: none; }
+}
