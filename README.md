@@ -35,18 +35,18 @@ Al publicar cambios en los archivos del juego o en su arte, actualiza la versió
 
 Pulsa **Combate → Crear partida** y elige **Contra la IA** o **Contra otro jugador**. Ambas opciones abren la misma **sala de espera** de Montañas del Duelo (`sala.js`, `sala.css`), diseñada en vertical:
 
-- **Participantes:** placa con nombre, nivel, insignia, grado y barra de experiencia; personaje de cuerpo completo (llama idealista y cuy realista aprobados; el resto usa su retrato), bandera del bando, poder elegido y estado **Preparando** o **¡Listo!**. Al tocar tu personaje aparece **Cambiar**, que abre el selector de personaje y bando.
+- **Participantes:** dos tarjetas de ancho completo con retrato, nombre del personaje, insignia y nombre del bando, y un icono con el nombre del poder elegido. La franja superior de cada tarjeta muestra el nombre del jugador, su grado y experiencia, y el estado de preparación. Al tocar tu personaje aparece **Cambiar**, que abre el selector de personaje y bando.
 - **Mapa:** Montañas del Duelo, el único escenario jugable.
 - **Modo de juego** (uno a la vez; solo lo elige el anfitrión): **Clásico** (poderes, 10 minutos y relojes de decisión), **No Especiales** (sin poderes para ningún bando, tampoco la IA), **No Tiempo** (sin reloj general ni relojes de decisión; se mantienen las 12 rondas de la mesa) y **Muerte súbita de 1 minuto** (60 s con reloj visible y el desempate habitual). Los modos viven en `MODES` de `game.js`.
 - **Botones:** Cambiar personaje, **Especial** (Fuego Victorioso, Asalto Eléctrico, Escarcha Especial o Aleatorio; desactivado en No Especiales) y **Empezar**, que pasa a **¡Listo!** en verde. Pulsar ¡Listo! cancela la confirmación.
-- **¡¡¡Vamos!!!** aparece en el centro cuando ambos están listos. Solo el anfitrión puede pulsarlo.
+- **¡¡¡Vamos!!!** aparece debajo de Empezar cuando ambos están listos. Solo el anfitrión puede pulsarlo.
 - **Chat** con mensajes de los jugadores y avisos del sistema, y barra inferior con el próximo grado y el botón de salida.
 
 **Contra la IA:** el jugador es el anfitrión, elige bando, personaje, poder y modo; la IA ocupa el bando contrario, con su personaje aprobado y un poder al azar permitido, y siempre está ¡Lista! Funciona sin Railway.
 
 **Contra otro jugador:** con un nombre guardado la sala se crea al instante; si no, se pide el nombre. Mientras la plaza rival está libre, su panel muestra el código y el botón **Invitar**. El rival entra desde **Salas** o con la invitación. Cada jugador puede pulsar Empezar en cuanto elige bando; si los dos eligen el mismo o alguien elige la moneda, se sortea. Railway valida en el servidor que solo el anfitrión cambie el modo y pulse ¡¡¡Vamos!!!; si el modo cambia, ambos deben confirmar de nuevo. Si el anfitrión está listo y el invitado, conectado, no confirma en **120 segundos**, la partida empieza sola con valores válidos por defecto; la cuenta regresiva se muestra en la sala. Si el invitado ni siquiera eligió bando, recibe el contrario al del anfitrión (o la moneda), con la llama o el cuy. Las consultas automáticas no cuentan como actividad, y no hay inicio automático con una plaza vacía ni con el invitado desconectado.
 
-La sala se adapta al alto de la pantalla (`fit()` en `sala.js`): los paneles de personaje se quedan con el espacio libre, como en el diseño, y en 360×800, 390×844 y 412×915 todo cabe sin desplazamiento, sin textos cortados ni elementos superpuestos. En pantallas más bajas (360×640) la sala se desplaza.
+Los marcos de personaje conservan la proporción 3:1 y se ajustan al ancho de la sala. Si la pantalla es baja, la sala permite desplazarse para llegar a todos los controles.
 
 ### Prueba real de navegador
 

@@ -137,7 +137,8 @@ async function main() {
       await pickFaction(page, 'R');
       assert.equal(await page.getAttribute('#wr-me', 'data-side'), 'R');
       assert.equal(await page.getAttribute('#wr-rival', 'data-side'), 'I');
-      assert.match(await page.textContent('#wr-rival .wr-hero-caption'), /Nube · Idealistas/);
+      assert.equal(await page.textContent('#wr-rival .wr-hero-caption'), 'Nube');
+      assert.equal(await page.textContent('#wr-rival .wr-faction-name'), 'Idealistas');
       await page.click('#wr-character-grid .wr-pick >> nth=7');
       await page.screenshot({ path: path.join(shots, 'e2e-ia-realistas.png') });
     });
@@ -149,13 +150,16 @@ async function main() {
       assert.match(await page.textContent('#wr-me .wr-hero-caption'), /Chispa|Tizón/);
       await page.click('#wr-change');
       await page.click('#wr-character-grid .wr-pick >> nth=4');
-      assert.match(await page.textContent('#wr-me .wr-hero-caption'), /Copo · Realistas/);
+      assert.equal(await page.textContent('#wr-me .wr-hero-caption'), 'Copo');
+      assert.equal(await page.textContent('#wr-me .wr-faction-name'), 'Realistas');
       assert.match(await page.getAttribute('#wr-me .wr-hero-art', 'src'), /assets\/sala\/personajes\/realista-cuy/);
     });
     await step('Seleccionar un Especial', async () => {
       await page.click('#wr-special');
       await page.click('#wr-special-grid [data-power="electric"]');
       assert.match(await page.getAttribute('#wr-me .wr-hero-power img', 'src'), /electric/);
+      assert.equal(await page.textContent('#wr-me .wr-power-name'), 'Asalto Eléctrico');
+      assert.equal(await page.textContent('#wr-rival .wr-power-name'), 'Aleatorio');
     });
     await step('Las cuatro modalidades se seleccionan de una en una; No Especiales bloquea Especial', async () => {
       for (const mode of ['no-specials', 'no-time', 'sudden-death', 'classic']) {
@@ -163,6 +167,7 @@ async function main() {
         const checked = await page.$$eval('input[name="wr-mode"]:checked', inputs => inputs.map(input => input.value));
         assert.deepEqual(checked, [mode]);
         assert.equal(await page.isDisabled('#wr-special'), mode === 'no-specials');
+        assert.equal(await page.locator('.wr-hero-power:visible').count(), mode === 'no-specials' ? 0 : 2);
       }
     });
     await step('Empezar → ¡Listo! → aparece ¡¡¡Vamos!!! (y cambiar el modo pide confirmar de nuevo)', async () => {

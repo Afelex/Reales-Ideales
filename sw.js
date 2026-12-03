@@ -2,7 +2,7 @@
 
 const scope = new URL(self.registration.scope);
 const cachePrefix = 'reales-ideales:' + scope.href + ':';
-const cacheName = cachePrefix + 'v16';
+const cacheName = cachePrefix + 'v17';
 const entry = new URL('./', scope).href;
 
 const shell = [
@@ -23,7 +23,7 @@ const offlineFiles = new Set([
   ...art('lobby', ['cabecera-cielo', 'llama', 'otorongo', 'plaza-andina', 'tejido']),
   ...art('poderes', ['electric', 'fire', 'frost', 'random']),
   ...art('sala', ['cordon-tejido', 'esquina-dorada', 'fondo-pastel']),
-  ...art('sala/ui', ['emblema-1vs1', 'estado-listo', 'estado-preparando', 'estado-vacio', 'marco-personaje-idealista',
+  ...art('sala/ui', ['estado-listo', 'estado-preparando', 'estado-vacio', 'marco-personaje-idealista',
     'marco-personaje-realista', 'marco-personaje-vacio', 'placa-jugador', 'sello-nivel', 'xp-carril', 'xp-relleno']),
   ...art('sala/ui', [
     'barra-grado', 'boton-amarillo', 'boton-azul', 'boton-morado',

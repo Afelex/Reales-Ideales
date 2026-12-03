@@ -17,15 +17,12 @@ window.RealesIdealesSala = function createSala({
   const readyButton = byId('online-ready');
   const goButton = byId('wr-go');
   const goNote = byId('wr-go-note');
-  const aiNote = byId('wr-ai-note');
   const specialButton = byId('wr-special');
   const changeButton = byId('wr-change');
   const chatLog = byId('wr-chat-log');
   const chatForm = byId('wr-chat-form');
   const chatInput = byId('wr-chat-input');
   const modeInputs = [...root.querySelectorAll('input[name="wr-mode"]')];
-  // La invitación vive dentro del panel vacío del rival.
-  seats.rival.append(byId('wr-code'));
   let view = null;
   let chatSignature = '';
   let countdown = null;
@@ -76,22 +73,19 @@ window.RealesIdealesSala = function createSala({
     const levelNode = node.querySelector('.wr-level');
     levelNode.textContent = rank ? 'Nvl. ' + rank.level : '';
     levelNode.hidden = !rank;
-    node.querySelector('.wr-rank').textContent = player.ai ? 'Rival automático'
-      : player.empty ? 'Plaza libre' : rank?.name ?? '';
+    const rankNode = node.querySelector('.wr-rank');
+    rankNode.textContent = player.ai ? 'Rival automático' : rank?.name ?? '';
+    rankNode.hidden = !rankNode.textContent;
     node.querySelector('.wr-host-chip').hidden = !player.host || view.kind === 'ai' || Boolean(player.empty);
     node.querySelector('.wr-plate').title = player.empty || player.ai ? ''
       : player.name + (rank ? ' · Nivel ' + rank.level + ' · ' + rank.name : '');
     const bar = node.querySelector('.wr-xpbar');
     bar.hidden = !rank;
     fillXpBar(bar, rank);
-    const nameText = player.empty ? 'Esperando rival…' : player.name;
-    node.querySelector('.wr-name-text').textContent = nameText;
-    node.querySelector('.wr-plate-line').dataset.long = String(nameText.length > 12);
+    node.querySelector('.wr-plate-line').textContent = player.empty ? 'Esperando rival…' : player.name;
 
     const hero = node.querySelector('.wr-hero');
     const art = node.querySelector('.wr-hero-art');
-    const flag = node.querySelector('.wr-hero-flag');
-    const caption = node.querySelector('.wr-hero-caption');
     const known = side && player.character && !player.empty;
     art.hidden = !known;
     if (known) {
@@ -99,24 +93,29 @@ window.RealesIdealesSala = function createSala({
       if (art.getAttribute('src') !== source.src) art.src = source.src;
       art.dataset.full = String(source.full);
     }
-    flag.hidden = !side;
-    if (side) flag.src = 'assets/clay/emblemas/' + (side === 'I' ? 'idealista' : 'realista') + '.webp';
     const name = known ? characterName(side, player.character) : '';
-    caption.textContent = !side ? (player.empty ? 'Plaza libre' : 'Bando por definir')
-      : name + ' · ' + sides[side];
-    const powerBadge = node.querySelector('.wr-hero-power');
-    const showPower = modes[view.mode].specials && player.power && known;
-    powerBadge.hidden = !showPower;
-    if (showPower) {
-      powerBadge.querySelector('img').src = powerArt(player.power);
-      powerBadge.title = powers[player.power].name;
+    const caption = node.querySelector('.wr-hero-caption');
+    caption.textContent = name || (side ? '' : 'Bando por definir');
+    caption.hidden = !caption.textContent;
+    const faction = node.querySelector('.wr-hero-faction');
+    faction.hidden = !side || Boolean(player.empty);
+    if (!faction.hidden) {
+      faction.querySelector('img').src = 'assets/clay/emblemas/' + (side === 'I' ? 'idealista' : 'realista') + '.webp';
+      faction.querySelector('.wr-faction-name').textContent = sides[side];
     }
-    hero.disabled = !own || view.pending;
-    hero.setAttribute('aria-label', own
-      ? (name ? 'Tu personaje: ' + name + '. Pulsa para cambiar' : 'Elige tu personaje')
-      : (name ? 'Personaje rival: ' + name : 'Plaza rival'));
-    hero.setAttribute('aria-expanded', String(own && !pop.hidden));
-
+    const powerBadge = node.querySelector('.wr-hero-power');
+    const power = modes[view.mode].specials && known ? powers[player.power] : null;
+    powerBadge.hidden = !power;
+    if (power) {
+      powerBadge.querySelector('img').src = powerArt(player.power);
+      powerBadge.querySelector('.wr-power-name').textContent = power.name;
+    }
+    if (own) {
+      hero.disabled = view.pending || player.ready;
+      const loadout = [name, sides[side], power?.name].filter(Boolean).join(', ');
+      hero.setAttribute('aria-label', loadout ? loadout + '. Cambiar personaje' : 'Elige tu personaje y bando');
+      hero.setAttribute('aria-expanded', String(!pop.hidden));
+    }
     const stateText = player.empty ? 'Plaza libre'
       : player.connected === false ? 'Reconectando…'
         : player.ready ? '¡Listo!' : 'Preparando';
@@ -155,13 +154,11 @@ window.RealesIdealesSala = function createSala({
       : 'No Especiales: los poderes están desactivados para ambos bandos.';
 
     goButton.hidden = !view.allReady;
-    root.querySelector('#wr-vs').hidden = view.allReady;
     goButton.disabled = !view.canStart || view.pending;
     goButton.replaceChildren('¡¡¡Vamos!!!');
     if (!view.canStart) {
       const hint = document.createElement('small');
       hint.textContent = 'Lo inicia el anfitrión';
-      goButton.setAttribute('aria-label', '¡¡¡Vamos!!! Lo inicia el anfitrión');
       goButton.append(hint);
     }
     goButton.classList.toggle('waiting', !view.canStart);
@@ -172,11 +169,7 @@ window.RealesIdealesSala = function createSala({
 
   function updateGoNote() {
     if (!view) return;
-    const notice = view.allReady ? '' : view.notice ?? '';
-    const aiText = view.kind === 'ai' ? notice : '';
-    aiNote.hidden = !aiText;
-    if (aiNote.textContent !== aiText) aiNote.textContent = aiText;
-    let text = view.kind === 'ai' ? '' : notice;
+    let text = view.allReady ? '' : view.notice ?? '';
     if (view.autoStartAt) {
       const seconds = Math.max(0, Math.ceil((view.autoStartAt - Date.now()) / 1000));
       const clock = Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');
@@ -212,35 +205,6 @@ window.RealesIdealesSala = function createSala({
     fillXpBar(byId('wr-footer-bar'), rank);
   }
 
-  // Ajuste de proporciones: los paneles de personaje se quedan con el alto libre de la pantalla,
-  // como en el diseño aprobado; en pantallas bajas conservan su tamaño mínimo y la sala se desplaza.
-  const HERO_MIN = 72;
-  let fitFrame = 0;
-  function fit() {
-    cancelAnimationFrame(fitFrame);
-    fitFrame = requestAnimationFrame(() => {
-      if (root.hidden) return;
-      const shell = root.closest('.online-shell');
-      root.style.setProperty('--wr-hero-h', HERO_MIN + 'px');
-      root.style.setProperty('--wr-pop', '0px');
-      root.style.minHeight = '0';
-      const slack = shell.clientHeight - root.offsetHeight;
-      root.style.minHeight = '';
-      const cap = Math.min(160, shell.clientHeight * .16);
-      // Con poco alto los paneles pueden bajar hasta 60 px antes de que la sala se desplace.
-      const share = Math.max(60, Math.min(cap, HERO_MIN + Math.floor((slack - 2) / 2)));
-      // El marco es 3:1: su alto no puede pasar de un tercio del ancho de su columna.
-      // El alto que sobre se usa para que el personaje sobresalga por encima del marco, como en el diseño.
-      const column = parseFloat(getComputedStyle(seats.me).gridTemplateColumns) || 0;
-      const panel = column ? Math.min(share, Math.floor(column / 3)) : share;
-      const pop = Math.min(share - panel, Math.round(panel * .9));
-      root.style.setProperty('--wr-hero-h', panel + 'px');
-      root.style.setProperty('--wr-pop', pop + 'px');
-    });
-  }
-  window.addEventListener('resize', fit);
-  window.visualViewport?.addEventListener('resize', fit);
-
   function render(next) {
     view = next;
     root.dataset.kind = view.kind;
@@ -258,7 +222,6 @@ window.RealesIdealesSala = function createSala({
     clearInterval(countdown);
     if (view.autoStartAt) countdown = setInterval(updateGoNote, 500);
     if (characterDialog.open) renderCharacterGrid();
-    fit();
   }
 
   function closePop() {
@@ -378,7 +341,6 @@ window.RealesIdealesSala = function createSala({
       root.hidden = false;
       root.closest('dialog')?.setAttribute('data-view', 'sala');
       byId('wr-title').focus({ preventScroll: true });
-      fit();
       root.closest('.online-shell').scrollTop = 0;
     },
     hide() {
