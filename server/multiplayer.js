@@ -5,6 +5,7 @@ const { randomBytes, randomInt } = require('node:crypto');
 const rules = require('../game');
 const { decisionSide } = require('../ai');
 const progression = require('../progression');
+const frames = require('../marcos');
 
 const SIDES = ['I', 'R'];
 const POWERS = Object.keys(rules.POWERS);
@@ -103,7 +104,7 @@ function publicRoom(room, now) {
       const rank = progression.getProgress(player.xp);
       return {
         side, name: player.name, ready: player.ready, character: player.character, host: Boolean(player.host),
-        power: room.mode === 'no-specials' ? null : player.power,
+        power: room.mode === 'no-specials' ? null : player.power, frame: player.frame,
         xp: rank.xp, level: rank.level, rank: rank.name, nextXp: rank.nextXp,
         remainingXp: rank.remaining, progressPercent: rank.progressPercent, isMax: rank.isMax,
         connected: isConnected(player, now),
@@ -289,7 +290,7 @@ function createMultiplayerServer({ now = Date.now, origins = process.env.ALLOWED
     if (!name) fail(400, 'Escribe tu nombre de jugador.');
     room.players[side] = {
       name, token: randomBytes(24).toString('base64url'), ready: false, seenAt: time, faction: null,
-      character: DEFAULT_CHARACTER[side], power: 'fire',
+      character: DEFAULT_CHARACTER[side], power: 'fire', frame: frames.normalize(body.frame),
       xp: progression.normalizeXp(body.xp), host: !SIDES.some(key => room.players[key]),
       joinedAt: time, activeAt: time, readyAt: null, lastMessage: null,
     };

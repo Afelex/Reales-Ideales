@@ -191,17 +191,20 @@
   position: absolute;
   inset: 0;
   z-index: 2;
-  background: url("assets/sala/ui/marco-personaje-idealista.webp") center / 100% 100% no-repeat;
+  background: var(--wr-frame-image, none) center / 100% 100% no-repeat,
+    url("assets/sala/ui/marco-personaje-idealista.webp") center / 100% 100% no-repeat;
   pointer-events: none;
 }
-.wr-seat[data-side="R"] .wr-hero::after { background-image: url("assets/sala/ui/marco-personaje-realista.webp"); }
+.wr-seat[data-side="R"] .wr-hero::after {
+  background-image: var(--wr-frame-image, none), url("assets/sala/ui/marco-personaje-realista.webp");
+}
 .wr-seat[data-side="none"] .wr-hero::after { background-image: url("assets/sala/ui/marco-personaje-vacio.webp"); }
 .wr-seat[data-who="rival"] .wr-hero::after { transform: scaleX(-1); }
-/* La escena queda bajo el borde del marco: su abertura tiene las puntas al 12,5 % de cada lado. */
+/* La escena clásica sangra por debajo del ribete y cubre la carga de un tema. */
 .wr-hero-scene {
   position: absolute;
   inset: 6% 2.5%;
-  clip-path: polygon(11% 0, 89% 0, 100% 50%, 89% 100%, 11% 100%, 0 50%);
+  clip-path: polygon(8% 0, 92% 0, 100% 48%, 92% 100%, 8% 100%, 0 48%);
   background:
     radial-gradient(18% 30% at 22% 30%, #e8f6ff, transparent 70%),
     radial-gradient(16% 28% at 80% 24%, #d8efff, transparent 70%),

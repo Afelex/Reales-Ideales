@@ -11,11 +11,11 @@
   <link rel="apple-touch-icon" href="assets/pwa/icon-192.png">
   <link rel="stylesheet" href="styles.css?v=080-sala">
   <link rel="stylesheet" href="tutorial.css?v=073-misiones">
-  <link rel="stylesheet" href="online.css?v=081-personajes">
+  <link rel="stylesheet" href="online.css?v=088-marcos">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap">
-  <link rel="stylesheet" href="sala.css?v=087-participantes">
+  <link rel="stylesheet" href="sala.css?v=088-marcos">
   <script defer src="game.js?v=080-modos"></script>
   <script defer src="ai.js?v=080-modos"></script>
   <script defer src="assets/escenario/campo-andino-casillas.js?v=021-escenario27"></script>
@@ -23,8 +23,9 @@
   <script defer src="fx.js?v=076-elementos"></script>
   <script defer src="tutorial.js?v=073-misiones"></script>
   <script defer src="progression.js?v=002-insignias"></script>
-  <script defer src="sala.js?v=087-participantes"></script>
-  <script defer src="online.js?v=082-sala-auditoria"></script>
+  <script defer src="marcos.js?v=088-marcos"></script>
+  <script defer src="sala.js?v=088-marcos"></script>
+  <script defer src="online.js?v=088-marcos"></script>
   <script defer src="app.js?v=084-personajes"></script>
   <script defer src="pwa.js?v=1"></script>
 </head>
@@ -319,6 +320,15 @@
               <option value="llama">Llama</option>
             </select>
           </label>
+          <fieldset id="online-frame-field" class="online-frame-field" hidden>
+            <legend>Marco de jugador</legend>
+            <label for="online-frame-side">Vista previa del bando</label>
+            <select id="online-frame-side">
+              <option value="I">Idealistas</option>
+              <option value="R">Realistas</option>
+            </select>
+            <div id="online-frame-options" class="online-frame-options" role="group" aria-label="Modelos de marco"></div>
+          </fieldset>
           <div id="online-profile-rank" class="online-rank-display" hidden></div>
           <button id="online-save-name" class="online-blue" type="button" hidden>Guardar perfil</button>
         </section>

@@ -53,6 +53,15 @@ window.RealesIdealesSala = function createSala({
   function renderSeat(node, player, { own }) {
     const side = player.side;
     node.dataset.side = side ?? 'none';
+    const frames = window.RealesIdealesMarcos;
+    const frame = frames.normalize(player.frame);
+    if (side && frame !== 'clasico') {
+      node.dataset.frame = frame;
+      node.style.setProperty('--wr-frame-image', 'url("' + frames.art(side, frame) + '")');
+    } else {
+      delete node.dataset.frame;
+      node.style.removeProperty('--wr-frame-image');
+    }
     node.dataset.ready = String(Boolean(player.ready));
     node.dataset.empty = String(Boolean(player.empty));
     node.dataset.ai = String(Boolean(player.ai));
