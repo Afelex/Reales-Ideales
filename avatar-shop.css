@@ -10,7 +10,7 @@
 .av-shop-top{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:.4rem;align-items:center;}
 .av-shop-preview-wrap{min-width:0;display:grid;justify-items:center;gap:.2rem;}
 .av-shop-preview{width:100%;aspect-ratio:1/1.02;position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse,#f4bf6444,transparent 65%);}
-.av-shop-frame{position:absolute;inset:17% 0 auto;width:100%;height:66%;object-fit:fill;filter:drop-shadow(0 2px 3px #442310);}
+.av-shop-frame{position:absolute;inset:17% 0 auto;width:100%;height:66%;object-fit:contain;filter:drop-shadow(0 2px 3px #442310);}
 .av-shop-hero{position:absolute;width:77%;height:90%;left:15%;bottom:2%;object-fit:contain;object-position:bottom;z-index:3;filter:drop-shadow(0 3px 3px #1e0d07aa);}
 .av-shop-layer{position:absolute;inset:0;pointer-events:none;}
 .av-shop-cape{z-index:1;display:grid;place-items:center;}
@@ -62,3 +62,6 @@
 .av-shop-notice{min-height:2.5em;}
 @media(max-width:350px){.av-shop-top{gap:.22rem;}.av-shop-tabs button span{overflow-wrap:anywhere;}.av-shop-card{padding:.22rem;}}
 @media(prefers-reduced-motion:reduce){.av-shop-aura{animation:none!important;}}
+
+.av-shop-deluxe-mark{position:absolute;right:8%;top:4%;width:32%;filter:drop-shadow(0 0 5px #d8adff);}
+.av-shop-deluxe-mark svg{display:block;width:100%;}
