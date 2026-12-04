@@ -1548,8 +1548,9 @@ function clickCell(cell) {
   if (tutorial && !tutorialStep().cells?.includes(cell)) return;
   const piece = rules.occupant(game, cell);
   if (game.phase === 'combo' && piece && rules.comboTargets(game).includes(piece.id)) {
-    const title = game.battle.combo.kind === 'double' ? '¡Doble Impacto!' : '¡Combo decisivo!';
-    confirmAction(title, '¿Eliminar también a ' + pieceName(piece) + '?', 'Eliminar', () => {
+    const artillery = game.battle.combo.kind === 'artillery';
+    const title = artillery ? '¡Segunda invocación!' : game.battle.combo.kind === 'double' ? '¡Doble Impacto!' : '¡Combo decisivo!';
+    confirmAction(title, artillery ? '¿Convertir a ' + pieceName(piece) + ' en cañón?' : '¿Eliminar también a ' + pieceName(piece) + '?', artillery ? 'Invocar' : 'Eliminar', () => {
       if (submitOnlineAction({ type: 'combo', target: piece.id })) return;
       rules.comboEliminate(game, piece.id);
       render();
@@ -1913,9 +1914,10 @@ function renderControls() {
       break;
     }
     case 'combo':
-      if (game.battle.combo.kind === 'double') say('¡Doble Impacto!', 'Selecciona una ficha enemiga vecina para eliminarla.');
+      if (game.battle.combo.kind === 'artillery') say(game.battle.played[game.battle.combo.side].filter(c => c === 'cannon').length === 2 ? '¡Doble Artillería!' : '¡Segunda invocación!', 'Selecciona otra ficha propia para convertirla en cañón.');
+      else if (game.battle.combo.kind === 'double') say('¡Doble Impacto!', 'Selecciona una ficha enemiga vecina para eliminarla.');
       else say('¡Combo decisivo!', 'Selecciona en el tablero otra ficha enemiga para eliminarla.');
-      button(actions, 'Omitir segunda eliminación', () => {
+      button(actions, game.battle.combo.kind === 'artillery' ? 'Omitir invocación' : 'Omitir segunda eliminación', () => {
         if (submitOnlineAction({ type: 'combo', target: null })) return;
         rules.comboEliminate(game, null);
         render();
@@ -2532,7 +2534,7 @@ function render() {
   const cannon = rules.winningCannon(game);
   const lastEvent = newEvents.at(-1);
   if (game.phase === 'bonus' && cannon && !opponentActs() &&
-      newEvents.some(event => event.type === 'battle' || event.type === 'combo' || event.type === 'combo-skip')) {
+      newEvents.some(event => event.type === 'battle' || event.type === 'combo' || event.type === 'combo-skip' || event.type === 'summon')) {
     if (rules.moves(game, cannon).length) selection = cannon;
   } else if (lastEvent?.type === 'cannon-advance-end' && lastEvent.moved && !opponentActs() &&
       rules.moves(game, lastEvent.piece).length) {
