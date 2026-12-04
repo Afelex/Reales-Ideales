@@ -13,10 +13,13 @@ window.RealesIdealesOnline = function createOnline({ characterArt, heroArt, powe
   const transitionCancel = byId('wr-transition-cancel');
   const directory = byId('online-directory');
   const setup = byId('online-setup');
+  const roomZone = byId('online-room-zone');
+  const roomsSection = roomZone.querySelector('.online-rooms');
+  const setupHome = setup.parentElement;
   const modeChoices = byId('online-mode-choices');
   const aiChoice = byId('online-mode-ai');
   const playerChoice = byId('online-mode-player');
-  const arenaPoster = modeChoices.querySelector('img').getAttribute('src');
+  const arenaPoster = 'assets/escenario/campo-andino-poster.webp';
   const createForm = byId('online-create-form');
   const offlineForm = byId('offline-match-form');
   const setupTitle = byId('online-setup-title');
@@ -251,8 +254,9 @@ window.RealesIdealesOnline = function createOnline({ characterArt, heroArt, powe
     enterPreparedRoom([me, rival], () => sala.render(aiView()));
   }
   function showSala() {
-    directory.hidden = true;
     setup.hidden = true;
+    placeSetup(false);
+    directory.hidden = true;
     setupMode = '';
     lobby.dataset.view = 'sala';
     message('');
@@ -536,6 +540,15 @@ window.RealesIdealesOnline = function createOnline({ characterArt, heroArt, powe
     getEquipped:()=>savedFrame,
     onEquip: id=>{savedFrame=selectedFrame=frames.normalize(id);try{localStorage.setItem(nameKey+"-marco",savedFrame);}catch{/* sin almacenamiento */}}});
 
+  // Solo el selector de modalidad y el formulario de creación flotan sobre Salas.
+  // El chat, su borrador, los conectados y el dock conservan sus nodos y eventos.
+  function placeSetup(floating) {
+    setup.classList.toggle('online-create-popup', floating);
+    roomZone.classList.toggle('has-create-popup', floating);
+    roomsSection.inert = floating;
+    if (floating && setup.parentElement !== roomZone) roomZone.append(setup);
+    if (!floating && setup.parentElement !== setupHome) setupHome.insertBefore(setup, roomPanel);
+  }
   function showSetup(mode) {
     if (mode === 'ai') {
       openAiRoom();
@@ -545,8 +558,11 @@ window.RealesIdealesOnline = function createOnline({ characterArt, heroArt, powe
     setupMode = mode;
     setup.dataset.mode = mode;
     toggleMenu(false);
-    directory.hidden = Boolean(mode || seat || aiRoom);
+    const floating = (mode === 'mode' || mode === 'create') && !seat && !aiRoom;
+    placeSetup(floating);
+    directory.hidden = Boolean((mode && !floating) || seat || aiRoom);
     setup.hidden = !mode;
+    setup.scrollTop = 0;
     if (!mode) {
       lobbyFocus?.focus({ preventScroll: true });
       lobbyFocus = null;

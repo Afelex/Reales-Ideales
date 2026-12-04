@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" href="assets/pwa/icon-192.png">
   <link rel="stylesheet" href="styles.css?v=080-sala">
   <link rel="stylesheet" href="tutorial.css?v=073-misiones">
-  <link rel="stylesheet" href="online.css?v=096-pantalla-fija">
+  <link rel="stylesheet" href="online.css?v=098-ventana-flotante">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap">
@@ -27,7 +27,7 @@
   <script defer src="marcos.js?v=089-duelo"></script>
   <script defer src="sala.js?v=093-transiciones"></script>
   <script defer src="avatar-shop.js?v=1"></script>
-  <script defer src="online.js?v=097-avatares"></script>
+  <script defer src="online.js?v=098-ventana-flotante"></script>
   <script defer src="app.js?v=093-transiciones"></script>
   <script defer src="pwa.js?v=1"></script>
 </head>
@@ -241,6 +241,7 @@
       <div class="online-plaza">
         <p id="online-status" class="online-status" role="status" hidden></p>
         <div id="online-directory" class="online-directory">
+          <div id="online-room-zone" class="online-room-zone">
           <section class="online-rooms" aria-labelledby="online-rooms-title">
             <div class="online-rooms-heading">
               <h3 id="online-rooms-title">Salas</h3>
@@ -260,6 +261,7 @@
               <p class="online-empty">Cargando salas…</p>
             </div>
           </section>
+          </div>
           <div class="online-social">
             <section class="online-chat" aria-labelledby="online-chat-title">
               <h3 id="online-chat-title">Chat del lobby</h3>
@@ -289,10 +291,12 @@
             <button id="online-setup-back" type="button" class="online-quiet">Volver</button>
           </div>
           <div id="online-mode-choices" class="online-mode-choices" hidden>
-            <button id="online-mode-ai" class="online-red" type="button">Contra la IA</button>
-            <button id="online-mode-player" class="online-blue" type="button">Contra otro jugador</button>
+            <div class="online-mode-buttons">
+              <button id="online-mode-ai" class="online-red" type="button">Contra la IA</button>
+              <button id="online-mode-player" class="online-blue" type="button">Contra otro jugador</button>
+            </div>
             <figure class="online-arena-preview">
-              <img src="assets/escenario/campo-andino-poster.webp" alt="" width="72" height="42" loading="lazy">
+              <img src="assets/sala/duelo/montanas-del-duelo.webp" alt="Puente y cascada entre terrazas andinas, junto a una llama alada" width="1200" height="234" loading="lazy">
               <figcaption>Montañas del Duelo</figcaption>
             </figure>
           </div>
