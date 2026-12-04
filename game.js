@@ -38,7 +38,7 @@
     weaken: { name: 'Debilitar', count: 8, rival: -1, description: 'Resta 1 a la fuerza rival.' },
     major: { powerful: true, name: 'Refuerzo mayor', count: 4, own: 2, description: 'Suma 2 a tu fuerza.' },
     decisive: { powerful: true, name: 'Golpe decisivo', count: 2, description: 'Gana. Si ambos lo juegan, se anulan.' },
-    cannon: { powerful: true, name: 'Invocar cañón', count: 2, own: 2, description: 'Tu ficha en combate se convierte en cañón al instante y suma +2.' },
+    cannon: { powerful: true, name: 'Invocar cañón', count: 2, own: 2, description: '+2 de fuerza. Invoca un cañón; si ya tienes uno, consigue el segundo al vencer. Dos cartas: Doble Artillería (+5).' },
     search: { name: 'Exploración', count: 4, own: 1, description: '+1 y busca una carta de tu mazo que sustituye a Exploración al acabar el combate.' },
   };
   const CELLS = {};
@@ -293,7 +293,7 @@
   function cardLimit(s, side) { return 2; }
   function playable(s, side, card, slot) {
     if (s.phase !== 'reveal' || !card || frozen(s, side, slot) || s.battle.played[side].length >= cardLimit(s, side)) return false;
-    return card !== 'cannon' || (!s.battle.startedWithCannon[side] && !s.battle.played[side].includes(card));
+    return card !== 'cannon' || s.pieces.filter(p => p.side === side && p.cell && p.cannon).length < 2;
   }
   // El índice se mantiene como ranura estable (0, 1 o 2) durante el combate.
   // La carta elegida por Exploración no entra en la reserva hasta la reposición final.
@@ -313,12 +313,9 @@
       s.battle.played[side].push(card);
       if (card === 'search' && searchedCard) s.battle.search[side].push({ slot: index, card: searchedCard });
       record(s, 'reveal', { side, card, text: SIDE[side] + ' activan ' + CARDS[card].name + '.' });
-      if (card === 'cannon') {
-        // La ficha que combate se convierte en cañón en el acto.
-        const fighter = piece(s, side === s.battle.attacker ? s.battle.a : s.battle.d);
-        fighter.cannon = true;
-        fighter.ready = s.players[side].ownTurns + 1;
-        record(s, 'summon', { side, piece: fighter.id, cell: fighter.cell, text: fighter.id + ' se convierte en cañón.' });
+      if (card === 'cannon' && !s.battle.startedWithCannon[side] && !s.battle.played[side].slice(0, -1).includes('cannon')) {
+        // La primera invocación es inmediata; la segunda se gana al vencer.
+        summonCannon(s, piece(s, side === s.battle.attacker ? s.battle.a : s.battle.d));
       }
       const cards = s.battle.played[side];
       if (cards.length === 2 && cards[0] === cards[1])
@@ -327,6 +324,11 @@
     s.battle.slot++;
     if (s.battle.slot === 4) resolveBattle(s);
     return true;
+  }
+  function summonCannon(s, fighter) {
+    fighter.cannon = true;
+    fighter.ready = s.players[fighter.side].ownTurns + 1;
+    record(s, 'summon', { side: fighter.side, piece: fighter.id, cell: fighter.cell, text: fighter.id + ' se convierte en cañón.' });
   }
   const comboBonus = cards => cards.length === 2 && cards[0] === cards[1] ? 1 : 0;
   // Fuerza inicial del atacante: 0, +2 si ya era cañón y el bono de su ataque especial.
@@ -397,11 +399,25 @@
       record(s, 'combo-ready', { side: winner.side, text: '¡COMBO DECISIVO! Elige una segunda ficha enemiga para eliminar.' });
       return;
     }
+    if (winner) {
+      const invocations = b.played[winner.side].filter(card => card === 'cannon').length;
+      const deferred = invocations > (b.startedWithCannon[winner.side] ? 0 : 1);
+      if (deferred && s.pieces.filter(p => p.side === winner.side && p.cell && p.cannon).length < 2) {
+        if (!winner.cannon) summonCannon(s, winner);
+        else if (s.pieces.some(p => p.side === winner.side && p.cell && !p.cannon)) {
+          b.combo = { kind: 'artillery', side: winner.side, winner: winner.id, cleared, nearby: b.nearby };
+          s.phase = 'combo';
+          record(s, 'artillery-ready', { side: winner.side, text: invocations === 2 ? '¡DOBLE ARTILLERÍA! Elige una ficha propia para convertirla en cañón.' : '¡SEGUNDA INVOCACIÓN! Elige una ficha propia para convertirla en cañón.' });
+          return;
+        }
+      }
+    }
     continueBattle(s, winner, cleared, b.nearby);
   }
   function comboTargets(s) {
     if (s.phase !== 'combo') return [];
     const { side, kind, winner } = s.battle.combo;
+    if (kind === 'artillery') return s.pieces.filter(p => p.side === side && p.cell && !p.cannon).map(p => p.id);
     const from = piece(s, winner).cell;
     return s.pieces.filter(p => p.side !== side && p.cell && (kind !== 'double' || adjacent(p.cell, from))).map(p => p.id);
   }
@@ -410,6 +426,13 @@
     const options = comboTargets(s);
     if (targetId !== null && !options.includes(targetId)) return false;
     const { winner: winnerId, cleared, nearby, side, kind } = s.battle.combo;
+    if (kind === 'artillery') {
+      if (targetId !== null) summonCannon(s, piece(s, targetId));
+      else record(s, 'combo-skip', { side, text: SIDE[side] + ' omiten la segunda invocación.' });
+      s.battle.combo = null;
+      continueBattle(s, piece(s, winnerId), cleared, nearby);
+      return true;
+    }
     if (targetId !== null) {
       const victim = piece(s, targetId);
       victim.cell = null;
