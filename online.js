@@ -43,6 +43,17 @@ window.RealesIdealesOnline = function createOnline({ characterArt, heroArt, powe
   const codeInput = byId('online-code');
   const status = byId('online-status');
   const roomsNode = byId('online-rooms');
+  const roomPages = byId('online-room-pages');
+  const roomPrev = byId('online-room-prev');
+  const roomNext = byId('online-room-next');
+  const roomPageStatus = byId('online-room-page-status');
+  const ROOMS_PER_PAGE = 3;
+  const roomModeIcons = {
+    classic: 'clasico',
+    'no-specials': 'no-especiales',
+    'no-time': 'no-tiempo',
+    'sudden-death': 'muerte-subita',
+  };
   const profileRankCard = byId('online-profile-rank');
   const api = /^https?:$/.test(location.protocol) && ['localhost', '127.0.0.1'].includes(location.hostname)
     ? 'http://' + location.hostname + ':8080'
@@ -60,6 +71,7 @@ window.RealesIdealesOnline = function createOnline({ characterArt, heroArt, powe
   let listings = [];
   let selected = '';
   let filter = 'all';
+  let roomPage = 0;
   let setupMode = '';
   let offlineReturn = '';
   let createFaction = 'I';
@@ -464,10 +476,20 @@ window.RealesIdealesOnline = function createOnline({ characterArt, heroArt, powe
   }
   function renderDirectory(rooms = listings) {
     listings = rooms;
-    if (!rooms.some(listing => listing.code === selected && isOpen(listing))) selected = '';
     const visible = filter === 'open' ? rooms.filter(isOpen) : rooms;
-    const signature = JSON.stringify([visible, filter]);
+    const pageCount = Math.ceil(visible.length / ROOMS_PER_PAGE);
+    roomPage = Math.max(0, Math.min(roomPage, pageCount - 1));
+    const first = roomPage * ROOMS_PER_PAGE;
+    const pageRooms = visible.slice(first, first + ROOMS_PER_PAGE);
+    if (!pageRooms.some(listing => listing.code === selected && isOpen(listing))) selected = '';
     joinSelected.disabled = pending || !selected;
+    roomPages.hidden = !visible.length;
+    roomPrev.disabled = roomPage === 0;
+    roomNext.disabled = roomPage >= pageCount - 1;
+    const pageLabel = pageCount ? (roomPage + 1) + ' / ' + pageCount : '';
+    if (roomPageStatus.textContent !== pageLabel) roomPageStatus.textContent = pageLabel;
+    byId('online-room-count').textContent = visible.length ? String(visible.length) : '';
+    const signature = JSON.stringify([pageRooms, filter, roomPage]);
     if (signature === directorySignature) {
       for (const tile of roomsNode.querySelectorAll('button[data-code]')) {
         tile.setAttribute('aria-pressed', String(tile.dataset.code === selected));
@@ -476,8 +498,7 @@ window.RealesIdealesOnline = function createOnline({ characterArt, heroArt, powe
     }
     directorySignature = signature;
     const focusedCode = document.activeElement?.dataset.code;
-    byId('online-room-count').textContent = visible.length ? String(visible.length) : '';
-    const cards = visible.map(listing => {
+    const cards = pageRooms.map((listing, index) => {
       const count = listing.players.filter(player => player.name).length;
       const open = isOpen(listing);
       const tile = element('button', 'online-room-tile');
@@ -485,15 +506,33 @@ window.RealesIdealesOnline = function createOnline({ characterArt, heroArt, powe
       tile.disabled = !open;
       tile.dataset.code = listing.code;
       tile.setAttribute('aria-pressed', String(selected === listing.code));
-      const info = element('span', 'online-tile-info');
-      tile.append(lobbyImage(arenaPoster));
-      info.append(element('strong', '', listing.name));
-      const state = element('span', 'online-tile-state', listing.state === 'playing' ? 'En partida'
-        : open ? 'En espera' : 'Preparando reto');
-      state.dataset.open = String(open);
-      state.append(element('b', '', count + '/2'));
-      info.append(state);
-      tile.append(info);
+
+      const header = element('span', 'online-tile-header');
+      const number = element('b', 'online-tile-number', String(first + index + 1));
+      const name = element('strong', 'online-tile-name', listing.name);
+      name.title = listing.name;
+      header.append(number, name);
+
+      const body = element('span', 'online-tile-body');
+      const state = element('span', 'online-tile-state');
+      state.dataset.state = listing.state === 'playing' ? 'playing' : 'waiting';
+      state.append(element('strong', '', listing.state === 'playing' ? 'Jugando' : 'En espera'),
+        element('small', 'online-tile-capacity', count + '/2'));
+      const map = lobbyImage(arenaPoster);
+      map.className = 'online-tile-map';
+      map.alt = 'Montañas del Duelo';
+      map.title = 'Montañas del Duelo';
+      const mode = element('span', 'online-tile-mode');
+      mode.append(element('span', 'online-tile-mode-label', 'Modo'));
+      // Las cuatro modalidades son excluyentes: se muestra solo la elegida por el anfitrión.
+      const modeId = Object.hasOwn(roomModeIcons, listing.mode) ? listing.mode : 'classic';
+      const modeArt = lobbyImage('assets/sala/ui/icono-modo-' + roomModeIcons[modeId] + '.png');
+      modeArt.className = 'online-tile-mode-icon';
+      modeArt.alt = modes[modeId].name;
+      modeArt.title = modes[modeId].name;
+      mode.append(modeArt);
+      body.append(state, map, mode);
+      tile.append(header, body);
       tile.addEventListener('click', () => {
         selected = listing.code;
         renderDirectory();
@@ -503,8 +542,16 @@ window.RealesIdealesOnline = function createOnline({ characterArt, heroArt, powe
     roomsNode.replaceChildren(...(cards.length ? cards : [
       element('p', 'online-empty', filter === 'open' ? 'No hay salas disponibles' : 'Aún no hay salas'),
     ]));
-    if (focusedCode) cards.find(tile => tile.dataset.code === focusedCode)?.focus();
+    if (focusedCode) cards.find(tile => tile.dataset.code === focusedCode && !tile.disabled)?.focus();
   }
+  function changeRoomPage(delta) {
+    roomPage += delta;
+    selected = '';
+    renderDirectory();
+    roomsNode.scrollTop = 0;
+  }
+  roomPrev.addEventListener('click', () => changeRoomPage(-1));
+  roomNext.addEventListener('click', () => changeRoomPage(1));
   function toggleMenu(open) {
     menuItems.hidden = !open;
     menu.setAttribute('aria-expanded', String(open));
@@ -918,6 +965,8 @@ window.RealesIdealesOnline = function createOnline({ characterArt, heroArt, powe
   for (const button of lobby.querySelectorAll('[data-online-filter]')) {
     button.addEventListener('click', () => {
       filter = button.dataset.onlineFilter;
+      roomPage = 0;
+      selected = '';
       for (const tab of lobby.querySelectorAll('[data-online-filter]')) {
         tab.setAttribute('aria-pressed', String(tab === button));
       }
