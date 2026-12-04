@@ -242,38 +242,147 @@
   text-shadow: none;
 }
 .online-room-grid {
-  max-height: clamp(7.5rem, 24dvh, 15rem);
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
-  gap: .45rem;
+  gap: clamp(.25rem, .7dvh, .45rem);
+  min-height: 0;
   overflow: auto;
-  padding: .4rem;
+  padding: .32rem;
   border: 1px solid #9a6549;
   border-radius: .68rem;
   background: #432820;
+  scrollbar-width: thin;
 }
 #online-lobby .online-room-tile {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
   padding: 0;
+  min-height: 0;
   overflow: hidden;
   align-items: stretch;
-  background: linear-gradient(#f9e2bf, #eccb9a);
+  border: 2px solid #dfab51;
+  border-radius: .7rem;
+  background: linear-gradient(155deg, #fff0cf, #f1d4a0);
+  box-shadow: inset 0 0 0 1px #ffefba, 0 2px 3px #241309a8;
   color: #3d2419;
   text-align: left;
   opacity: 1;
+  font-family: Fredoka, system-ui, sans-serif;
 }
-.online-room-tile[aria-pressed="true"] { outline: 2px solid #ffd460; }
-.online-room-tile img { width: 100%; height: clamp(42px, 8dvh, 80px); object-fit: cover; }
-.online-tile-info {
+#online-lobby .online-room-tile:disabled {
+  opacity: 1;
+  cursor: default;
+}
+#online-lobby .online-room-tile[aria-pressed="true"] {
+  border-color: #fff4ad;
+  outline: 2px solid #ffdd65;
+  outline-offset: -2px;
+  box-shadow: inset 0 0 0 2px #fff4ad, 0 0 8px #ffd05a;
+}
+.online-tile-header {
+  min-width: 0;
   display: grid;
-  gap: .2rem;
-  padding: .42rem .5rem;
-  overflow-wrap: anywhere;
+  grid-template-columns: 1.55rem minmax(0, 1fr);
+  align-items: center;
+  gap: .3rem;
+  padding: .1rem .38rem;
+  background: linear-gradient(#ca5140, #963222);
+  border-bottom: 1px solid #e4b75c;
+  box-shadow: inset 0 1px 2px #ffb17d90, inset 0 -2px 2px #59211666;
+  color: #fff0d0;
+  text-shadow: 0 1px 1px #692a1d;
 }
-.online-tile-state { display: flex; align-items: center; justify-content: space-between; gap: .2rem; font-size: .78rem; }
-.online-tile-state[data-open="true"] { color: #29531f; }
+.online-tile-number {
+  display: grid;
+  place-items: center;
+  border-radius: .45rem;
+  background: #9e3025;
+  box-shadow: inset 0 1px 2px #f68e6d66;
+  font-size: .85rem;
+  line-height: 1.2;
+}
+.online-tile-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: clamp(.75rem, 3.4vw, 1rem);
+  text-transform: uppercase;
+  letter-spacing: .015em;
+}
+.online-tile-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1.28fr) minmax(0, .64fr);
+  align-items: center;
+  gap: .25rem;
+  padding: .2rem .32rem .25rem;
+  min-width: 0;
+}
+.online-tile-state {
+  display: grid;
+  justify-items: center;
+  gap: .05rem;
+  min-width: 0;
+  text-align: center;
+  line-height: 1.05;
+  color: #a43628;
+}
+.online-tile-state strong {
+  font-size: clamp(.69rem, 3.15vw, .96rem);
+  font-weight: 700;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.online-tile-state[data-state="playing"] { color: #2258ac; }
+.online-tile-capacity {
+  color: #785638;
+  font: 600 .62rem/1.05 system-ui, sans-serif;
+}
+.online-tile-map {
+  width: 100%;
+  height: clamp(1.7rem, 4.7dvh, 2.8rem);
+  object-fit: cover;
+  object-position: center;
+  border-radius: .35rem;
+  border: 1px solid #9b713c;
+  box-sizing: border-box;
+}
+.online-tile-mode {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: .04rem;
+  min-width: 0;
+  border-left: 1px solid #cb9c62;
+  padding-left: .15rem;
+  line-height: 1;
+}
+.online-tile-mode-label { font-size: clamp(.65rem, 2.6vw, .85rem); }
+.online-tile-mode-icon {
+  width: clamp(1.12rem, 3.6dvh, 1.9rem);
+  height: clamp(1.12rem, 3.6dvh, 1.9rem);
+  object-fit: contain;
+}
+.online-room-pages {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: .4rem;
+}
+#online-lobby .online-room-pages button {
+  min-height: 28px;
+  min-width: 42px;
+  padding: 0 .42rem;
+  background: linear-gradient(#dd6d3d, #ac3e24);
+  border-color: #d7944a;
+  border-radius: .55rem;
+  color: #ffcf57;
+  font: 700 1.25rem/1 Fredoka, system-ui, sans-serif;
+}
+#online-lobby .online-room-pages button:disabled { opacity: .45; }
+.online-page-status { color: #ffddb3; font: 600 .68rem/1 system-ui, sans-serif; }
 .online-empty {
   grid-column: 1 / -1;
   margin: 0;
@@ -815,4 +924,17 @@
   .online-shell:has(.online-create-popup:not([hidden])) .online-banner {
     max-height: 20dvh;
   }
+}
+
+/* Reservar el espacio del chat y el dock; solo se desplaza la lista si la pantalla es baja. */
+.online-room-zone > .online-rooms {
+  grid-template-rows: auto auto minmax(0, auto) auto;
+  overflow: auto;
+}
+@media (max-height: 740px) {
+  .online-directory { --directory-gap: .42rem; }
+  .online-social { --chat-log-height: clamp(1.5rem, 6dvh, 3rem); }
+  .online-shell:has(.online-room-tile) .online-banner { max-height: 20dvh; }
+  .online-room-zone > .online-rooms { gap: .3rem; padding: .4rem; }
+  #online-lobby .online-room-buttons button { min-height: 35px; padding-block: .2rem; }
 }
