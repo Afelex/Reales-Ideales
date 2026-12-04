@@ -28,7 +28,7 @@
   gap: clamp(4px, .72dvh, 10px);
   min-height: 100%;
   padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right))
-    max(8px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+    calc(env(safe-area-inset-bottom) + 18px) max(10px, env(safe-area-inset-left));
   color: var(--wr-cream);
   font-family: var(--wr-font);
   font-weight: 600;
@@ -69,11 +69,11 @@
 .wr-duel {
   position: relative;
   display: grid;
-  padding-top: 34px;
+  padding-top: 20px;
 }
 .wr-seat {
   --wr-side-art: url("assets/sala/duelo/panel-idealista.png");
-  --wr-seat-height: clamp(112px, 17.5dvh, 172px);
+  --wr-seat-height: clamp(104px, 16dvh, 160px);
   --wr-accent: #19477b;
   position: relative;
   isolation: isolate;
@@ -603,7 +603,7 @@
 .wr-map-art {
   display: block;
   width: 100%;
-  height: clamp(58px, 8.5dvh, 115px);
+  height: clamp(52px, 7.5dvh, 100px);
   object-fit: cover;
   object-position: center;
   border-radius: 13px;
@@ -705,7 +705,7 @@
   display: flex;
   flex-direction: column;
   flex: 1 1 0;
-  min-height: 98px;
+  min-height: 84px;
   max-height: 210px;
   padding: 7px 8px 8px;
   border: 3px solid transparent;
@@ -1015,7 +1015,7 @@
 /* Pantallas bajas (móviles con barras del navegador, portátiles de 650-760 px):
    la sala se compacta para caber completa sin desplazarse. */
 @media (max-height: 760px) {
-  .wr-duel { padding-top: 24px; }
+  .wr-duel { padding-top: 18px; }
   .wr-seat { --wr-seat-height: clamp(96px, 16dvh, 150px); }
   .wr-map-art { height: 48px; }
   .wr-modes { margin-block: 8px 4px; }
