@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" href="assets/pwa/icon-192.png">
   <link rel="stylesheet" href="styles.css?v=080-sala">
   <link rel="stylesheet" href="tutorial.css?v=073-misiones">
-  <link rel="stylesheet" href="online.css?v=098-ventana-flotante">
+  <link rel="stylesheet" href="online.css?v=099-tarjetas-salas">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap">
@@ -27,7 +27,7 @@
   <script defer src="marcos.js?v=089-duelo"></script>
   <script defer src="sala.js?v=093-transiciones"></script>
   <script defer src="avatar-shop.js?v=1"></script>
-  <script defer src="online.js?v=098-ventana-flotante"></script>
+  <script defer src="online.js?v=099-tarjetas-salas"></script>
   <script defer src="app.js?v=093-transiciones"></script>
   <script defer src="pwa.js?v=1"></script>
 </head>
@@ -257,9 +257,14 @@
               <button type="button" data-online-filter="open" aria-pressed="false">Disponibles</button>
             </div>
             </div>
-            <div id="online-rooms" class="online-room-grid">
+            <div id="online-rooms" class="online-room-grid" aria-label="Salas de partida">
               <p class="online-empty">Cargando salas…</p>
             </div>
+            <nav id="online-room-pages" class="online-room-pages" aria-label="Páginas de salas" hidden>
+              <button id="online-room-prev" type="button" aria-label="Página anterior" disabled><span aria-hidden="true">←</span></button>
+              <span id="online-room-page-status" class="online-page-status" aria-live="polite"></span>
+              <button id="online-room-next" type="button" aria-label="Página siguiente" disabled><span aria-hidden="true">→</span></button>
+            </nav>
           </section>
           </div>
           <div class="online-social">
