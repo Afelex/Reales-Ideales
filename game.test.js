@@ -691,3 +691,75 @@ test('el fin por tiempo usa los mismos criterios de desempate en Muerte súbita'
   assert.equal(s.winner, 'I');
   assert.equal(s.timeResult.criterion, 'pieces');
 });
+
+test('Doble Artillería: +5, segunda ficha propia tras ganar y cartas fuera de partida', () => {
+  const s = setup(['cannon','cannon']);
+  stage(s);
+  reveal(s, null, 0, null, 1);
+  assert.deepEqual(result(s).force, [5,0]);
+  assert.equal(s.phase, 'combo');
+  assert.equal(s.battle.combo.kind, 'artillery');
+  assert.equal(G.piece(s,'I5').cannon,true);
+  assert.equal(G.comboEliminate(s,'R1'),false);
+  assert.equal(G.comboEliminate(s,'I5'),false);
+  assert.equal(G.comboEliminate(s,'I1'),true);
+  assert.equal(G.piece(s,'I1').cannon,true);
+  assert.equal(G.piece(s,'I1').ready,s.players.I.ownTurns+1);
+  assert.deepEqual(s.players.I.removed,['cannon','cannon']);
+  assert.equal(G.remaining(s,'I'),8);
+  assert.equal(G.attacks(s,'I1').length,0);
+});
+test('Doble Artillería pierde contra Golpe decisivo y no invoca segundo cañón', () => {
+  const s = setup(['cannon','cannon'],['decisive']);
+  stage(s);
+  reveal(s,0,0,null,1);
+  assert.equal(result(s).winner,'R');
+  assert.equal(s.pieces.filter(p=>p.side==='I'&&p.cell&&p.cannon).length,0);
+  assert.equal(s.phase,'turn');
+  assert.deepEqual(s.players.I.removed,['cannon','cannon']);
+});
+test('cañón atacante suma +2 básico y +2 por segunda invocación', () => {
+  const s = setup(['cannon']);
+  const p=G.piece(s,'I5'); p.cannon=true;
+  stage(s);
+  reveal(s,null,0);
+  assert.deepEqual(result(s).force,[4,0]);
+  assert.equal(s.battle.combo.kind,'artillery');
+  assert.equal(G.comboEliminate(s,'I1'),true);
+  assert.equal(s.phase,'bonus');
+  assert.equal(G.winningCannon(s),'I5');
+  assert.equal(G.piece(s,'I1').cannon,true);
+  G.skipBonus(s);
+  assert.equal(G.attacks(s,'I5').length,0);
+});
+test('ficha normal con cañón aliado obtiene segundo cañón solo al vencer', () => {
+  const s=setup(['cannon']); G.piece(s,'I1').cannon=true;
+  stage(s);
+  G.reveal(s,null); G.reveal(s,0);
+  assert.equal(G.piece(s,'I5').cannon,false);
+  G.reveal(s,null); G.reveal(s,null);
+  assert.equal(G.piece(s,'I5').cannon,true);
+  assert.deepEqual(result(s).force,[2,0]);
+});
+test('cañón defensor no tiene +2 básico, pero puede invocar otro si gana', () => {
+  const s=setup([],['cannon']); G.piece(s,'R4').cannon=true;
+  stage(s);
+  assert.deepEqual(G.projected(s),{attacker:0,defender:0,decisive:0});
+  reveal(s,0);
+  assert.deepEqual(result(s).force,[0,2]);
+  assert.equal(s.battle.combo.kind,'artillery');
+  const action=AI.choose(G,s,'R');
+  assert.equal(action.type,'combo');
+  assert.equal(G.comboEliminate(s,action.target),true);
+  assert.equal(s.pieces.filter(p=>p.side==='R'&&p.cell&&p.cannon).length,2);
+});
+test('segundo cañón no se consigue al perder o empatar y el máximo es dos', () => {
+  const s=setup(['cannon'],['major']); G.piece(s,'I1').cannon=true;
+  stage(s);
+  reveal(s,0,0);
+  assert.equal(result(s).winner,null);
+  assert.equal(s.pieces.filter(p=>p.side==='I'&&p.cell&&p.cannon).length,1);
+  const t=setup(['cannon']); G.piece(t,'I1').cannon=true; G.piece(t,'I2').cannon=true;
+  stage(t); G.reveal(t,null);
+  assert.equal(G.playable(t,'I','cannon',0),false);
+});
