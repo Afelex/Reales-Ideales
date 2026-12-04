@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap">
-  <link rel="stylesheet" href="sala.css?v=096-pantalla-fija">
+  <link rel="stylesheet" href="sala.css?v=101-listo">
   <link rel="stylesheet" href="avatar-shop.css?v=1">
   <script defer src="game.js?v=100-artilleria"></script>
   <script defer src="ai.js?v=100-artilleria"></script>
@@ -25,9 +25,9 @@
   <script defer src="tutorial.js?v=073-misiones"></script>
   <script defer src="progression.js?v=002-insignias"></script>
   <script defer src="marcos.js?v=089-duelo"></script>
-  <script defer src="sala.js?v=093-transiciones"></script>
+  <script defer src="sala.js?v=101-listo"></script>
   <script defer src="avatar-shop.js?v=1"></script>
-  <script defer src="online.js?v=099-tarjetas-salas"></script>
+  <script defer src="online.js?v=101-listo"></script>
   <script defer src="app.js?v=100-artilleria"></script>
   <script defer src="pwa.js?v=1"></script>
 </head>
@@ -378,10 +378,14 @@
           <button id="wr-special" class="wr-round wr-special" type="button" aria-haspopup="dialog" aria-label="Elegir especial" aria-describedby="wr-special-note" title="Elegir especial"></button>
           <button id="wr-unready" class="wr-unready" type="button" hidden>Cancelar listo</button>
         </article>
-          <div class="wr-versus" aria-hidden="true">
+          <div class="wr-versus" aria-hidden="true" data-ready="false">
             <div class="wr-led-glow"><div class="wr-led-screen"><div class="wr-led-track">
               <span class="wr-led-run"><i></i><b>VERSUS</b><i></i><b>VERSUS</b><i></i><b>VERSUS</b><i></i><b>VERSUS</b><i></i><b>VERSUS</b><i></i><b>VERSUS</b><i></i><b>VERSUS</b><i></i><b>VERSUS</b><i></i><b>VERSUS</b><i></i><b>VERSUS</b><i></i><b>VERSUS</b><i></i><b>VERSUS</b><i></i><b>VERSUS</b><i></i><b>VERSUS</b></span>
               <span class="wr-led-run"><i></i><b>VERSUS</b><i></i><b>VERSUS</b><i></i><b>VERSUS</b><i></i><b>VERSUS</b><i></i><b>VERSUS</b><i></i><b>VERSUS</b><i></i><b>VERSUS</b><i></i><b>VERSUS</b><i></i><b>VERSUS</b><i></i><b>VERSUS</b><i></i><b>VERSUS</b><i></i><b>VERSUS</b><i></i><b>VERSUS</b><i></i><b>VERSUS</b></span>
+            </div></div></div>
+            <div class="wr-led-glow wr-led-ready"><div class="wr-led-screen"><div class="wr-led-track">
+              <span class="wr-led-run"><i></i><b>LISTO</b><i></i><b>LISTO</b><i></i><b>LISTO</b><i></i><b>LISTO</b><i></i><b>LISTO</b><i></i><b>LISTO</b><i></i><b>LISTO</b><i></i><b>LISTO</b><i></i><b>LISTO</b><i></i><b>LISTO</b><i></i><b>LISTO</b><i></i><b>LISTO</b><i></i><b>LISTO</b><i></i><b>LISTO</b><i></i><b>LISTO</b><i></i><b>LISTO</b></span>
+              <span class="wr-led-run"><i></i><b>LISTO</b><i></i><b>LISTO</b><i></i><b>LISTO</b><i></i><b>LISTO</b><i></i><b>LISTO</b><i></i><b>LISTO</b><i></i><b>LISTO</b><i></i><b>LISTO</b><i></i><b>LISTO</b><i></i><b>LISTO</b><i></i><b>LISTO</b><i></i><b>LISTO</b><i></i><b>LISTO</b><i></i><b>LISTO</b><i></i><b>LISTO</b><i></i><b>LISTO</b></span>
             </div></div></div>
           </div>
         <article id="wr-rival" class="wr-seat" data-who="rival" data-side="I" data-ready="false" aria-label="Plaza rival">
@@ -464,6 +468,7 @@
   </dialog>
   <dialog id="online-transition" class="wr-transition" aria-labelledby="wr-transition-title">
     <div class="wr-transition-card">
+      <img class="wr-transition-logo" src="assets/logo.webp" alt="Reales Ideales" width="180" height="92">
       <h2 id="wr-transition-title"></h2>
       <p id="wr-transition-count" aria-live="polite" aria-atomic="true" hidden></p>
       <span class="wr-transition-spinner" aria-hidden="true"></span>

@@ -355,7 +355,7 @@ test('ambos confirman, cualquiera cancela y el reloj del combate espera a las do
   const load = (token, countdown) => call(path + '/loaded', { countdown }, token);
   assert.equal((await ready(blue.token, true)).countdown, null);
   const first = await ready(red.token, true);
-  assert.equal(first.countdown.at - first.serverTime, 3000);
+  assert.equal(first.countdown.at - first.serverTime, 6000);
   assert.deepEqual((await call(path, undefined, blue.token)).countdown, first.countdown);
   assert.equal((await call(path + '/start', {}, blue.token)).room.state, 'waiting');
   assert.equal((await load(blue.token, first.countdown.id)).status, 409);
@@ -366,7 +366,7 @@ test('ambos confirman, cualquiera cancela y el reloj del combate espera a las do
   assert.equal(cancelled.room.players.find(player => player.side === red.side).ready, false);
   const next = await ready(red.token, true);
   assert.notEqual(next.countdown.id, first.countdown.id);
-  advance(3000);
+  advance(6000);
   assert.equal((await ready(blue.token, false)).status, 409);
   assert.equal((await load(red.token, first.countdown.id)).status, 409);
   const firstLoaded = await load(blue.token, next.countdown.id);
@@ -388,8 +388,9 @@ test('si falta una carga la sala vuelve a la espera sin iniciar combate', async 
   const ready = { ready: true, character: 'cuy', power: 'fire' };
   await call(path + '/ready', ready, blue.token);
   const { countdown } = await call(path + '/ready', ready, red.token);
-  advance(3000);
+  advance(6000);
   await call(path + '/loaded', { countdown: countdown.id }, blue.token);
+  await call(path, undefined, red.token);
   await wait(25_000, [blue.token, red.token], path);
   const snapshot = await call(path, undefined, blue.token);
   assert.equal(snapshot.game, null);
