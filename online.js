@@ -4,7 +4,7 @@ const progression = window.RealesIdealesProgression;
 const ROOM_CODE = /^[A-Z2-9]{4,5}$/;
 
 window.RealesIdealesOnline = function createOnline({ characterArt, heroArt, powerArt, characterName, sides, roster, powers, modes, defaultCharacter,
-  onMatch, onNotice, onLost, createLoadout, onOffline, onPrepare, prepareRoom, prepareMatch, onSettings, getProgressProfile }) {
+  onMatch, onNotice, onLost, createLoadout, onOffline, onPrepare, prepareRoom, prepareMatch, onSettings, getProgressProfile, getGold = () => 0 }) {
   const byId = id => document.getElementById(id);
   const lobby = byId('online-lobby');
   const transition = byId('online-transition');
@@ -644,7 +644,7 @@ window.RealesIdealesOnline = function createOnline({ characterArt, heroArt, powe
 
   const shopRoot = byId("avatar-shop");
   const avatarShop = window.RealesIdealesAvatarShop({root:shopRoot,frames,heroArt,roster,defaultCharacter,characterName,
-    getEquipped:()=>savedFrame,
+    getEquipped:()=>savedFrame, getGold,
     onEquip: id=>{savedFrame=selectedFrame=frames.normalize(id);try{localStorage.setItem(nameKey+"-marco",savedFrame);}catch{/* sin almacenamiento */}}});
 
   // Solo el selector de modalidad y el formulario de creación flotan sobre Salas.

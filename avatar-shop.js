@@ -53,8 +53,8 @@
     accesorios:'Combina lentes, sombreros, bandanas, capas y stickers.',
     deluxe:'Conceptos de lujo: apariencias completas de máxima rareza.'
   };
-  window.RealesIdealesAvatarShop = function ({root,frames,heroArt,roster,defaultCharacter,characterName,onEquip,getEquipped}) {
-    root.innerHTML = '<div class="av-shop-wallet"><span>◆ Gemas <b>—</b></span><span>● Monedas <b>—</b></span></div>'+
+  window.RealesIdealesAvatarShop = function ({root,frames,heroArt,roster,defaultCharacter,characterName,onEquip,getEquipped,getGold=()=>0}) {
+    root.innerHTML = '<div class="av-shop-wallet"><span>Oro de prueba <b class="av-shop-gold">0</b></span></div>'+
       '<div class="av-shop-top"><div class="av-shop-preview-wrap"><div class="av-shop-preview" aria-label="Vista previa de tu avatar">'+
       '<img class="av-shop-frame" alt=""><div class="av-shop-layer av-shop-cape"></div><div class="av-shop-layer av-shop-flag"></div>'+
       '<div class="av-shop-layer av-shop-aura"></div><img class="av-shop-hero" alt=""><div class="av-shop-layer av-shop-accessory"></div><div class="av-shop-layer av-shop-deluxe"></div>'+
@@ -63,7 +63,7 @@
       '<div class="av-shop-selects"><label>Bando<select class="av-shop-side"><option value="I">Idealistas</option><option value="R">Realistas</option></select></label><label>Personaje<select class="av-shop-character"></select></label></div>'+
       '<div class="av-shop-section"><h4 class="av-shop-heading"></h4><p class="av-shop-desc"></p><div class="av-shop-grid"></div></div>'+
       '<p class="av-shop-notice" role="status" aria-live="polite"></p><button class="av-shop-clear" type="button">Restablecer vista previa</button>'+
-      '<small class="av-shop-disclaimer">Catálogo en desarrollo. Los fondos actuales son gratuitos. No se realizan compras ni cobros.</small>';
+      '<small class="av-shop-disclaimer">Catálogo en desarrollo. El oro de prueba se guarda en este dispositivo, no tiene valor monetario y no es canjeable. Los fondos actuales son gratuitos. No se realizan compras ni cobros.</small>';
     const q = selector => root.querySelector(selector);
     const tabs=q('.av-shop-tabs'), grid=q('.av-shop-grid'), sideSelect=q('.av-shop-side'), charSelect=q('.av-shop-character');
     const notice=q('.av-shop-notice'), preview=q('.av-shop-preview');
@@ -152,6 +152,6 @@
     sideSelect.addEventListener('change',()=>{side=sideSelect.value; renderCharacters(); renderPreview(); renderGrid();});
     charSelect.addEventListener('change',()=>{animal=charSelect.value; renderPreview(); if(category==='deluxe') renderGrid();});
     q('.av-shop-clear').addEventListener('click',()=>{layers={}; frame=getEquipped(); say('Vista previa restablecida.'); renderPreview(); renderGrid();});
-    return {open(initialSide){side=initialSide==='R'?'R':'I'; animal=defaultCharacter(side); sideSelect.value=side; category='fondos'; frame=getEquipped(); layers={}; say('Selecciona un artículo para probarlo.'); renderCharacters(); renderPreview(); renderGrid();}};
+    return {open(initialSide){q('.av-shop-gold').textContent=Number(getGold()||0).toLocaleString('es-EC');side=initialSide==='R'?'R':'I'; animal=defaultCharacter(side); sideSelect.value=side; category='fondos'; frame=getEquipped(); layers={}; say('Selecciona un artículo para probarlo.'); renderCharacters(); renderPreview(); renderGrid();}};
   };
 })();
