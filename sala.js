@@ -172,7 +172,7 @@ window.RealesIdealesSala = function createSala({
 
   function updateGoNote() {
     if (!view) return;
-    let text = view.notice || (view.allReady && !view.canStart ? 'El anfitrión inicia el combate.' : '');
+    let text = view.notice || (view.allReady && !view.canStart && view.kind !== 'ai' ? 'El anfitrión inicia el combate.' : '');
     if (view.autoStartAt) {
       const seconds = Math.max(0, Math.ceil((view.autoStartAt - Date.now()) / 1000));
       const clock = Math.floor(seconds / 60) + ':' + String(seconds % 60).padStart(2, '0');

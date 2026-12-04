@@ -136,8 +136,25 @@ window.RealesIdealesOnline = function createOnline({ characterArt, heroArt, powe
     onLeave: () => back(),
     onInvite: invite,
   });
-  function showTransition(title, count = 0) {
+  // Secuencia de inicio: 1 s de cinta «LISTO», 5 s de cuenta y pantalla del logo (mínimo 1,5 s).
+  const READY_LED_MS = 1000;
+  const READY_COUNT_S = 5;
+  const LOADING_MIN_MS = 1500;
+  const LOADING_FADE_MS = 320;
+  const versusBand = document.querySelector('.wr-versus');
+  let loadingSince = 0;
+  function setVersusReady(on) {
+    if (versusBand) versusBand.dataset.ready = String(Boolean(on));
+  }
+  function reducedMotion() {
+    return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  }
+  function showTransition(title, count = 0, loading = false) {
     transition.dataset.countdown = String(count > 0);
+    transition.dataset.loading = String(loading);
+    delete transition.dataset.leaving;
+    if (!loading) loadingSince = 0;
+    else if (!loadingSince) loadingSince = Date.now();
     if (transitionTitle.textContent !== title) transitionTitle.textContent = title;
     transitionCount.hidden = transitionCancel.hidden = !count;
     transitionCancel.disabled = pending;
@@ -148,6 +165,17 @@ window.RealesIdealesOnline = function createOnline({ characterArt, heroArt, powe
   function closeTransition() {
     if (transition.open) transition.close();
     transitionCount.hidden = transitionCancel.hidden = true;
+    delete transition.dataset.leaving;
+    loadingSince = 0;
+  }
+  // Mantiene el logo al menos 1,5 s y lo retira con un fundido.
+  function finishLoading() {
+    const wait = loadingSince ? Math.max(0, LOADING_MIN_MS - (Date.now() - loadingSince)) : 0;
+    return new Promise(resolve => setTimeout(resolve, wait)).then(() => {
+      if (!transition.open) return;
+      transition.dataset.leaving = 'true';
+      return new Promise(resolve => setTimeout(resolve, reducedMotion() ? 0 : LOADING_FADE_MS));
+    }).then(closeTransition);
   }
 
   function enterPreparedRoom(players, render) {
@@ -166,9 +194,11 @@ window.RealesIdealesOnline = function createOnline({ characterArt, heroArt, powe
   function clearReadyFlow() {
     if (readyFlow) clearInterval(readyFlow.timer);
     readyFlow = null;
+    setVersusReady(false);
   }
 
   function syncReadyFlow() {
+    if (readyFlow?.local) return;
     if (!snapshotCountdown) {
       if (readyFlow) {
         clearReadyFlow();
@@ -187,12 +217,18 @@ window.RealesIdealesOnline = function createOnline({ characterArt, heroArt, powe
   function tickReadyFlow() {
     const flow = readyFlow;
     if (!flow) return;
-    const count = Math.min(3, Math.ceil((flow.deadline - Date.now()) / 1000));
-    if (count > 0) {
-      showTransition('¡Listo!', count);
+    const left = flow.deadline - Date.now();
+    setVersusReady(true);
+    if (left > READY_COUNT_S * 1000) return;
+    if (left > 0) {
+      showTransition('La partida está a punto de empezar', Math.min(READY_COUNT_S, Math.ceil(left / 1000)));
       return;
     }
-    showTransition(flow.sent ? 'Esperando al rival…' : 'Cargando partida…');
+    if (flow.local) {
+      launchAiMatch(flow);
+      return;
+    }
+    showTransition(flow.sent ? 'Esperando al rival…' : 'Cargando partida…', 0, true);
     if (!flow.assets) {
       flow.assets = prepareMatch().then(() => { flow.prepared = true; });
     }
@@ -219,19 +255,26 @@ window.RealesIdealesOnline = function createOnline({ characterArt, heroArt, powe
     const prepared = readyFlow?.assets;
     clearReadyFlow();
     roomEntry = null;
-    showTransition('Cargando partida…');
+    showTransition('Cargando partida…', 0, true);
     const entry = matchEntry = { snapshot };
     (prepared ?? prepareMatch()).then(() => {
       if (matchEntry !== entry) return;
       matchEntry = null;
-      closeTransition();
       lobby.close();
       onMatch(entry.snapshot);
+      return finishLoading();
     });
   }
 
   function cancelReadyFlow() {
-    if (readyFlow && Date.now() < readyFlow.deadline && !pending) toggleReady();
+    if (!readyFlow || Date.now() >= readyFlow.deadline) return;
+    if (readyFlow.local) {
+      clearReadyFlow();
+      closeTransition();
+      if (aiRoom) sala.render(aiView());
+      return;
+    }
+    if (!pending) toggleReady();
   }
 
   transitionCancel.addEventListener('click', cancelReadyFlow);
@@ -246,13 +289,13 @@ window.RealesIdealesOnline = function createOnline({ characterArt, heroArt, powe
   }
   function aiView() {
     const me = { name: savedName || 'Tú', xp: getProgressProfile().xp, side: aiRoom.side,
-      character: aiRoom.character, power: aiRoom.power, frame: savedFrame, ready: false, host: true };
+      character: aiRoom.character, power: aiRoom.power, frame: savedFrame, ready: Boolean(readyFlow?.local), host: true };
     const rivalSide = opposite(aiRoom.side);
     const rival = { name: 'IA', ai: true, side: rivalSide, character: defaultCharacter(rivalSide),
       power: 'random', ready: true, xp: null };
     return {
       kind: 'ai', mode: aiRoom.mode, me, rival, canEditMode: true, canReady: true,
-      allReady: true, canStart: true, pending: false,
+      allReady: true, canStart: !readyFlow?.local, pending: false,
       factionChoices: ['I', 'R'], factionLocked: false, factionNote: '',
       messages: aiRoom.messages, chat: false, notice: '',
     };
@@ -276,6 +319,7 @@ window.RealesIdealesOnline = function createOnline({ characterArt, heroArt, powe
   }
   function hideSala() {
     roomEntry = null;
+    if (readyFlow?.local) clearReadyFlow();
     sala.hide();
     delete lobby.dataset.view;
     aiRoom = null;
@@ -323,6 +367,10 @@ window.RealesIdealesOnline = function createOnline({ characterArt, heroArt, powe
     updateRoom('mode', { mode: next });
   }
   function toggleReady() {
+    if (readyFlow?.local) {
+      cancelReadyFlow();
+      return;
+    }
     if (!seat || !room || pending || faction && !faction.assignment && !faction.choice) return;
     const me = room.players.find(player => player.side === seat.side);
     clearTimeout(previewTimer);
@@ -330,22 +378,34 @@ window.RealesIdealesOnline = function createOnline({ characterArt, heroArt, powe
   }
   async function startCombat() {
     if (aiRoom) {
-      const aiSide = opposite(aiRoom.side);
-      const loadouts = {
-        [aiRoom.side]: { character: aiRoom.character, power: aiRoom.power },
-        [aiSide]: { character: defaultCharacter(aiSide), power: 'random' },
-      };
-      const current = aiRoom;
-      const { side, mode } = current;
-      showTransition('Cargando partida…');
-      await prepareMatch();
-      if (aiRoom !== current) return;
-      closeTransition();
-      closeLobby();
-      onOffline('ai', side, loadouts, mode);
+      if (readyFlow) return;
+      const flow = readyFlow = { id: 'ai', local: true, room: aiRoom,
+        deadline: Date.now() + READY_LED_MS + READY_COUNT_S * 1000 };
+      flow.timer = setInterval(tickReadyFlow, 100);
+      sala.render(aiView());
+      tickReadyFlow();
       return;
     }
     updateRoom('start', {});
+  }
+  async function launchAiMatch(flow) {
+    clearInterval(flow.timer);
+    if (flow.started) return;
+    flow.started = true;
+    const current = flow.room;
+    const aiSide = opposite(current.side);
+    const loadouts = {
+      [current.side]: { character: current.character, power: current.power },
+      [aiSide]: { character: defaultCharacter(aiSide), power: 'random' },
+    };
+    const { side, mode } = current;
+    showTransition('Cargando partida…', 0, true);
+    await prepareMatch();
+    if (readyFlow !== flow || aiRoom !== current) return;
+    clearReadyFlow();
+    closeLobby();
+    onOffline('ai', side, loadouts, mode);
+    await finishLoading();
   }
   async function sendRoomChat(text) {
     if (!seat) return false;

@@ -11,7 +11,8 @@ const SIDES = ['I', 'R'];
 const POWERS = Object.keys(rules.POWERS);
 const MODES = Object.keys(rules.MODES);
 const IDLE_START_MS = 120_000;
-const READY_COUNTDOWN_MS = 3000;
+// 1 s de cinta «LISTO» y 5 s de cuenta regresiva visible antes de cargar.
+const READY_COUNTDOWN_MS = 6000;
 const LOAD_TIMEOUT_MS = 25_000;
 // Personajes aprobados por defecto: llama idealista y cuy realista.
 const DEFAULT_CHARACTER = { I: 'llama', R: 'cuy' };
