@@ -98,7 +98,9 @@
     const enemies = game.pieces.filter(piece => piece.side !== side && piece.cell);
     if (game.phase === 'combo') {
       const targets = rules.comboTargets(game).map(id => rules.piece(game, id));
-      const priority = p => (p.cannon ? 10 : 0);
+      const priority = p => game.battle.combo.kind === 'artillery'
+        ? Math.min(...enemies.map(e => rules.distance(p.cell, e.cell)))
+        : (p.cannon ? 10 : 0);
       targets.sort((a, b) => priority(b) - priority(a));
       return { type: 'combo', target: targets[0]?.id ?? null };
     }

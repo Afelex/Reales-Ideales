@@ -82,7 +82,7 @@ Arte propio en estilo plastilina: portada, logotipo, escenario andino, fichas, c
 ## Preparación
 
 - Idealistas (azul) y realistas (rojo) colocan ocho fichas cada uno en las casillas de su color.
-- Las 11 casillas neutrales empiezan vacías. Cada bando tiene un cañón fuera del tablero y dos marcadores de rescate.
+- Las 11 casillas neutrales empiezan vacías. Cada bando tiene dos cañones fuera del tablero y dos marcadores de rescate.
 - Cada jugador baraja su mazo de 28 cartas y prepara tres cartas boca abajo. Cada mazo contiene cuatro cartas Exploración. Puede mirar sus propias cartas.
 - Los idealistas empiezan. Una ronda tiene un turno idealista y después uno realista.
 
@@ -126,7 +126,7 @@ El desplazamiento del poder consume el movimiento del turno y no abre un rescate
 
 ## Cañón y rescate
 
-**Invocar cañón convierte al instante en cañón a tu ficha que combate y le suma +2** en ese combate, tanto al atacar como al defender. Puedes revelarla si empezaste esa batalla sin cañón. Como máximo se juega una invocación propia por combate. La carta queda fuera de la partida. El cañón puede atacar desde el siguiente turno de su dueño y se mueve como una ficha normal. Si pierde al disparar desde lejos, se retira igualmente. Ambas facciones pueden tener su propio cañón simultáneamente. La segunda invocación está disponible en un combate posterior a la pérdida del primer cañón.
+**Invocar cañón suma +2 de fuerza** en ese combate, al atacar o defender. Si no tienes cañones, la primera carta transforma inmediatamente la ficha que combate. Si ya tienes uno, puedes usar la segunda carta: si vence una ficha normal, se transforma en el segundo cañón; si vence tu cañón, eliges otra ficha propia viva para transformarla. **Doble Artillería:** dos cartas de invocación en el mismo combate suman +5 (+2 +2 +1 de combo); al ganar, puedes transformar otra ficha propia en cañón. Si pierdes o empatas no consigues el segundo. Puedes omitir la segunda transformación. Cada carta usada queda fuera de la partida. Máximo dos cañones por facción, un ataque por turno. Cada cañón ataca desde el siguiente turno propio, con +2 de ataque básico y 0 de defensa básica; puede atacar a cualquier enemigo y se mueve como una ficha normal. Si pierde al disparar desde lejos, se retira igualmente.
 
 Al entrar en una estrella del extremo rival, puedes gastar un marcador y colocar una ficha propia eliminada en una casilla libre de tu zona inicial. Cuenta la llegada por movimiento normal o por avance tras combate. Permanecer en la estrella no vuelve a activarla. Si guardas la estrella, puedes usarla desde el siguiente turno propio pulsando su icono en el HUD. Elige una ficha perdida y colócala en una casilla libre de tu color sin gastar movimiento ni ataque. Los Idealistas recuperan en las casillas azules y los Realistas en las rojas. Si todas tus casillas están ocupadas o sales del selector, conservas la estrella. La ficha recuperada vuelve **como ficha normal**, incluso si había sido el cañón. Las estrellas que activan el rescate están en B11 y D11 para los Idealistas y en B1 y D1 para los Realistas.
 
@@ -138,7 +138,7 @@ Al entrar en una estrella del extremo rival, puedes gastar un marcador y colocar
 | Debilitar | 8 | −1 a la ficha rival |
 | Refuerzo mayor | 4 | +2 a tu ficha |
 | Golpe decisivo | 2 | Tu ficha gana, salvo si el rival también lo juega |
-| Invocar cañón | 2 | Tu ficha en combate se convierte en cañón al instante y suma +2 |
+| Invocar cañón | 2 | +2; primera invocación inmediata, segunda al vencer; Doble Artillería +5 |
 | Exploración | 4 | +1 de fuerza; eliges una carta del mazo que ocupa la misma ranura al terminar la batalla |
 
 ## Victoria y empate
