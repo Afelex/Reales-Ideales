@@ -71,3 +71,34 @@ test('genera insignias SVG distintas para los veinte niveles sin identificador d
   assert.equal(new Set(badges).size, 20);
   assert.ok(badges.every(svg => !svg.toLowerCase().includes('chick')));
 });
+
+
+test('migra perfiles existentes sin perder XP y normaliza el oro de prueba', () => {
+  assert.equal(progression.normalizeProfile({xp: 450}).xp, 450);
+  assert.equal(progression.normalizeProfile({xp: 450}).gold, 0);
+  assert.equal(progression.normalizeProfile({gold: -8}).gold, 0);
+  assert.equal(progression.normalizeProfile({gold: 12.8}).gold, 12);
+});
+
+test('acumula oro una vez por resultado, incluso en el grado máximo', () => {
+  const start = {xp: progression.MAX_XP, gold: 100};
+  const win = progression.addMatch(start, 'gold-win', 'win');
+  assert.equal(win.amount, 0);
+  assert.equal(win.goldAmount, 20);
+  assert.equal(win.profile.gold, 120);
+  const duplicate = progression.addMatch(win.profile, 'gold-win', 'win');
+  assert.equal(duplicate.goldAmount, 0);
+  assert.equal(duplicate.profile.gold, 120);
+  const draw = progression.addMatch(win.profile, 'gold-draw', 'draw');
+  const loss = progression.addMatch(draw.profile, 'gold-loss', 'lose');
+  assert.equal(loss.profile.gold, 145);
+});
+
+test('no concede oro por abandono ni en partidas no elegibles', () => {
+  const start = {gold: 20};
+  assert.equal(progression.addMatch(start, 'gold-abandon', 'abandon').goldAmount, 0);
+  const practice = progression.addMatch(start, 'gold-practice', 'win', {goldEligible: false});
+  assert.equal(practice.goldAmount, 0);
+  assert.equal(practice.profile.gold, 20);
+  assert.equal(practice.amount, 30);
+});

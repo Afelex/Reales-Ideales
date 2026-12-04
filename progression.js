@@ -30,6 +30,8 @@
 
   const MAX_XP = RANKS[RANKS.length - 1].xp;
   const REWARDS = Object.freeze({ win: 30, draw: 25, lose: 20, abandon: 0 });
+  // Oro de prueba local, separado de las monedas del marcador de combate.
+  const GOLD_REWARDS = Object.freeze({ win: 20, draw: 15, lose: 10, abandon: 0 });
 
   function normalizeXp(value) {
     const numeric = Number(value);
@@ -48,6 +50,7 @@
       : [];
     return {
       xp: normalizeXp(source.xp),
+      gold: Math.min(Number.MAX_SAFE_INTEGER, normalizeCount(source.gold)),
       matches: normalizeCount(source.matches),
       wins: normalizeCount(source.wins),
       draws: normalizeCount(source.draws),
@@ -93,17 +96,20 @@
     return Object.hasOwn(REWARDS, result) ? REWARDS[result] : 0;
   }
 
-  function addMatch(profile, matchId, result) {
+  function addMatch(profile, matchId, result, { goldEligible = true } = {}) {
     const current = normalizeProfile(profile);
     const id = typeof matchId === 'string' ? matchId.slice(0, 120) : '';
     if (!id || current.processedMatches.includes(id)) {
-      return { profile: current, amount: 0, duplicate: Boolean(id), result };
+      return { profile: current, amount: 0, goldAmount: 0, duplicate: Boolean(id), result };
     }
 
     const amount = Math.min(rewardForResult(result), MAX_XP - current.xp);
+    const goldReward = goldEligible && Object.hasOwn(GOLD_REWARDS, result) ? GOLD_REWARDS[result] : 0;
+    const goldAmount = Math.min(goldReward, Number.MAX_SAFE_INTEGER - current.gold);
     const next = {
       ...current,
       xp: current.xp + amount,
+      gold: current.gold + goldAmount,
       matches: current.matches + (result === 'abandon' ? 0 : 1),
       wins: current.wins + (result === 'win' ? 1 : 0),
       draws: current.draws + (result === 'draw' ? 1 : 0),
@@ -113,6 +119,7 @@
     return {
       profile: next,
       amount,
+      goldAmount,
       duplicate: false,
       result,
       before: getProgress(current.xp),
@@ -193,7 +200,7 @@
   }
 
   return Object.freeze({
-    RANKS, MAX_XP, REWARDS,
+    RANKS, MAX_XP, REWARDS, GOLD_REWARDS,
     normalizeXp, normalizeProfile, getProgress, rewardForResult, addMatch, badgeSvg,
   });
 });

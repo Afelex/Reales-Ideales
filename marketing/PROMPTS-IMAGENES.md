@@ -74,7 +74,7 @@ Mismo prompt que A1 cambiando el animal por cuy o llama, tomando como referencia
 Fotografía cenital (flat lay) de producto sobre una manta tejida andina en tonos crema y terracota, luz
 natural cálida de ventana. Contenido ordenado: caja de Reales Ideales (usar referencia de la caja oficial)
 abierta a un lado; tablero de cartón rígido desplegado; 20 piezas de juego estilo plastilina (8 rojas y
-2 cañones rojos, 8 azules y 2 cañones azules) agrupadas por color; 48 cartas en dos mazos (rojo y azul)
+2 cañones rojos, 8 azules y 2 cañones azules) agrupadas por color; 56 cartas en dos mazos (rojo y azul)
 con algunas abiertas en abanico; manual de instrucciones; librito de 6 páginas; tarjeta con código QR;
 6 fichas redondas de habilidades especiales (fuego, rayo, hielo, azar). Composición limpia, aspecto de
 catálogo profesional, sin texto legible inventado.
@@ -85,7 +85,7 @@ catálogo profesional, sin texto legible inventado.
 Igual que B1 pero sobre fondo oscuro elegante (madera oscura y tela negra) con detalles dorados:
 playmat de neopreno enrollado parcialmente; 20 piezas impresas y pintadas en 3D con acabado detallado;
 figura de arcilla de 13 cm de la llama Realista de pie en primer plano (usar referencia llama.webp);
-48 cartas, manual, librito, tarjeta QR y 6 fichas de habilidades. Iluminación dramática cálida,
+56 cartas, manual, librito, tarjeta QR y 6 fichas de habilidades. Iluminación dramática cálida,
 sensación de edición coleccionista de lujo.
 ```
 

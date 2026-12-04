@@ -111,7 +111,8 @@ function awardMatchProgress() {
     : game.winner === side ? 'win'
       : game.reason === 'abandono' ? 'abandon' : 'lose';
   const current = readProgressProfile();
-  const update = riProgression.addMatch(current, matchProgressId, result);
+  const goldEligible = game.mode !== 'sudden-death' && game.reason !== 'abandono';
+  const update = riProgression.addMatch(current, matchProgressId, result, { goldEligible });
   if (!update.duplicate) writeProgressProfile(update.profile);
   const after = riProgression.getProgress(update.profile.xp);
   return {
@@ -175,6 +176,7 @@ function renderEndProgression(outcome) {
   const head = make('div', 'end-progress-head');
   head.append(hero, copy, reward);
   node.append(head, next);
+  if (outcome.goldAmount > 0) node.append(make('p', 'end-progress-next', '+' + number(outcome.goldAmount) + ' oro de prueba · Total: ' + number(outcome.profile.gold)));
 
   function showRank(progress, percent) {
     rank.textContent = 'Nivel ' + progress.level + ' — ' + progress.name;
@@ -3168,6 +3170,7 @@ const online = window.RealesIdealesOnline({
   characterArt, characterName, sides: rules.SIDE, createLoadout, heroArt, powerArt,
   roster: rules.ROSTER, powers: bannerChoices, modes: rules.MODES, defaultCharacter,
   getProgressProfile: getPlayerProgressProfile,
+  getGold: () => readProgressProfile().gold,
   onMatch: receiveOnlineMatch,
   onNotice: showHudNotice,
   onLost: () => returnToMenu(byId('play-online')),
