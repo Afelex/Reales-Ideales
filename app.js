@@ -2017,9 +2017,10 @@ function forceOf(index) {
   for (const card of own) if (rules.CARDS[card].own) parts.push({ label: rules.CARDS[card].name, value: rules.CARDS[card].own });
   if (own.length === 2 && own[0] === own[1]) parts.push({ label: 'Combo', value: 1 });
   for (const card of other) if (rules.CARDS[card].rival) parts.push({ label: rules.CARDS[card].name + ' rival', value: rules.CARDS[card].rival });
-  const total = Math.max(0, parts.reduce((sum, part) => sum + part.value, 0));
+  const accumulated = parts.reduce((sum, part) => sum + part.value, 0);
+  const total = Math.max(0, accumulated);
   const decisive = own.filter(card => card === 'decisive').length;
-  return { total, parts, decisive };
+  return { total, accumulated, parts, decisive };
 }
 const signed = value => (value > 0 ? '+' : value < 0 ? '−' : '') + Math.abs(value);
 function forceSummary() {
@@ -2119,12 +2120,12 @@ function renderDuel(fresh = null) {
     const meter = span(group,'played-total duel-force','');
     meter.dataset.force = side;
     span(meter,'duel-force-label','Fuerza');
-    span(meter,'duel-force-value',signed(force.total));
+    span(meter,'duel-force-value',signed(game.phase === 'reveal' ? force.accumulated : force.total));
     const extras = force.parts.filter(p => p.label === 'Combo' || p.label === 'Cañón' || p.label === rules.POWERS[duelSpecial]?.name)
       .map(p => p.label + ' ' + signed(p.value));
     if (force.decisive) extras.push(force.decisive === 1 ? 'Decisivo' : 'Doble decisivo');
     if (extras.length) span(group,'played-extras',extras.join(' · '));
-    meter.setAttribute('aria-label',rules.SIDE[side] + ': fuerza ' + force.total + (extras.length ? ', ' + extras.join(', ') : ''));
+    meter.setAttribute('aria-label',rules.SIDE[side] + ': fuerza ' + (game.phase === 'reveal' ? force.accumulated : force.total) + (extras.length ? ', ' + extras.join(', ') : ''));
     view.append(group);
   }
   const lead = summary.decisive ? (summary.decisive > 0 ? 0 : 1)
