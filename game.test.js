@@ -763,3 +763,30 @@ test('segundo cañón no se consigue al perder o empatar y el máximo es dos', (
   stage(t); G.reveal(t,null);
   assert.equal(G.playable(t,'I','cannon',0),false);
 });
+
+
+test('Debilitar preventivo se conserva frente a un ataque posterior y el combo suma al usuario', () => {
+  const s = setup(['major'], ['weaken', 'weaken']);
+  stage(s, false);
+  assert.equal(G.reveal(s, 0), true);
+  assert.equal(G.projected(s).attacker, 0);
+  assert.equal(G.reveal(s, 0), true);
+  assert.equal(G.projected(s).attacker, 1);
+  assert.equal(G.reveal(s, 1), true);
+  assert.deepEqual(G.projected(s), { attacker: 0, defender: 1, decisive: 0 });
+  assert.equal(G.reveal(s, null), true);
+  assert.deepEqual(result(s).force, [0, 1]);
+  assert.equal(result(s).combos.R, 1);
+});
+
+test('Debilitar del atacante también reduce una carta posterior del defensor', () => {
+  const s = setup(['weaken', 'weaken'], ['major']);
+  stage(s, false);
+  assert.equal(G.reveal(s, null), true);
+  assert.equal(G.reveal(s, 0), true);
+  assert.equal(G.reveal(s, 0), true);
+  assert.equal(G.projected(s).defender, 1);
+  assert.equal(G.reveal(s, 1), true);
+  assert.deepEqual(result(s).force, [1, 0]);
+  assert.equal(result(s).combos.I, 1);
+});
