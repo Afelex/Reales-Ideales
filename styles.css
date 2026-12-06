@@ -1963,12 +1963,12 @@ dialog {
   max-height: calc(100dvh - 1.5rem);
   max-width: calc(100vw - 1.5rem);
   padding: clamp(1rem, 4vw, 1.35rem);
-  border: 2px solid #dca452;
+  border: 0;
   border-radius: .95rem;
   color: #fff0d5;
   text-align: center;
   background: radial-gradient(ellipse at top, #294861, #142639 74%);
-  box-shadow: inset 0 0 0 1px #ffdc8b66, inset 0 0 0 5px #f6c77816, 0 3px #785025, 0 1rem 2.6rem #080d17b8;
+  box-shadow: none;
 }
 dialog::backdrop { background: #0e1726a6; }
 dialog h2 {
@@ -2244,9 +2244,9 @@ dialog .dialog-actions > button:disabled {
 #card-menu {
   width: min(20rem, calc(100vw - 1.5rem));
   padding: 1.1rem 1rem 1rem;
-  border: 3px solid #e9b754;
+  border: 0;
   background: radial-gradient(ellipse at 50% 34%, #294861, #152a3e 72%);
-  box-shadow: inset 0 0 0 1px #ffdd8e9e, inset 0 0 0 4px #b77c3850, 0 4px #895423, 0 1rem 2.6rem #080d17b8;
+  box-shadow: none;
 }
 #card-menu[open] { animation: card-menu-in .17s ease-out; }
 #card-menu::before, #card-menu::after {
@@ -2896,3 +2896,11 @@ body.playing .controls > .saved-rescue-button:not([hidden]) {
 .match-clock.sudden .clock-value { color: #fff; font-size: 1.25em; animation: sudden-pulse 1s ease-in-out infinite; }
 @keyframes sudden-pulse { 50% { transform: scale(1.08); color: #ffd25a; } }
 @media (prefers-reduced-motion: reduce) { .match-clock.sudden .clock-value { animation: none; } }
+
+/* Transparent transition layers must never inherit a dialog frame. */
+#online-transition, #online-transition .wr-transition-card {
+  border: 0;
+  border-image: none;
+  box-shadow: none;
+  background: transparent;
+}
